@@ -93,6 +93,8 @@ ENRONQA_STEPS = (
     "holdout2",
     "holdout2-queries",
     "holdout-q",
+    "holdout3",
+    "holdout3-queries",
     "labels",
     "shards",
     "train",
@@ -437,6 +439,10 @@ def cmd_data(args: argparse.Namespace, cfg: AtriumConfig) -> int:
                 eq.embed_holdout_queries(cfg, paths, "holdout2")
             elif step == "holdout-q":
                 eq.write_holdout_q(cfg, paths)
+            elif step == "holdout3":
+                eq.write_holdout_files(cfg, paths, "holdout3")
+            elif step == "holdout3-queries":
+                eq.embed_holdout_queries(cfg, paths, "holdout3")
             elif step == "labels":
                 eq.write_labels(cfg, paths)
             elif step == "shards":

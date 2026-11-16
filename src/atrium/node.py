@@ -502,7 +502,15 @@ def create_app(
                     req.question,
                 )
             )
-        context = _merge_top(docs, req.k)
+        if cfg.retrieval.inbox_context == "bm25":
+            # BM25 の順の文脈を内積で並べ替えない．複数のシャードの BM25 は統計が別で併合できないので，1 シャードの候補だけを受け付ける
+            if len(req.shard_ids) != 1:
+                raise NodeError(
+                    400, "Invalid answer request", "inbox_context=bm25 needs exactly one shard"
+                )
+            context = docs[: req.k]
+        else:
+            context = _merge_top(docs, req.k)
         retrieve_s = time.perf_counter() - start
         avg_logprob: float | None
         if req.delegate_url is not None:
@@ -645,6 +653,7 @@ def main(
             cfg.retrieval.fusion,
             cfg.retrieval.fusion_depth,
             cfg.experiment.routing == "bm25_probe",
+            cfg.retrieval.inbox_context,
         )
         for sid in shard_ids
     }
@@ -709,6 +718,7 @@ def serve_one_worker(args: WorkerArgs) -> None:
             cfg.retrieval.fusion,
             cfg.retrieval.fusion_depth,
             cfg.experiment.routing == "bm25_probe",
+            cfg.retrieval.inbox_context,
         )
         for sid in args.shard_ids
     }

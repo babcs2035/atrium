@@ -11,6 +11,8 @@
     holdout-queries  holdout のクエリ埋め込みを queries/holdout/ へ書く（既存の queries/ は変えない）
     holdout2   test の受信箱ごとの並べ替えの 41〜60 番目の質問（holdout2．d0009 B3．判定専用）を別のファイルへ追加する
     holdout2-queries  holdout2 のクエリ埋め込みを queries/holdout2/ へ書く
+    holdout3   test の受信箱ごとの並べ替えの 61〜80 番目の質問（holdout3．d0009 B3_inbox_context_live．判定専用）を別のファイルへ追加する
+    holdout3-queries  holdout3 のクエリ埋め込みを queries/holdout3/ へ書く
     holdout-q  holdout と holdout2 を連結した質問集合 holdout_q（質問とクエリ埋め込みを queries/holdout_q/ へ．d0009 B3）
     labels     関連ラベル（質問 → 正解のメールの受信箱）と分割（train / val / test）
     shards     受信箱ごとのシャード（本文と埋め込みは corpus への symlink）と，公開情報（Advert）
@@ -67,18 +69,26 @@ QUESTION_FILES = {
     "holdout2": "holdout2_questions.jsonl",
     # holdout と holdout2 を 1 つの実行で流すための連結（d0009 B3．gold は holdout・holdout2 のものをそのまま使う）
     "holdout_q": "holdout_q_questions.jsonl",
+    # holdout3（d0009 B3_inbox_context_live．Iteration 43）：同じ並べ替えの 61〜80 番目
+    "holdout3": "holdout3_questions.jsonl",
 }
 GOLD_FILE = "gold.jsonl"
 # holdout（d0009 A3）：新しく分けた質問．gold.jsonl は変えず，別のファイルに足す（質問の ID は enronqa/holdout/<行>-<番号>）
 HOLDOUT_GOLD_FILE = "holdout_gold.jsonl"
 # holdout2（d0009 B3．Iteration 24）：holdout の次の 20 問．holdout と同じ手順・同じ並べ替えの続きで，gold は別のファイルに足す
 HOLDOUT2_GOLD_FILE = "holdout2_gold.jsonl"
+# holdout3（d0009 B3_inbox_context_live．Iteration 43）：holdout2 の次の 20 問（添字 60〜79）
+HOLDOUT3_GOLD_FILE = "holdout3_gold.jsonl"
 # holdout は test の並べ替えの先頭 test_per_inbox 問を飛ばし，次の HOLDOUT_PER_INBOX 問を取る（20 問に満たない受信箱は取れる分だけ）．
 # holdout2 はさらに HOLDOUT_PER_INBOX 問を飛ばした次の HOLDOUT_PER_INBOX 問（添字 40〜59）
 HOLDOUT_PER_INBOX = 20
 # 追加の質問集合の名前 → gold のファイル名，および test の並べ替えで test_per_inbox 問の後に飛ばす HOLDOUT_PER_INBOX 問の塊の数
-EXTRA_SPLIT_GOLD_FILES = {"holdout": HOLDOUT_GOLD_FILE, "holdout2": HOLDOUT2_GOLD_FILE}
-EXTRA_SPLIT_SKIPPED_BLOCKS = {"holdout": 0, "holdout2": 1}
+EXTRA_SPLIT_GOLD_FILES = {
+    "holdout": HOLDOUT_GOLD_FILE,
+    "holdout2": HOLDOUT2_GOLD_FILE,
+    "holdout3": HOLDOUT3_GOLD_FILE,
+}
+EXTRA_SPLIT_SKIPPED_BLOCKS = {"holdout": 0, "holdout2": 1, "holdout3": 2}
 # 分割の名前 → labels/split.json のキー（既存の train_router・分析と同じ名前）
 SPLIT_KEYS = {"train": "train", "dev": "val", "test": "test"}
 HEADER_SEPARATOR = "====================================="
@@ -351,9 +361,9 @@ def write_questions_files(cfg: AtriumConfig, paths: DatasetPaths) -> None:
 
 
 def write_holdout_files(cfg: AtriumConfig, paths: DatasetPaths, split: str = "holdout") -> None:
-    """test の並べ替えの続きの質問（holdout は 21〜40 番目，holdout2 は 41〜60 番目）を，既存の質問・gold を変えずに別のファイルへ書く（d0009 A3・B3）．
+    """test の並べ替えの続きの質問（holdout は 21〜40 番目，holdout2 は 41〜60 番目，holdout3 は 61〜80 番目）を，既存の質問・gold を変えずに別のファイルへ書く（d0009 A3・B3）．
 
-    qid が test・dev・train・（holdout2 では）holdout のどれとも重なれば誤りとして止める．既に書いてあれば飛ばす．
+    qid が test・dev・train・他の追加の質問集合（holdout・holdout2・holdout3）のどれとも重なれば誤りとして止める．既に書いてあれば飛ばす．
     """
     e = cfg.data.require_enronqa()
     bench = paths.questions.parent
@@ -441,7 +451,7 @@ def embed_queries(cfg: AtriumConfig, paths: DatasetPaths) -> None:
 
 
 def embed_holdout_queries(cfg: AtriumConfig, paths: DatasetPaths, split: str = "holdout") -> None:
-    """holdout・holdout2 の質問のクエリ埋め込みを queries/<split>/ へ書く（既存の queries/ は変えない．query_ids.json の順）．"""
+    """holdout・holdout2・holdout3 の質問のクエリ埋め込みを queries/<split>/ へ書く（既存の queries/ は変えない．query_ids.json の順）．"""
     from atrium.benchmarks import load_questions
     from atrium.encoders import ArcticEncoder
 

@@ -52,6 +52,7 @@ MergeName = Literal["score", "cross_encoder", "qrels_oracle"]
 CeScoresName = Literal["live", "table"]
 QueryEmbeddingMode = Literal["live", "cached"]
 FusionName = Literal["none", "rrf"]
+InboxContextName = Literal["rrf", "bm25"]
 Precision = Literal["fp32", "fp16_autocast"]
 
 DEFAULT_CONFIG_PATH = Path("config.yaml")
@@ -109,9 +110,10 @@ class ExperimentConfig(_Strict):
     # 流す質問の分割（p0007 A1）．test：questions.jsonl（従来）／dev：dev_questions.jsonl（設定の選択用．EnronQA のみ）／
     # holdout：holdout_questions.jsonl（test の並べ替えの 21〜40 番目．判定専用．EnronQA のみ．d0009 A3）／
     # holdout2：holdout2_questions.jsonl（同じ並べ替えの 41〜60 番目．判定専用．EnronQA のみ．d0009 B3）／
-    # holdout_q：holdout と holdout2 の連結（1 つの実行で両方を流す．d0009 B3）．
+    # holdout_q：holdout と holdout2 の連結（1 つの実行で両方を流す．d0009 B3）／
+    # holdout3：holdout3_questions.jsonl（同じ並べ替えの 61〜80 番目．判定専用．EnronQA のみ．d0009 B3_inbox_context_live）．
     # question_limit は選んだ分割の中で各問題集（EnronQA は受信箱）の先頭からの数
-    question_split: Literal["test", "dev", "holdout", "holdout2", "holdout_q"] = "test"
+    question_split: Literal["test", "dev", "holdout", "holdout2", "holdout_q", "holdout3"] = "test"
     parallel: int = Field(default=4, ge=1)
     seed: int = 12
     # 質問者の HTTP 接続の持ち方（Iteration 5）．shared：全ノードで 1 つの池（上限 512．従来の挙動）／
@@ -232,6 +234,16 @@ class RetrievalConfig(_Strict):
     # merge=cross_encoder の得点の出どころ（d0009 A3）．live：質問者の cross-encoder がその場で採点する（従来）／
     # table：事前に計算した表（<data_dir>/enronqa/ce_table/<split>.jsonl．`atrium ce-table`）を引く（質問者に GPU が無いとき）
     ce_scores: CeScoresName = "live"
+    # ノードが候補の受信箱の中で生成へ渡す文脈 k 通の選び方（d0009 B3_inbox_context_live）．rrf：RRF の上位 k 通を内積の降順に並べる（従来）／
+    # bm25：受信箱の BM25 の上位 k 通を BM25 の降順に並べる（score は内積のまま．同点は行の番号の小さい方）．bm25 は BM25 の索引が要るので fusion=rrf のときだけ使える
+    inbox_context: InboxContextName = "rrf"
+
+    @model_validator(mode="after")
+    def _check_inbox_context(self) -> RetrievalConfig:
+        """inbox_context=bm25 は fusion=rrf が作る BM25 の索引を使うので，fusion が rrf でなければ拒否する．"""
+        if self.inbox_context == "bm25" and self.fusion != "rrf":
+            raise ValueError("retrieval.inbox_context=bm25 requires retrieval.fusion=rrf")
+        return self
 
 
 class RoutingConfig(_Strict):

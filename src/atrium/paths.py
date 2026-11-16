@@ -13,6 +13,7 @@
       queries/holdout/               holdout（d0009 A3）の質問のクエリ埋め込みと query_ids.json（既存の queries/ は変えない）
       queries/holdout2/              holdout2（d0009 B3）の同じもの
       queries/holdout_q/             holdout と holdout2 の連結（d0009 B3）の同じもの
+      queries/holdout3/              holdout3（d0009 B3_inbox_context_live）の同じもの
       labels/labels.json             質問 ID → 関連ありのデータ源
       labels/split.json              ルーター学習の train / val / test の質問 ID
       router/                        学習済みルーター（atrium.routing.ragroute）
@@ -86,7 +87,7 @@ class DatasetPaths:
         return self.holdout_queries / "query_ids.json"
 
     def split_queries(self, split: str) -> Path:
-        """追加の質問集合（holdout・holdout2・holdout_q）のクエリ埋め込みのディレクトリ．"""
+        """追加の質問集合（holdout・holdout2・holdout_q・holdout3）のクエリ埋め込みのディレクトリ．"""
         return self.queries / split
 
     def split_query_embeddings(self, split: str, encoder: str) -> Path:

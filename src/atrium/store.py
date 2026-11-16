@@ -40,8 +40,8 @@ import faiss
 import numpy as np
 
 from atrium.arrays import F32Array, F64Array, I64Array
-from atrium.config import FusionName
-from atrium.hybrid import Bm25Index, rrf_scores, rrf_top_k
+from atrium.config import FusionName, InboxContextName
+from atrium.hybrid import Bm25Index, ranked_indices, rrf_scores, rrf_top_k
 from atrium.manifest import SHARD_SPEC_FILENAME, ShardSpec
 
 logger = logging.getLogger(__name__)
@@ -122,9 +122,16 @@ class FaissShardStore:
         fusion: FusionName = "none",
         fusion_depth: int = 50,
         body_bm25_probe: bool = False,
+        inbox_context: InboxContextName = "rrf",
     ) -> None:
-        """シャードを読み込み，索引を組み立てる（fusion=rrf なら BM25 の索引も，body_bm25_probe なら本文だけの probe 用の索引も作る）．"""
+        """シャードを読み込み，索引を組み立てる（fusion=rrf なら BM25 の索引も，body_bm25_probe なら本文だけの probe 用の索引も作る）．
+
+        inbox_context=bm25（d0009 B3_inbox_context_live）は query_text 付きの検索で BM25 の上位 k 通を BM25 の降順に返す（BM25 の索引が要る）．
+        """
+        if inbox_context == "bm25" and fusion != "rrf":
+            raise ValueError("inbox_context=bm25 requires fusion=rrf")
         self.spec = spec
+        self._inbox_context = inbox_context
         self._fusion = fusion
         self._fusion_depth = fusion_depth
         self._bm25: Bm25Index | None = None
@@ -311,9 +318,19 @@ class FaissShardStore:
         """全断片の内積と BM25 の得点から RRF で上位 k 件を選ぶ．score は内積（受信箱をまたぐ統合の比べ方を変えない）．
 
         文脈の並びは従来どおり内積の降順にする（RRF が変えるのは，どの断片が上位 k 件に入るかだけ）．
+        inbox_context=bm25 のときは RRF を使わず，BM25 の得点の降順の上位 k 件を BM25 の降順のまま返す
+        （同点は行の番号の小さい方．`inbox_context_eval.bm25_context` と同じ．得点 0 の文書も番号の順で入る）．
         """
         dense, bm25_scores = self._dense_and_bm25(query, query_text)
         n = len(dense)
+        if self._inbox_context == "bm25":
+            visible = (
+                np.setdiff1d(np.arange(n), np.fromiter(self._hidden, dtype=np.int64))
+                if self._hidden
+                else np.arange(n)
+            )
+            ranked = [int(visible[i]) for i in ranked_indices(bm25_scores[visible], k)]
+            return [self._doc_with_score(i, float(dense[i])) for i in ranked]
         if self._hidden:
             # 外した行は順位づけの対象から除く（残した行の番号へ対応づけ直す）
             visible = np.setdiff1d(np.arange(n), np.fromiter(self._hidden, dtype=np.int64))
@@ -324,18 +341,14 @@ class FaissShardStore:
         else:
             picked = rrf_top_k(dense, bm25_scores, k, self._fusion_depth)
         picked.sort(key=lambda i: (-dense[i], i))
-        docs: list[RetrievedDoc] = []
-        for idx in picked:
-            raw = self._read_doc(idx)
-            docs.append(
-                RetrievedDoc(
-                    doc_id=raw["id"],
-                    title=raw["title"],
-                    content=raw["content"],
-                    score=float(dense[idx]),
-                )
-            )
-        return docs
+        return [self._doc_with_score(idx, float(dense[idx])) for idx in picked]
+
+    def _doc_with_score(self, idx: int, score: float) -> RetrievedDoc:
+        """行の番号の断片を読み，指定の score（内積）を付けて返す．"""
+        raw = self._read_doc(idx)
+        return RetrievedDoc(
+            doc_id=raw["id"], title=raw["title"], content=raw["content"], score=score
+        )
 
     # ── p0007 I5：起動後のメールの非表示・追加・取り出し ─────────────────────────────
 
@@ -454,11 +467,14 @@ def load_shard(
     fusion: FusionName = "none",
     fusion_depth: int = 50,
     body_bm25_probe: bool = False,
+    inbox_context: InboxContextName = "rrf",
 ) -> ShardStore:
-    """shard.json の kind に応じてシャードを読み込む（fusion・body_bm25_probe は faiss のシャードだけで有効．他の kind では指定を拒否する）．"""
+    """shard.json の kind に応じてシャードを読み込む（fusion・body_bm25_probe・inbox_context=bm25 は faiss のシャードだけで有効．他の kind では指定を拒否する）．"""
     spec = ShardSpec.model_validate_json((shard_dir / SHARD_SPEC_FILENAME).read_text("utf-8"))
     if spec.kind == "faiss":
-        return FaissShardStore(shard_dir, spec, fusion, fusion_depth, body_bm25_probe)
+        return FaissShardStore(
+            shard_dir, spec, fusion, fusion_depth, body_bm25_probe, inbox_context
+        )
     if fusion != "none":
         raise ValueError(f"retrieval.fusion={fusion} supports only faiss shards, not {spec.kind}")
     if body_bm25_probe:

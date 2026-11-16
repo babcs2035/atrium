@@ -148,8 +148,8 @@ def _make_embedder(
     # central_local はノードを発見せず（sources が空），EnronQA の符号化器の埋め込みだけを使う
     encoders = sorted({s.encoder for s in sources}) or [cfg.data.require_enronqa().encoder]
     split = cfg.experiment.question_split
-    if split in ("holdout", "holdout2", "holdout_q"):
-        # holdout・holdout2・holdout_q（d0009 A3・B3）のクエリ埋め込みは，既存の queries/ とは別のファイル（queries/<split>/）に置く
+    if split in ("holdout", "holdout2", "holdout_q", "holdout3"):
+        # holdout・holdout2・holdout_q・holdout3（d0009 A3・B3）のクエリ埋め込みは，既存の queries/ とは別のファイル（queries/<split>/）に置く
         return CachedQueryEmbedder(
             paths.split_query_ids(split),
             {e: paths.split_query_embeddings(split, e) for e in encoders},

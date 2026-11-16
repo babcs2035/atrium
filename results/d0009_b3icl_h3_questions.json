@@ -1,0 +1,36 @@
+{
+ "n_questions": 2684,
+ "n_inboxes": 138,
+ "upper_bound_before_dedup": 2726,
+ "qid_overlap_with": {
+  "test": 0,
+  "dev": 0,
+  "train": 0,
+  "holdout": 0,
+  "holdout2": 0
+ },
+ "gold_covers_all_qids": true,
+ "query_ids_match_questions": true,
+ "n_h3_gold_emails_also_gold_of_other_splits": 756,
+ "existing_files_changed": {
+  "benchmark/dev_questions.jsonl": false,
+  "benchmark/gold.jsonl": false,
+  "benchmark/holdout2_gold.jsonl": false,
+  "benchmark/holdout2_questions.jsonl": false,
+  "benchmark/holdout_gold.jsonl": false,
+  "benchmark/holdout_q_questions.jsonl": false,
+  "benchmark/holdout_questions.jsonl": false,
+  "benchmark/questions.jsonl": false,
+  "benchmark/train_questions.jsonl": false,
+  "queries/holdout2/Snowflake__snowflake-arctic-embed-m-v1.5.npy": false,
+  "queries/holdout_q/Snowflake__snowflake-arctic-embed-m-v1.5.npy": false,
+  "queries/holdout/Snowflake__snowflake-arctic-embed-m-v1.5.npy": false,
+  "queries/holdout2/query_ids.json": false,
+  "queries/holdout_q/query_ids.json": false,
+  "queries/holdout/query_ids.json": false,
+  "queries/Snowflake__snowflake-arctic-embed-m-v1.5.npy": false,
+  "queries/query_ids.json": false
+ },
+ "sha256_checked_files": 17,
+ "G_Q_passed": true
+}

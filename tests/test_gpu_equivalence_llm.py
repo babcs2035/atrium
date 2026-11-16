@@ -43,7 +43,9 @@ def test_analyze_final_computes_speeds() -> None:
 
 def test_analyze_final_zero_duration() -> None:
     """duration が 0 の場合は速度を 0 で返し，ゼロ除算しない．"""
-    result = LLM.analyze_final({"eval_count": 0, "eval_duration": 0, "prompt_eval_count": 0, "prompt_eval_duration": 0})
+    result = LLM.analyze_final(
+        {"eval_count": 0, "eval_duration": 0, "prompt_eval_count": 0, "prompt_eval_duration": 0}
+    )
     assert result["gen_tokens_per_s"] == 0.0
     assert result["prompt_tokens_per_s"] == 0.0
 
@@ -60,8 +62,22 @@ def test_percentile_linear_interpolation() -> None:
 def test_summarize_aggregates_and_detects_output_divergence() -> None:
     """集約が速度・p50/p95・出力ハッシュの一致状況を正しく出す．"""
     results = [
-        {"gen_tokens_per_s": 30.0, "prompt_tokens_per_s": 300.0, "total_time_s": 2.0, "ttft_s": 0.5, "output_sha256": "a", "eval_count": 64},
-        {"gen_tokens_per_s": 32.0, "prompt_tokens_per_s": 300.0, "total_time_s": 2.2, "ttft_s": 0.5, "output_sha256": "a", "eval_count": 64},
+        {
+            "gen_tokens_per_s": 30.0,
+            "prompt_tokens_per_s": 300.0,
+            "total_time_s": 2.0,
+            "ttft_s": 0.5,
+            "output_sha256": "a",
+            "eval_count": 64,
+        },
+        {
+            "gen_tokens_per_s": 32.0,
+            "prompt_tokens_per_s": 300.0,
+            "total_time_s": 2.2,
+            "ttft_s": 0.5,
+            "output_sha256": "a",
+            "eval_count": 64,
+        },
     ]
     summary = LLM.summarize(results)
     assert summary["n_ok"] == 2
@@ -74,7 +90,14 @@ def test_summarize_aggregates_and_detects_output_divergence() -> None:
 def test_summarize_counts_errors() -> None:
     """エラー記録は n_error に集計され，速度の集計には含まれない．"""
     results = [
-        {"gen_tokens_per_s": 30.0, "prompt_tokens_per_s": 300.0, "total_time_s": 2.0, "ttft_s": 0.5, "output_sha256": "a", "eval_count": 64},
+        {
+            "gen_tokens_per_s": 30.0,
+            "prompt_tokens_per_s": 300.0,
+            "total_time_s": 2.0,
+            "ttft_s": 0.5,
+            "output_sha256": "a",
+            "eval_count": 64,
+        },
         {"error": "no_done_chunk", "total_time_s": 5.0},
     ]
     summary = LLM.summarize(results)

@@ -3,6 +3,103 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 43: 受信箱の中の文脈を BM25 にした主構成を新しい質問集合の実機で測る
+
+**位置づけ**：Iteration 42 の評価（backlog B135 [auto-decided]）が新しいレバー `d0009.B3_inbox_context_live`（値 `bm25_h3`）を足し，次のレバーに決めた（config.yml の levers の末尾にあることを確かめた）．d0009 の B3 節と §E の表に着手を書いた（運用ルール 9）．設計の判断は backlog B137．この節が事前登録である．**rc-executor は，H3 の主構成の実機（両腕）を流す前に，実装とこの節を同じ commit に入れて push する**．H3 の正答率は，両腕の実機・採点・検証・V2 の当てはめが全て終わるまで誰も見ない（smoke は dev で行う）．
+
+### 調査で分かったこと
+
+**(1) repo の記録とコードの確認（事実）**
+- **H3 の大きさ**：`src/atrium/data_enronqa.py` の `_pick_questions` は，test の受信箱ごとの並べ替え（種 `experiment.seed` = 12）の skip 番目から 20 問を取る．H は skip 20（21〜40 番目），H2 は skip 40（41〜60 番目）．H3 は skip 60（61〜80 番目）になる．raw の test（`artifacts/enronqa/raw/data/test-00000-of-00001.parquet`）の受信箱ごとの質問の数から，重複メールの除外の前の上限は H 2,868・H2 2,815・**H3 2,726**・H4 2,620 だった（gpu4 の CPU で数えた）．H・H2 の実数は上限から 6・8 問少ない（2,862・2,807）ので，**H3 は約 2,715〜2,726 問**（61 問以上ある受信箱 139，80 問以上ある受信箱 133）と見込む．
+- **ノードの文脈の経路**：`FaissShardStore.search` は `query_text` があり BM25 の索引（`fusion: rrf`）があると `_search_rrf` を呼び，RRF の上位 k 通を**内積の降順**に並べ，`score` に内積を入れる．`/v1/answer` は受信箱のシャードごとの結果を `_merge_top`（`score` の降順に並べ替え）でまとめる．したがって BM25 の降順の文脈を渡すには，(i) store の中で BM25 の上位 k 通を BM25 の降順で返し，(ii) `_merge_top` がその順を内積で並べ替えない形にする必要がある．probe（`query_text` なし）と `probe_bm25`（本文だけの別の索引）は文脈の選び方と独立なので，候補の受信箱の選択は 2 腕で同じになる（決定的な計算．下の G-S で確かめる）．
+- **V2 の特徴量に `top_score` が入っている**（`answer_select_eval.S3_FEATURES`）．ノードの応答の `top_score` は `context[0].score`（文脈の先頭の内積）で，Iteration 42 の再生は bm25 の文脈でも「先頭の文書の内積」を入れた（`inbox_context_eval.plan_q` の `new_top_score`）．実機の bm25 腕も `score` は内積のままにし，順だけを BM25 の降順にしないと，V2 の入力が Iteration 42 と食い違う．
+- **主構成の正答率の実機は締め切りなしで完走している**：H2 の主構成（`d0009_m1_h2_base`．2,807 問・parallel 30・wafl500〜509 を含む 30 台）は 46.1 分・失敗 0 で完走した（Iteration 26）．wafl500 の減速（B120）が打ち切りを生んだのは，`atrium failure-run` の `--answer-deadline-s 30`（締め切り 30 秒）の測定だった（Iteration 35・36）．`mise run start` の経路の打ち切りは生成 `llm.timeout_s` 600 秒・委託 `local_answer.timeout_s` 1,800 秒で，熱の減速（生成が約 1/6）でも 1 候補の生成（約 2 秒）は収まる見込み．
+- **流し直しの揺れ**：Iteration 22 の同じ設定の P の流し直しの差 ≤ 0.001，σ²_u,P = 1.63e−7．A3 の目安は 0.006 以内．Iteration 42 の G-GEN で，温度 0 の生成は前日の記録と `prompt_tokens` 30 / 30・回答の文字列 28 / 30 が一致した．
+- **検出できる差**：Q の Iteration 42 の V2 の片方だけ正解の問は b + c = 815 / 5,669（14.4%）．同じ割合なら H3（約 2,720 問）で b + c ≈ 390，対応ありの区間の半幅 ≈ 1.96·√390 / 2,720 ≈ **0.014**．Iteration 42 の H だけの Δ は +0.024 [+0.010, +0.038]（2,862 問）で，H3 で同じ大きさなら下端は 0 を上回る見込み．Δ が +0.014 を下回ると「決まらない」になりうる．
+
+**(2) 外部の情報（tavily．出典付き．事実と推測を分ける）**
+- 判定に使った集合を設計に繰り返し使うと，その集合に合わせ込んだ偏りが生じうる．適応的に選んだ k 個の仮説を n 個の標本の holdout で確かめると，最悪の偏りは √(k/n) の大きさになりうる（Dwork, Feldman, Hardt, Pitassi, Reingold & Roth, "Generalization in Adaptive Data Analysis and Holdout Reuse", NeurIPS 2015，https://arxiv.org/abs/1506.02629 ．事実）．一方，ImageNet・CIFAR-10 の新しい test を作り直した追試では，絶対値は下がっても順位はほぼ保たれ，適応による過学習は小さかったと報告されている（Mania, Miller, Schmidt, Hardt & Recht, "Model Similarity Mitigates Test Set Overuse", NeurIPS 2019，http://papers.neurips.cc/paper/9190-model-similarity-mitigates-test-set-overuse.pdf が Recht et al. 2019 を引く．事実）．→ Q の +0.034 は d0009 の多くの判定に使った集合の値なので，H3 では小さく出る可能性がある（推測）．運用ルール 10 の新しい集合での確かめは，この偏りを除くための手続きに当たる．
+- 温度 0（貪欲な復号）でも，推論の核の計算がバッチの構成に依って変わるため出力が揺れることがある（Thinking Machines Lab, "Defeating Nondeterminism in LLM Inference", 2025 の要約．https://www.spheron.network/blog/vllm-batch-invariance-why-temperature-0-isnt-deterministic ．ベンダーの解説記事で，一次の文献の数値は確かめていない）．数値の揺れの原因の分析は Yuan et al., "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference"（arXiv 2506.09501，https://arxiv.org/html/2506.09501v2 ．事実）．→ 本研究の Ollama は `OLLAMA_NUM_PARALLEL=1` でバッチの構成が変わりにくく，Iteration 42 の一致（28 / 30）と合う．揺れは時間の傾向ではなく両腕に同じように入る雑音なので，2 腕を同じ日に順に流しても偏りにはならない（推測）．
+
+### 仮説
+
+ノードの経路で候補の受信箱の中の文脈 5 通を RRF の上位 5 通（内積の降順）から受信箱の BM25 の上位 5 通（BM25 の降順）に替えると，Iteration 42 のオフラインの再生と同じ仕組み（持ち主の受信箱の中の Recall@5 の上昇と，持ち主の候補の回答の正しさの上昇）で，まだ判定に使っていない H3 でも V2 の最終回答の正答率が上がる．大きさは Q の +0.034 より小さい可能性がある（Q は設計に使った集合．H だけでは +0.024）．
+
+### 単一レバー
+
+**ノードが候補の受信箱の中で生成へ渡す文脈 5 通の選び方** を，**RRF の上位 5 通（内積の降順．今．`retrieval.inbox_context: rrf`）** から **受信箱の BM25 の上位 5 通（BM25 の降順．`retrieval.inbox_context: bm25`）** へ替える．
+- 追加だけの設定キー `retrieval.inbox_context: Literal["rrf", "bm25"]`（既定 `rrf` ＝今の挙動）．`bm25` は `retrieval.fusion: rrf` のときだけ許す（BM25 の索引が要る）．BM25 は今の `_bm25`（`content` 全体・その受信箱だけの統計．`inbox_context_eval.bm25_context` と同じ）．同点は行の番号の小さい方．外した行（hidden）は除く．`score` は内積のまま（`top_score` を Iteration 42 と同じ意味に保つ）．
+- 変えないもの：主構成の全て（下の「固定する構成」）．probe・候補の受信箱の選び方・委託先へ渡る文書の数（1 候補 5 通）．
+
+### 固定する構成
+
+`scripts/d0009/a3_config.py p` の P（EnronQA・`routing: bm25_probe`〔D = 24・`bm25_weight` 2・`owner_score: fused_max`〕・`answer_mode: owner_answer`・`owner_m: 3`・`answer.aggregate: max_score`・`save_candidates: true`・`retrieval.fusion: rrf`〔`fusion_depth` 50〕・`k_context` 5・`http_pool: per_node`・`parallel: 30`）に，`question_split: holdout3` と `retrieval.inbox_context` だけを足す．`llm.answer_prompt_format: fill_in`・llama3.1:8b（wafl500〜509．`OLLAMA_NUM_PARALLEL=1`）・`num_ctx` 16,384・`num_predict` 2,048・温度 0・`think: false`・`allow_unknown: false`・種 12・質問者 1 台（wafl-ctrl5．CPU のみ）・30 台の専門家（placement は今のまま）．最終回答の選択は V2（`results/d0009_b3_verify/answer_verifier_selector.json`．学習し直さない）と R3′ のオフラインの当てはめ．`ce_max`・`ce_top1` は fp16・最大長 1,024 の score-server（Iteration 42 の new 腕と同じ），判定モデル qwen3:8b，検証の LLM gemma4-12b-it-qat，各 prompt は Iteration 42 のまま．
+
+### 事前登録の申し送り B135 (a)〜(e) への答え
+
+- **(a) wafl500 の熱**：正答率の実機は `mise run start` の経路で流し，`failure-run` の締め切り（30 秒）は使わない．打ち切りは既定の生成 600 秒・委託 1,800 秒のまま（熱の減速で 1 候補の生成が約 6 倍に延びても収まる長さ）．実機では台を外さない（専門家・委託先の配置が主構成そのものなので，外すと主構成が変わる）．**各腕の開始の前に 10 台の GPU の温度 ≤ 60 °C を待ち（最大 60 分．超えたら記録して始める）**，実行中は 15 秒ごとに温度・SW Thermal Slowdown・使用率を記録する（`scripts/d0009/b3ic_monitor.sh` の形．記録のみ）．熱の減速は実行を無効にしない．後の採点・検証・`ce_features`（実機の外の処理）は Iteration 42 と同じ規則（83 °C 以上の標本が出た機はその段階の残りで外し，resume で続ける）．wafl500 を主構成に含めて流すのは B132（人間の指示「wafl500〜509 をフルで」）に従う．B120（冷却）は人間の判断に残る（戻り値で「要人間判断」として明示する）．
+- **(b) 2 腕の対応**：実機の設定キーは deploy で配る（運用ルール 7）ので，問ごとの交互はできない．**rrf 腕 → bm25 腕の順に同じ日に続けて流す**（各 1 回．間に deploy と温度の待ち）．候補の受信箱は文脈の選び方に依らず決定的に決まるので，両腕の候補の受信箱の一致を G-S で確かめ，それを「base の候補の受信箱で文脈だけを替えた」対応とみなす．順の効果は温度 0 の生成では時間の傾向を持たない（調査 (2)）ので，順は入れ替えない．
+- **(c) 判定の規則**：Iteration 41・42 と同じ形（下の「判定の規則」）．問の数は H3 の全問（約 2,720 問）で，検出できる差は約 +0.014．H4 は運用ルール 19 で d0010 の判定用に残すので足さない．
+- **(d) ce50 との同等**：今回は ce50 の腕を流さず，同等を主張しない（同等の幅は登録しない）．ce50 を実機に載せるには並べ替えの置き場所と露出の判断（B133 (ii)・d0010 U3）が先に要る．
+- **(e) 生成のキャッシュ**：使わない（H3 は新しい問で，両腕とも実機で生成する）．流し直しも実機で行う．Iteration 42 の学びに従い，採点・検証・V2 の当てはめは **sanitize の前の `results.jsonl`** から行い，`scripts/tasks/sanitize_results.py` は全ての後処理の後，commit の直前にだけ通す．
+
+### 実行の手順と順序（事前に固定）
+
+1. **H3 の質問集合**：`atrium data enronqa holdout3`・`holdout3-queries`（追加だけ．`holdout2` と同じ手順で skip 60・20 問・種 12）．qid の接頭は `enronqa/holdout3/`．gpu4 で作り，制御点の `<data_dir>/enronqa/` へ写す（既存のファイルは変えない）．問の数と，test・dev・train・H・H2 と qid が重ならないことを `results/d0009_b3icl_h3_questions.json` に残す（G-Q）．
+2. **smoke（dev．判定に使わない）**：`question_split: dev`・`question_limit: 1`（受信箱ごとの先頭 1 問）で bm25 腕を 1 回流し，G-CTX を dev で確かめる．H3 は smoke に使わない．
+3. **本番（実機）**：rrf 腕 `d0009_b3icl_h3_rrf` → bm25 腕 `d0009_b3icl_h3_bm25`．各腕の前に全 11 台の GPU の使用状況（他の研究者のプロセスがあれば記録し，GPU の PC が空くまで最大 2 時間待つ．触れない）・`ollama ps`・温度を記録する．失敗した問（502・timeout）だけを同じ run_id で 1 回流し直してよい．`config.yaml` は実行の後に `git checkout -- config.yaml` で戻す．
+4. **後処理（wafl500〜509．運用ルール 14．実機の後）**：両腕の全候補の `ce_features`（score-server）→ 判定（`atrium judge --resume --share-progress`．qwen3:8b）→ 検証（`atrium verify-features --resume`．gemma4-12b-it-qat）→ V2・R3′ の派生（`answer-select-eval`．`_V2`・`_R3p`）→ 作り話（`abstain-judge`・`fabrication-eval`）→ 露出（`exposure-eval`）→ 集計．gpu4・wafl-ctrl5 の GPU は使わない．
+
+### ゲート（満たさなければ判定の前に止まり，原因を記録する）
+
+- **G-T（互換）**：`mise run check`（pytest・ruff・mypy）．既定 `inbox_context: rrf` の挙動は変えない（既存の試験が変更なしで通る）．新しい試験：bm25 の順（BM25 の降順・同点は行の番号）・hidden の除外・`score` が内積・`fusion: none` で `bm25` を拒む・`_merge_top` が bm25 の順を崩さない・`holdout3` の qid が他の分割と重ならない．
+- **G-Q（質問集合）**：H3 の qid が test・dev・train・H・H2 と重ならない．H・H2 の既存のファイルの sha256 が変わらない．問の数を記録する（見込み 2,715〜2,726）．
+- **G-CTX（実装の一致）**：各腕の全候補の `context_doc_ids`（順を含む）が，同じ受信箱・質問のオフラインの計算（rrf 腕は `inbox_context_eval.rrf_context`，bm25 腕は `bm25_context`）と一致する割合 ≥ **0.98**（Iteration 41・42 の G-RRF と同じ基準）．bm25 腕の `top_score` がオフラインの先頭の内積と |差| ≤ 1e−4．smoke（dev）でも同じ基準．
+- **G-S（候補の受信箱の対応）**：両腕の候補の受信箱の集合が一致する問の割合 ≥ **0.99**（融合得点の差 ≤ 1e−4 の同点は一致とみなす）．満たさなければ判定不能とし，一致した問だけの Δ を記述にする．
+- **G3（失敗）**：流し直しの後の各腕の失敗の問（`error` か候補が 3 つ揃わない問）≤ **1%**．
+
+### 測るもの
+
+- **主（H-ICL）**：H3 の V2 の最終回答の正答率の差 Δ = acc(bm25) − acc(rrf)（両腕とも失敗の無い問の対応あり）．95% 区間は問を単位にした対応ありのブートストラップ（10,000 回・**種 43**）．McNemar の b : c と正確検定の p を併記．d0010 §2.3 に従い，各腕 1 回の比較であることと，流し直しの揺れ（σ²_u,P = 1.63e−7 を両側に足した区間の作り方 2）を併記する．
+- **副（守り）**：作り話の割合の差（`abstain-judge`・`fabrication-eval`．Iteration 28・41・42 と同じ定義）．
+- **併記（運用ルール 18）**：外に出る重複なしの文書の割合（`exposure-eval`．質問者へ渡る E_any と委託先へ渡る文書．bm25 腕も 1 問 15 通の見込み）と，信頼性の得点（CRAG 式：正解 +1・わからない 0・誤答 −1 の平均．判定モデルの正誤と `abstain-judge` の 3 分類から計算）．
+- **記述**：R3′ の Δ，区分 (a)(b)(c) の割合と正答率，持ち主の候補の正答率，天井（候補のどれかが正解）と天井 − V2，持ち主の受信箱の中の Recall@5（H3．RRF・bm25．オフラインで計算），Q の Δ（+0.0337）・H の Δ（+0.0241）との比，1 問の所要時間と `retrieve_s` の分布（両腕），失敗の問の数（失敗を不正解として数えた Δ を感度に），熱の記録（各台の最高温度・Slowdown の累計の差）．
+
+### 判定の規則
+
+- **H-ICL（主）**：Δ の 95% 区間の下端 > 0 なら「改善」，上端 < 0 なら「悪化」，それ以外は「決まらない」．
+- **守り**：作り話の割合の増分 ≤ +0.005．
+
+**閾値の根拠とノイズの目安**：同じ構成の流し直しの揺れは 0.006 以内（A3．Iteration 22 は ≤ 0.001），H3 の区間の半幅は約 0.014（上の「検出できる差」）．
+
+### 成功条件（事前登録）
+
+(1) G-T・G-Q・G-CTX・G-S・G3 を通過し，(2) H3 の全問（失敗を除いた問．数を記述）で両腕の V2 の選択と採点が揃い（判定不能 ≤ 1%），(3) H-ICL と守りを判定して `results/d0009_b3_inbox_context_live/{verdict.json,inbox_context_live.json,analysis_report.md}` に書く．
+- **採用**：H-ICL が「改善」かつ守りを満たす．値 `bm25_h3` を閉じ，「新しい質問集合と実機の経路で，受信箱の中の文脈 bm25 の改善を確かめた」と記録する．主構成の既定（`config.yaml`）を bm25 に替えるか，ce50 と比べるかは人間の判断（B133 (ii)・d0010 U3）に残し，既定は rrf のままにする．
+- **棄却**：H-ICL が「悪化」．
+- H-ICL が「決まらない」，または「改善」でも守りを満たさない場合は「決まらない」として記述で値を閉じる．ゲートの不通過は判定不能で，値を閉じずに原因を backlog に残す．
+
+### 期待効果（見込み．検証対象ではない）
+
+Q の +0.034 と H の +0.024 の間で，適応の偏りを見込んで **Δ ≈ +0.015〜+0.030**（推測）．作り話の割合は −0.02 前後．`retrieve_s` は RRF と同じ得点の計算から上位を選ぶだけなので両腕でほぼ同じ（差 < 10 ms の見込み）．各腕の実機は約 45 分（H2 の 46.1 分から），後処理は両腕で約 1.6 万候補の判定・検証・採点で数時間．
+
+### 実装の要点（phase 2 への引き継ぎ．全て追加だけで，既定の挙動と既存の results は変えない）
+
+- `src/atrium/config.py`：`RetrievalConfig.inbox_context: Literal["rrf", "bm25"] = "rrf"`（`bm25` は `fusion: rrf` の検証付き）．`ExperimentConfig.question_split` の Literal に `holdout3`．`docs/d0002_configuration.md` に追記．
+- `src/atrium/store.py`：`FaissShardStore` に `inbox_context` を渡し，`query_text` 付きの検索で `bm25` なら BM25 の上位 k 通を BM25 の降順で返す（`score` は内積．hidden を除く．同点は行の番号）．`node.py` の `main`・`serve_one_worker` が設定を渡す．
+- `src/atrium/node.py`：`/v1/answer` の `_merge_top` が bm25 の順を内積で並べ替えないようにする（受信箱が 1 シャードなら store の順をそのまま使う．複数のシャードを持つ受信箱があるかを placement で確かめ，あれば BM25 の得点で併合するか止めるかを実装で決めて記録する）．
+- `src/atrium/data_enronqa.py`・`cli.py`：`holdout3`（`EXTRA_SPLIT_SKIPPED_BLOCKS` に 2，gold は `holdout3_gold.jsonl`，`read_gold` で引ける）と `holdout3-queries`．
+- `scripts/d0009/`：`a3_config.py` に `--split` と `--inbox-context` を足す（既定は今のまま）か，新しい `b3icl_config.py`．実機の連鎖 `b3icl_chain.sh`（`a3_chain.sh`・`b3s_chain.sh` の形．温度の待ちと monitor を含む），後処理 `b3icl_post.sh`，判定 `b3icl_verdict.py`（`b3ic_verdict.py` の関数を使い回す．G-CTX・G-S・G3 を含む）．
+- 出力：実機 `results/d0009_b3icl_h3_{rrf,bm25}[_V2,_R3p]/`，smoke `results/d0009_b3icl_smoke_dev/`，判定 `results/d0009_b3_inbox_context_live/`．
+- commit の前に `scripts/tasks/sanitize_results.py` を回答の本文を含む jsonl に通す（全ての後処理の後）．B118・提案 X1〜X4 は混ぜない．
+
+### 主張できない範囲（事前に書く）
+
+- 最終回答の選択（V2・R3′）は保存した候補へのオフラインの当てはめ（運用ルール 11．実機の選択との一致を確かめた範囲は `p0007_f6_agree` の 300 問だけ）．
+- 中央集約型との比較はしない（運用ルール 17．中央に対応する改良 C* は d0010 E3 が dev で選び，同じ H3 で流す）．ce50 との比較もしない．
+- 各腕 1 回の実行で，流し直しの揺れは Iteration 22・A3 の値で代える．集合と順の効果は分けない．
+- wafl500 の熱の減速が起きた場合の所要時間は主構成の平常の値ではない（記述にとどめる）．
+
 ## Iteration 42: 受信箱の中の文脈を並べ替えなしの BM25 の上位 5 通にしたときの正答率
 
 **位置づけ**：Iteration 41 の評価（backlog B133 [auto-decided]）が，同じレバー `d0009.B3_inbox_context` に値 `bm25` を足して次のレバーに決めた（config.yml の levers の values に追加済みを確かめた）．d0009 の B3 節に着手を書いた（運用ルール 9）．設計の判断は backlog B134．この節が事前登録である．**rc-executor は，new 腕の生成（下の G-GEN の base 腕 30 件を除く）より前に，実装とこの節を同じ commit に入れて push する**．GPU は wafl500〜509（B132）を使い，gpu4 の GPU は使わない（運用ルール 14）．wafl-ctrl5 の GPU は使わない（運用ルール 8）．
