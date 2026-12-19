@@ -100,6 +100,23 @@ Q の +0.034 と H の +0.024 の間で，適応の偏りを見込んで **Δ �
 - 各腕 1 回の実行で，流し直しの揺れは Iteration 22・A3 の値で代える．集合と順の効果は分けない．
 - wafl500 の熱の減速が起きた場合の所要時間は主構成の平常の値ではない（記述にとどめる）．
 
+### 実施の記録と中断（rc-executor．2026-11-16．H3 の正答率は見ていない）
+
+**実装・事前登録の commit**：`47aa040`（`retrieval.inbox_context`・`holdout3`・試験・`scripts/d0009/b3icl_*`・事前登録を同じ commit に入れて push．G-T：`mise run check` 通過．ruff の format の検査が `tests/test_gpu_equivalence_llm.py` で既に落ちていたので，その 1 ファイルだけを `ruff format` で整形して同じ commit に含めた）．
+複数のシャードを指す `/v1/answer` は bm25 のとき 400 で拒否する実装にした（EnronQA の候補は 1 受信箱 1 シャード．`docs/d0002_configuration.md` に追記）．
+**G-Q**（`results/d0009_b3icl_h3_questions.json`）：通過．H3 は **2,684 問・138 受信箱**（見込み 2,715〜2,726 を下回った．上限 2,726 から重複メールの除外で 42 問少ない）．qid は test・dev・train・H・H2 と重ならず，既存の 17 ファイルの sha256 は不変．制御点の `/home/denjo/atrium-data/enronqa/` に `benchmark/holdout3_{questions,gold}.jsonl`・`queries/holdout3/` を追加だけで写した（sha256 一致）．
+**smoke（dev・受信箱ごとの先頭 1 問・bm25 腕．判定に使わない）**：`results/d0009_b3icl_smoke_dev_bm25`．150 問・error 0・候補 3 つ揃う．G-CTX（dev）：450 / 450 一致（順まで）・`top_score` の |差| 最大 5.96e−8（`results/d0009_b3icl_plan/smoke_gctx.json`）．
+**本番**：rrf 腕 `d0009_b3icl_h3_rrf`（開始 15:19．開始前の温度の待ち 150 秒で最高 60 °C．他の研究者の GPU の使用なし）．wafl500 が 93〜99 °C・Slowdown（SW，後に HW も）が Active で，後半は 1 分に 2〜4 問に落ちた（B120．台は外していない）．
+
+**中断（人間の指示 2026-11-16 20:00 JST）**：20:00:22 時点で results.jsonl は 2,492 行．連鎖の script（`b3icl_chain.sh`）・熱の monitor・手元の `mise run start` を止め，`mise run stop`（全ノードのコンテナの停止のみ）と，制御点の質問者のコンテナ `atrium-run-d0009_b3icl_h3_rrf` の `docker stop`（削除なし）で止めた．ノードを止めたあとの数十秒で未処理の質問が全て失敗行（ConnectError 182・502 の 41・RemoteProtocolError 17・ReadTimeout 14）として書かれ，**results.jsonl は 2,677 行（うち error 254 行．未着手 7 問）**になった．`.exit` は 1．**成功済みの行は残してあり，削除したものは無い**（`results/d0009_b3icl_h3_rrf/` に同期済み．`phase1_run_meta.json`・`phase1_n_rows.txt` = 2677・`interrupted.txt`・`thermal.csv`・`cool_wait.txt`・`gpu_wait_result.txt`・`gpu_apps_*.txt` を含む．制御点の同じ run_id のディレクトリにも同じ内容）．bm25 腕は未着手，後処理（ce・判定・検証・V2・作り話・露出）は未着手．解放した資源：専門家 30 台・質問者の container の停止（メモリ・VRAM の解放のみ）．データ・成果物・モデルは削除していない．
+**この rrf 腕の途中経過は，再開で失敗行（254 行）と未着手 7 問が同じ run_id でやり直される．最終の rrf 腕は再開後の results.jsonl（`phase1_*` は中断時の記録）**．
+
+**再開の手順**（人間の許可の後．リポジトリの直下．`config.yaml` は連鎖が各腕の前に書き，後で `git checkout -- config.yaml` で戻す）：
+1. `git pull`（`47aa040` 以降．`b3icl_chain.sh` は finished_at が null の腕を飛ばさず，同じ run_id で deploy からやり直して start が失敗行を流し直す）．
+2. rrf 腕の続き → bm25 腕：`(nohup setsid sg docker -c "bash scripts/d0009/b3icl_chain.sh results/d0009_b3icl_plan/chain2.log" > /dev/null 2>&1 < /dev/null &)`（既定の順 `rrf bm25`．各腕の前に 10 台の GPU の使用・温度 ≤ 60 °C（最大 60 分）の待ちが入る）．bm25 腕だけなら `B3ICL_ORDER=bm25`．
+3. 実機のあとの後処理（G-CTX・G-S・G3・V2・作り話・露出・CRAG 式の得点・判定）：`b3ic_hosts.sh` で Ollama・score-server を起動し，`bash scripts/d0009/b3icl_post.sh ce|judge|verify|derive|abstain|report` の順（`B3IC_HOSTS="wafl500 ... wafl509"`．monitor は `b3ic_monitor.sh`）．G-Q は `results/d0009_b3icl_h3_questions.json`，G-CTX だけの再確認は `uv run python scripts/d0009/b3icl_verdict.py gctx <run_dir> <rrf|bm25>`．
+4. `state.json` の `experiment_deadline` は，再開のときに新しく設定し直す．
+
 ## Iteration 42: 受信箱の中の文脈を並べ替えなしの BM25 の上位 5 通にしたときの正答率
 
 **位置づけ**：Iteration 41 の評価（backlog B133 [auto-decided]）が，同じレバー `d0009.B3_inbox_context` に値 `bm25` を足して次のレバーに決めた（config.yml の levers の values に追加済みを確かめた）．d0009 の B3 節に着手を書いた（運用ルール 9）．設計の判断は backlog B134．この節が事前登録である．**rc-executor は，new 腕の生成（下の G-GEN の base 腕 30 件を除く）より前に，実装とこの節を同じ commit に入れて push する**．GPU は wafl500〜509（B132）を使い，gpu4 の GPU は使わない（運用ルール 14）．wafl-ctrl5 の GPU は使わない（運用ルール 8）．
