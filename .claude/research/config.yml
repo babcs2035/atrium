@@ -562,7 +562,9 @@ levers:
             完了（document）：Iteration 44（2026-12-19．完了）．docs/d0001 §8（表 A 7 項目・表 B 6 経路・§8.3 文献 4 方式・§8.4 限界），docs/d0008 §8.2 の 1 文・付録 C.9・付録 D の 2 行．
             このレバーの値は全て閉じた．次は d0010.E1_surname_split（backlog B144）"}
   - {name: d0010.E1_surname_split, values: [abc_groups],
-     note: "d0010 E1（高．再集計）．header_eval.classify_question の A・B・C 群ごとに，P2P と中央の差・hit@3・分解を test（p0007）・H（d0009 A3）・Q（Iteration 41・42）で出す．記述で判定は無い"}
+     note: "d0010 E1（高．再集計）．header_eval.classify_question の A・B・C 群ごとに，P2P と中央の差・hit@3・分解を test（p0007）・H（d0009 A3）・Q（Iteration 41・42）で出す．記述で判定は無い．
+            完了（abc_groups）：Iteration 45（2026-12-19．完了）．results/d0010_e1_surname_split/．A 以外の差 test −0.0238・H −0.0058（全体 −0.0235・−0.0098）．
+            このレバーの値は全て閉じた．次は d0010.E2_decomposition_flows（backlog B145）"}
   - {name: d0010.E2_decomposition_flows, values: [flow_agnostic],
      note: "d0010 E2（高．再集計）．分解 (a)・(b)・(c) を流れに依らない定義に直し，P4-1・A4・A5・A6・F-7・R3′・V2 の各構成で出す．「根拠」の定義は事前登録で確定"}
   - {name: d0010.B1_truthfulness_score, values: [crag_style],

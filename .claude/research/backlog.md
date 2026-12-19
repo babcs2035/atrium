@@ -17,6 +17,24 @@
 
 ---
 
+## B145 [auto-decided 2026-12-19] Iteration 45（d0010 E1_surname_split・値 abc_groups）は「完了」で閉じる．levers の次は `d0010.E2_decomposition_flows`（d0010 §G.1 の順 3）とし，Iteration 46 とする
+- 状況: Iteration 45 の phase 3．ゲート G-CLS・G-TOT・G-QID と成功条件 (1)〜(4) を rc-evaluator が独立に確かめ，全て満たした（judgements を qid で読み直した計算が test・H の群ごとの差と一致．`mise run check` は通しで 1,243 件が通過）．主の数値（A 以外の P2P − 中央）は test −0.0238 [−0.0431, −0.0055]・H −0.0058 [−0.0244, +0.0128]．群の間の差の差は区間の幅より小さい．詳細は journal の Iteration 45「実行済み」．
+- 自動選択:
+  (1) **完了**．値 `abc_groups` を閉じた（config.yml の E1 の note，d0010 の E1 節に「完了」，§G.1 の状態．運用ルール 16）．
+  (2) **スクリプトの型の修正（可逆）**：`scripts/d0010/e1_surname_split.py` の mypy の指摘 3 件を直した（計算は同じ．流し直した出力 3 ファイルが直す前とバイト単位で同じことを `cmp` で確かめた）．
+  (3) **次のレバー**：d0010 §G.1 の順 3 `d0010.E2_decomposition_flows`（値 `flow_agnostic`．再集計．levers に登録済みを確かめた）．対象の構成の results の存在を確かめた：A4 `results/p0007_a4_p2p_bm25`，A5 `results/p0007_a5_test`（R3 は `_R3`），A6 `results/p0007_a6_test`（R3′ は `_R3p`），F-7 `results/p0007_f7_test`，R3′（H）`results/d0009_a3_p{1,2,3}_R3p`，V2 の両腕 `results/d0009_b3ic{,42}_q_{base,new}_V2`．P4-1 は `results/p0006_p4_hybrid_probe_*` のどれが test の主の実行かを phase 1 で確かめる（`_full` は test の 2,940 行で，`selected_sources`・`contributing_sources`・`top_doc_ids` がある）．構成と results の対応は名前からの推定であり，phase 1 で各 `run_meta.json` と d0008・journal_archive の記載で確かめる．`p0007_f7_test/results.jsonl` は 3,635 行で test の問の数（2,940）より多い（再開による重複の行を含む見込み．推測）ので，qid で一意にする規則を事前登録で決める．
+  (4) **iteration_name**：「流れに依らない分解を P2P の各構成で出す」．
+- 根拠: §G.1 の順（文書・再集計を先にする．B136）に従う．E2 は再集計で GPU・ホストを使わない（費用 1 日）．E1 で「持ち主が確実に見つかる A 群でも (b)・(c) で −0.022 失う」ことが分かり，(a)・(b)・(c) の定義を構成に依らない形にしておくことが E3・E4 の前提になる．
+- 採らなかった代替の案: (i) E1 の続き（H の R3′ での差の差の区間，C 群の掘り下げ）：記述の追加で，主の数値は既に出ている．C 群は約 10% で区間が広い．(ii) B1（順 4）を先にする：順を崩す理由が無い．
+- 次の rc-researcher への申し送り（要レビュー．可逆）:
+  (a) E2 の「根拠」の定義は，断片返却（B1・P4-1）では「質問者へ渡った 5 通のうち得点が最大の文書の受信箱」とする（d0010 E2）．results.jsonl に文書ごとの得点があるか（`top_doc_ids` の順だけか）を phase 1 で確かめ，無ければ「`top_doc_ids` の先頭」で代える等を事前登録で確定する．
+  (b) E2 の分解の数え方は，既存の `a6_report.segments`（owner_answer の構成）と，A6 で一致すること（寄与 −0.0221・+0.0139・−0.0156）をゲートにする．全ての組は qid で作る（B143 の X5）．H の集計は `rerun_variance.read_outcomes` を使う（judgements の共通部分は 2,861 問で，1 問が results の失敗で除かれる）．
+  (c) **事前登録の commit の手順**：Iteration 45 では「集計の前に事前登録とスクリプトを commit」が守られなかった（rc-executor が commit せずに集計した）．再集計の項目では，rc-researcher が phase 1 の終わりに journal の事前登録の節を commit する（スクリプトは phase 2 で別に commit してから集計する）よう，phase 1 の journal に明記する．
+  (d) E1 の学び（A 群でも (b)・(c) で損が残る）は d0010 E4（代償の区別）で引く．
+  (e) rc-executor の 1 回目の `mise run check` で `tests/test_node_workers.py` の 1 件が落ちた（再現せず．原因未確認）．再び落ちたら試験の名前と出力を記録し，時間に依存する試験かを調べる．
+- 不可逆・人間の判断を要する事項: 今回の新規は無い．B143 の (i)（U3）と (ii)（B120 の wafl500 の冷却）は未決のまま．
+- 未コミットのまま残すファイル：B144 と同じ（作業ツリーにあった Iteration 45 と無関係な未追跡の `results/` 以下）．
+
 ## B144 [auto-decided 2026-12-19] Iteration 44（d0010 A1_threat_model・値 document）は「完了」で閉じる．levers の次は `d0010.E1_surname_split`（d0010 §G.1 の順 2）とし，Iteration 45 とする
 - 状況: Iteration 44 の phase 3．成功条件 (1)〜(7) を rc-evaluator が `git diff` と元の JSON で独立に確かめ，全て満たした（journal の Iteration 44「実行済み」）．本研究の数値（37.6%・55.0%・0 通・3.1%・62.6%・0.526・0.635・0.726）は全て JSON のキーまで一致した．
 - 自動選択:

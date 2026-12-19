@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 44,
-  "iteration_name": "P2P 構成の脅威モデルを文書にまとめる",
+  "iteration": 45,
+  "iteration_name": "持ち主の姓を含む質問を除いたときの中央との差",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.A1_threat_model=document",
+  "current_lever": "d0010.E1_surname_split=abc_groups",
   "experiment_dir": null,
   "experiment_deadline": null,
-  "updated_at": 1797686805,
+  "updated_at": 1797687922,
   "last_slack_ts": "1794339317.159299",
-  "iteration_thread_ts": "1797687329.538989",
+  "iteration_thread_ts": "1797687952.072289",
   "notion_toggle_created": true,
-  "last_commit": "fc83b39"
+  "last_commit": "5892556"
 }
