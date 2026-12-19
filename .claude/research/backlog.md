@@ -17,7 +17,13 @@
 
 ---
 
-## B140 [needs-human 2026-12-19] 制御点 wafl-ctrl5 から専門家 20 台（192.168.13.100〜109・14.100〜109）へ ssh できず，deploy が失敗する（B80・B81 の再発）
+## B141 [human-decided 2026-12-19] Iteration 43 の再開の前に `mise run deploy` が必要（未実施．人間の指示でこのセッションでは中止した）
+- 状況: ホストの整理（`e927e16` の data_dir の移動，docker image の削除，各ノードの `results/`・`energy/` の削除）の後，deploy は一度も最後まで通っていない．1 回目は B140 の ssh で失敗した．2 回目（B140 の解決後）は，image の build・push と配置の計算（専門家 16 台）まで進み，「deploying experts」の段で人間の指示により中止した．コンテナは起動しておらず，全ホストで稼働中のコンテナは 0 台（制御点の registry を除く）．
+- 人間の指示（2026-12-19）: deploy を行う必要がある旨を research-cycle に登録し，このセッションでは中止する．
+- 対応（rc-executor へ）: Iteration 43 の再開の前に，`mise run deploy` を最後まで流し，ヘルスチェックの通過を確かめる．`b3icl_chain.sh` は各腕の前に deploy を行うので，連鎖から再開する場合はそれが満たす．連鎖を使わずに個別に流す場合は，先に deploy を行う．deploy で config.yaml が変わるので，終了後に `git checkout -- config.yaml` で戻す．deploy が失敗したら，原因を記録し，`needs-human` が要る原因（アクセス制御・データの削除）なら止まる．
+- 検証済みの前提: B140 の ssh（制御点→専門家 20 台）は人間が鍵を登録し，20 台とも通ることを確認した（2026-12-19）．
+
+## B140 [human-decided 2026-12-19．人間が 20 台に鍵を登録し，解決済み] 制御点 wafl-ctrl5 から専門家 20 台（192.168.13.100〜109・14.100〜109）へ ssh できず，deploy が失敗する（B80・B81 の再発）
 - 状況: 実験の再開の前の確認で `mise run deploy` を流したところ，`Too many authentication failures` で 20 台全てに届かず，registry の逆トンネルを開けずに止まった（イメージの build・push までは成功．コンテナは起動していない）．
   原因（読み取りだけで確認）: 制御点の公開鍵（`~/.ssh/id_ed25519.pub`．SHA256:EKlwSEZHe9oNuNX0GbvkaXytQa5wUerh1DDHAKRYpiA）が，20 台の `~denjo/.ssh/authorized_keys` に無い．
   この 20 台の `authorized_keys` は 2026-12-14 12:14 に書き換えられ（6 鍵．うち制御点の鍵なし），wafl500〜509 は 2026-12-19 12:16 の更新で制御点の鍵を持つ．操作端末 gpu2 の鍵（ktakahashi@elab-gpu2）は 20 台とも通るので，操作端末から `-J wafl-ctrl5` では入れる（ヘルスチェックはこの経路で行った）．
