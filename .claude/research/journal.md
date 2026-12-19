@@ -117,6 +117,25 @@ Q の +0.034 と H の +0.024 の間で，適応の偏りを見込んで **Δ �
 3. 実機のあとの後処理（G-CTX・G-S・G3・V2・作り話・露出・CRAG 式の得点・判定）：`b3ic_hosts.sh` で Ollama・score-server を起動し，`bash scripts/d0009/b3icl_post.sh ce|judge|verify|derive|abstain|report` の順（`B3IC_HOSTS="wafl500 ... wafl509"`．monitor は `b3ic_monitor.sh`）．G-Q は `results/d0009_b3icl_h3_questions.json`，G-CTX だけの再確認は `uv run python scripts/d0009/b3icl_verdict.py gctx <run_dir> <rrf|bm25>`．
 4. `state.json` の `experiment_deadline` は，再開のときに新しく設定し直す．
 
+### 再開の準備の記録（2026-12-19．人間が backlog B139 を選択肢 1 と決定．H3 の正答率は見ていない）
+
+**ホストの整理**（実験の結果・設定は変えていない）：
+- 全ホストのデータを各ホストの `~/workspace/ktakahashi/atrium` の下へ集約した．制御点の `data_dir` を `/home/denjo/atrium-data` から `<remote_dir>/atrium-data` へ移した（`e927e16`．`sync_to_control` の `--delete` から除外済み）．
+- 実験の残骸を削除した：制御点の `results/`（手元に統合済み）・`energy/`，wafl500〜509 の `results/`・`energy/`・`gpu-equivalence-20261111`・`b2`，13.100・14.100 の追加の質問者の資材．回収した物は手元の `results/`（`p0007_f6_gpu_energy_raw`・`gpu_equivalence_20261111`）にある．
+- 別プロジェクトのデータを削除した：wafl500〜509 の `expert-mesh`（各 約 8.6 GB）と docker volume `expert-mesh_ollama_data`（約 18 GB），制御点と wafl500〜509 の mesh-llm 由来のモデル（各台 約 340 GB）．atrium が使うモデル（Qwen3-8B-GGUF・bge-reranker-v2-m3・ruri-v3-310m）は残した．
+- gpu2 の `artifacts/cache/ollama` と docker image（`atrium-full`・`atrium-node-embed`・`ollama/ollama:0.35.1`）を削除した．image は deploy が build し直す．
+- **rrf 腕の途中結果（2,677 行．`finished_at` なし）を制御点の `results/d0009_b3icl_h3_rrf/` へ戻した**（再開は制御点の `results.jsonl` から成功済みの問を飛ばす．掃除で一度消えたため）．
+
+**準備状態の確認**（全 41 台．操作端末から ssh．読み取りのみ）：
+- 制御点：docker 29.10.2（registry のみ稼働）・空き 781 GB・`atrium-data/enronqa` に `holdout3` の質問集合あり．
+- 専門家 20 台（13.100〜109・14.100〜109）：docker 稼働・コンテナ 0・空き 52〜83 GB・シャード 7〜13 個・Ollama の qwen3 あり．
+- wafl500〜509：docker 稼働・コンテナ 0・空き 169〜805 GB・シャード 20〜38 個・Ollama の gemma4-12b-it-qat・llama3.1・qwen3 あり・GPU の温度 27〜46 °C・他の研究者の GPU のプロセス 0・使用メモリ 1〜32 MiB．
+- `mise run check`（テスト 1241・ruff・mypy）通過．
+
+**通らなかった確認（未解決．backlog B140）**：`mise run deploy` が，制御点から専門家 20 台への ssh の `Too many authentication failures` で止まった（image の build・push までは成功．コンテナは起動していない）．制御点の公開鍵が 13.x・14.x の `authorized_keys` に無い（2026-12-14 12:14 の書き換えで外れたと見られる．wafl500〜509 は持つ）．人間の対応（鍵の追加）が要る．直るまで，実機の実験は全て始められない．
+
+**運用ルールの追加**：ルール 21（人間の指示）として，専門家の 13.x・14.x の `runner` は実験の妨げになるときは停止してよいと config.yml に登録した．この 20 台は平常時に load が約 3.0 になる（手元の記録では 20 台とも 2026-12-13 から）ので，待ち時間の測定の前後に load を記録する．
+
 ## Iteration 42: 受信箱の中の文脈を並べ替えなしの BM25 の上位 5 通にしたときの正答率
 
 **位置づけ**：Iteration 41 の評価（backlog B133 [auto-decided]）が，同じレバー `d0009.B3_inbox_context` に値 `bm25` を足して次のレバーに決めた（config.yml の levers の values に追加済みを確かめた）．d0009 の B3 節に着手を書いた（運用ルール 9）．設計の判断は backlog B134．この節が事前登録である．**rc-executor は，new 腕の生成（下の G-GEN の base 腕 30 件を除く）より前に，実装とこの節を同じ commit に入れて push する**．GPU は wafl500〜509（B132）を使い，gpu4 の GPU は使わない（運用ルール 14）．wafl-ctrl5 の GPU は使わない（運用ルール 8）．
