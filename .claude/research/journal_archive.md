@@ -1,3 +1,196 @@
+## Iteration 43: 受信箱の中の文脈を BM25 にした主構成を新しい質問集合の実機で測る
+
+**位置づけ**：Iteration 42 の評価（backlog B135 [auto-decided]）が新しいレバー `d0009.B3_inbox_context_live`（値 `bm25_h3`）を足し，次のレバーに決めた（config.yml の levers の末尾にあることを確かめた）．d0009 の B3 節と §E の表に着手を書いた（運用ルール 9）．設計の判断は backlog B137．この節が事前登録である．**rc-executor は，H3 の主構成の実機（両腕）を流す前に，実装とこの節を同じ commit に入れて push する**．H3 の正答率は，両腕の実機・採点・検証・V2 の当てはめが全て終わるまで誰も見ない（smoke は dev で行う）．
+
+### 調査で分かったこと
+
+**(1) repo の記録とコードの確認（事実）**
+- **H3 の大きさ**：`src/atrium/data_enronqa.py` の `_pick_questions` は，test の受信箱ごとの並べ替え（種 `experiment.seed` = 12）の skip 番目から 20 問を取る．H は skip 20（21〜40 番目），H2 は skip 40（41〜60 番目）．H3 は skip 60（61〜80 番目）になる．raw の test（`artifacts/enronqa/raw/data/test-00000-of-00001.parquet`）の受信箱ごとの質問の数から，重複メールの除外の前の上限は H 2,868・H2 2,815・**H3 2,726**・H4 2,620 だった（gpu4 の CPU で数えた）．H・H2 の実数は上限から 6・8 問少ない（2,862・2,807）ので，**H3 は約 2,715〜2,726 問**（61 問以上ある受信箱 139，80 問以上ある受信箱 133）と見込む．
+- **ノードの文脈の経路**：`FaissShardStore.search` は `query_text` があり BM25 の索引（`fusion: rrf`）があると `_search_rrf` を呼び，RRF の上位 k 通を**内積の降順**に並べ，`score` に内積を入れる．`/v1/answer` は受信箱のシャードごとの結果を `_merge_top`（`score` の降順に並べ替え）でまとめる．したがって BM25 の降順の文脈を渡すには，(i) store の中で BM25 の上位 k 通を BM25 の降順で返し，(ii) `_merge_top` がその順を内積で並べ替えない形にする必要がある．probe（`query_text` なし）と `probe_bm25`（本文だけの別の索引）は文脈の選び方と独立なので，候補の受信箱の選択は 2 腕で同じになる（決定的な計算．下の G-S で確かめる）．
+- **V2 の特徴量に `top_score` が入っている**（`answer_select_eval.S3_FEATURES`）．ノードの応答の `top_score` は `context[0].score`（文脈の先頭の内積）で，Iteration 42 の再生は bm25 の文脈でも「先頭の文書の内積」を入れた（`inbox_context_eval.plan_q` の `new_top_score`）．実機の bm25 腕も `score` は内積のままにし，順だけを BM25 の降順にしないと，V2 の入力が Iteration 42 と食い違う．
+- **主構成の正答率の実機は締め切りなしで完走している**：H2 の主構成（`d0009_m1_h2_base`．2,807 問・parallel 30・wafl500〜509 を含む 30 台）は 46.1 分・失敗 0 で完走した（Iteration 26）．wafl500 の減速（B120）が打ち切りを生んだのは，`atrium failure-run` の `--answer-deadline-s 30`（締め切り 30 秒）の測定だった（Iteration 35・36）．`mise run start` の経路の打ち切りは生成 `llm.timeout_s` 600 秒・委託 `local_answer.timeout_s` 1,800 秒で，熱の減速（生成が約 1/6）でも 1 候補の生成（約 2 秒）は収まる見込み．
+- **流し直しの揺れ**：Iteration 22 の同じ設定の P の流し直しの差 ≤ 0.001，σ²_u,P = 1.63e−7．A3 の目安は 0.006 以内．Iteration 42 の G-GEN で，温度 0 の生成は前日の記録と `prompt_tokens` 30 / 30・回答の文字列 28 / 30 が一致した．
+- **検出できる差**：Q の Iteration 42 の V2 の片方だけ正解の問は b + c = 815 / 5,669（14.4%）．同じ割合なら H3（約 2,720 問）で b + c ≈ 390，対応ありの区間の半幅 ≈ 1.96·√390 / 2,720 ≈ **0.014**．Iteration 42 の H だけの Δ は +0.024 [+0.010, +0.038]（2,862 問）で，H3 で同じ大きさなら下端は 0 を上回る見込み．Δ が +0.014 を下回ると「決まらない」になりうる．
+
+**(2) 外部の情報（tavily．出典付き．事実と推測を分ける）**
+- 判定に使った集合を設計に繰り返し使うと，その集合に合わせ込んだ偏りが生じうる．適応的に選んだ k 個の仮説を n 個の標本の holdout で確かめると，最悪の偏りは √(k/n) の大きさになりうる（Dwork, Feldman, Hardt, Pitassi, Reingold & Roth, "Generalization in Adaptive Data Analysis and Holdout Reuse", NeurIPS 2015，https://arxiv.org/abs/1506.02629 ．事実）．一方，ImageNet・CIFAR-10 の新しい test を作り直した追試では，絶対値は下がっても順位はほぼ保たれ，適応による過学習は小さかったと報告されている（Mania, Miller, Schmidt, Hardt & Recht, "Model Similarity Mitigates Test Set Overuse", NeurIPS 2019，http://papers.neurips.cc/paper/9190-model-similarity-mitigates-test-set-overuse.pdf が Recht et al. 2019 を引く．事実）．→ Q の +0.034 は d0009 の多くの判定に使った集合の値なので，H3 では小さく出る可能性がある（推測）．運用ルール 10 の新しい集合での確かめは，この偏りを除くための手続きに当たる．
+- 温度 0（貪欲な復号）でも，推論の核の計算がバッチの構成に依って変わるため出力が揺れることがある（Thinking Machines Lab, "Defeating Nondeterminism in LLM Inference", 2025 の要約．https://www.spheron.network/blog/vllm-batch-invariance-why-temperature-0-isnt-deterministic ．ベンダーの解説記事で，一次の文献の数値は確かめていない）．数値の揺れの原因の分析は Yuan et al., "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference"（arXiv 2506.09501，https://arxiv.org/html/2506.09501v2 ．事実）．→ 本研究の Ollama は `OLLAMA_NUM_PARALLEL=1` でバッチの構成が変わりにくく，Iteration 42 の一致（28 / 30）と合う．揺れは時間の傾向ではなく両腕に同じように入る雑音なので，2 腕を同じ日に順に流しても偏りにはならない（推測）．
+
+### 仮説
+
+ノードの経路で候補の受信箱の中の文脈 5 通を RRF の上位 5 通（内積の降順）から受信箱の BM25 の上位 5 通（BM25 の降順）に替えると，Iteration 42 のオフラインの再生と同じ仕組み（持ち主の受信箱の中の Recall@5 の上昇と，持ち主の候補の回答の正しさの上昇）で，まだ判定に使っていない H3 でも V2 の最終回答の正答率が上がる．大きさは Q の +0.034 より小さい可能性がある（Q は設計に使った集合．H だけでは +0.024）．
+
+### 単一レバー
+
+**ノードが候補の受信箱の中で生成へ渡す文脈 5 通の選び方** を，**RRF の上位 5 通（内積の降順．今．`retrieval.inbox_context: rrf`）** から **受信箱の BM25 の上位 5 通（BM25 の降順．`retrieval.inbox_context: bm25`）** へ替える．
+- 追加だけの設定キー `retrieval.inbox_context: Literal["rrf", "bm25"]`（既定 `rrf` ＝今の挙動）．`bm25` は `retrieval.fusion: rrf` のときだけ許す（BM25 の索引が要る）．BM25 は今の `_bm25`（`content` 全体・その受信箱だけの統計．`inbox_context_eval.bm25_context` と同じ）．同点は行の番号の小さい方．外した行（hidden）は除く．`score` は内積のまま（`top_score` を Iteration 42 と同じ意味に保つ）．
+- 変えないもの：主構成の全て（下の「固定する構成」）．probe・候補の受信箱の選び方・委託先へ渡る文書の数（1 候補 5 通）．
+
+### 固定する構成
+
+`scripts/d0009/a3_config.py p` の P（EnronQA・`routing: bm25_probe`〔D = 24・`bm25_weight` 2・`owner_score: fused_max`〕・`answer_mode: owner_answer`・`owner_m: 3`・`answer.aggregate: max_score`・`save_candidates: true`・`retrieval.fusion: rrf`〔`fusion_depth` 50〕・`k_context` 5・`http_pool: per_node`・`parallel: 30`）に，`question_split: holdout3` と `retrieval.inbox_context` だけを足す．`llm.answer_prompt_format: fill_in`・llama3.1:8b（wafl500〜509．`OLLAMA_NUM_PARALLEL=1`）・`num_ctx` 16,384・`num_predict` 2,048・温度 0・`think: false`・`allow_unknown: false`・種 12・質問者 1 台（wafl-ctrl5．CPU のみ）・30 台の専門家（placement は今のまま）．最終回答の選択は V2（`results/d0009_b3_verify/answer_verifier_selector.json`．学習し直さない）と R3′ のオフラインの当てはめ．`ce_max`・`ce_top1` は fp16・最大長 1,024 の score-server（Iteration 42 の new 腕と同じ），判定モデル qwen3:8b，検証の LLM gemma4-12b-it-qat，各 prompt は Iteration 42 のまま．
+
+### 事前登録の申し送り B135 (a)〜(e) への答え
+
+- **(a) wafl500 の熱**：正答率の実機は `mise run start` の経路で流し，`failure-run` の締め切り（30 秒）は使わない．打ち切りは既定の生成 600 秒・委託 1,800 秒のまま（熱の減速で 1 候補の生成が約 6 倍に延びても収まる長さ）．実機では台を外さない（専門家・委託先の配置が主構成そのものなので，外すと主構成が変わる）．**各腕の開始の前に 10 台の GPU の温度 ≤ 60 °C を待ち（最大 60 分．超えたら記録して始める）**，実行中は 15 秒ごとに温度・SW Thermal Slowdown・使用率を記録する（`scripts/d0009/b3ic_monitor.sh` の形．記録のみ）．熱の減速は実行を無効にしない．後の採点・検証・`ce_features`（実機の外の処理）は Iteration 42 と同じ規則（83 °C 以上の標本が出た機はその段階の残りで外し，resume で続ける）．wafl500 を主構成に含めて流すのは B132（人間の指示「wafl500〜509 をフルで」）に従う．B120（冷却）は人間の判断に残る（戻り値で「要人間判断」として明示する）．
+- **(b) 2 腕の対応**：実機の設定キーは deploy で配る（運用ルール 7）ので，問ごとの交互はできない．**rrf 腕 → bm25 腕の順に同じ日に続けて流す**（各 1 回．間に deploy と温度の待ち）．候補の受信箱は文脈の選び方に依らず決定的に決まるので，両腕の候補の受信箱の一致を G-S で確かめ，それを「base の候補の受信箱で文脈だけを替えた」対応とみなす．順の効果は温度 0 の生成では時間の傾向を持たない（調査 (2)）ので，順は入れ替えない．
+- **(c) 判定の規則**：Iteration 41・42 と同じ形（下の「判定の規則」）．問の数は H3 の全問（約 2,720 問）で，検出できる差は約 +0.014．H4 は運用ルール 19 で d0010 の判定用に残すので足さない．
+- **(d) ce50 との同等**：今回は ce50 の腕を流さず，同等を主張しない（同等の幅は登録しない）．ce50 を実機に載せるには並べ替えの置き場所と露出の判断（B133 (ii)・d0010 U3）が先に要る．
+- **(e) 生成のキャッシュ**：使わない（H3 は新しい問で，両腕とも実機で生成する）．流し直しも実機で行う．Iteration 42 の学びに従い，採点・検証・V2 の当てはめは **sanitize の前の `results.jsonl`** から行い，`scripts/tasks/sanitize_results.py` は全ての後処理の後，commit の直前にだけ通す．
+
+### 実行の手順と順序（事前に固定）
+
+1. **H3 の質問集合**：`atrium data enronqa holdout3`・`holdout3-queries`（追加だけ．`holdout2` と同じ手順で skip 60・20 問・種 12）．qid の接頭は `enronqa/holdout3/`．gpu4 で作り，制御点の `<data_dir>/enronqa/` へ写す（既存のファイルは変えない）．問の数と，test・dev・train・H・H2 と qid が重ならないことを `results/d0009_b3icl_h3_questions.json` に残す（G-Q）．
+2. **smoke（dev．判定に使わない）**：`question_split: dev`・`question_limit: 1`（受信箱ごとの先頭 1 問）で bm25 腕を 1 回流し，G-CTX を dev で確かめる．H3 は smoke に使わない．
+3. **本番（実機）**：rrf 腕 `d0009_b3icl_h3_rrf` → bm25 腕 `d0009_b3icl_h3_bm25`．各腕の前に全 11 台の GPU の使用状況（他の研究者のプロセスがあれば記録し，GPU の PC が空くまで最大 2 時間待つ．触れない）・`ollama ps`・温度を記録する．失敗した問（502・timeout）だけを同じ run_id で 1 回流し直してよい．`config.yaml` は実行の後に `git checkout -- config.yaml` で戻す．
+4. **後処理（wafl500〜509．運用ルール 14．実機の後）**：両腕の全候補の `ce_features`（score-server）→ 判定（`atrium judge --resume --share-progress`．qwen3:8b）→ 検証（`atrium verify-features --resume`．gemma4-12b-it-qat）→ V2・R3′ の派生（`answer-select-eval`．`_V2`・`_R3p`）→ 作り話（`abstain-judge`・`fabrication-eval`）→ 露出（`exposure-eval`）→ 集計．gpu4・wafl-ctrl5 の GPU は使わない．
+
+### ゲート（満たさなければ判定の前に止まり，原因を記録する）
+
+- **G-T（互換）**：`mise run check`（pytest・ruff・mypy）．既定 `inbox_context: rrf` の挙動は変えない（既存の試験が変更なしで通る）．新しい試験：bm25 の順（BM25 の降順・同点は行の番号）・hidden の除外・`score` が内積・`fusion: none` で `bm25` を拒む・`_merge_top` が bm25 の順を崩さない・`holdout3` の qid が他の分割と重ならない．
+- **G-Q（質問集合）**：H3 の qid が test・dev・train・H・H2 と重ならない．H・H2 の既存のファイルの sha256 が変わらない．問の数を記録する（見込み 2,715〜2,726）．
+- **G-CTX（実装の一致）**：各腕の全候補の `context_doc_ids`（順を含む）が，同じ受信箱・質問のオフラインの計算（rrf 腕は `inbox_context_eval.rrf_context`，bm25 腕は `bm25_context`）と一致する割合 ≥ **0.98**（Iteration 41・42 の G-RRF と同じ基準）．bm25 腕の `top_score` がオフラインの先頭の内積と |差| ≤ 1e−4．smoke（dev）でも同じ基準．
+- **G-S（候補の受信箱の対応）**：両腕の候補の受信箱の集合が一致する問の割合 ≥ **0.99**（融合得点の差 ≤ 1e−4 の同点は一致とみなす）．満たさなければ判定不能とし，一致した問だけの Δ を記述にする．
+- **G3（失敗）**：流し直しの後の各腕の失敗の問（`error` か候補が 3 つ揃わない問）≤ **1%**．
+
+### 測るもの
+
+- **主（H-ICL）**：H3 の V2 の最終回答の正答率の差 Δ = acc(bm25) − acc(rrf)（両腕とも失敗の無い問の対応あり）．95% 区間は問を単位にした対応ありのブートストラップ（10,000 回・**種 43**）．McNemar の b : c と正確検定の p を併記．d0010 §2.3 に従い，各腕 1 回の比較であることと，流し直しの揺れ（σ²_u,P = 1.63e−7 を両側に足した区間の作り方 2）を併記する．
+- **副（守り）**：作り話の割合の差（`abstain-judge`・`fabrication-eval`．Iteration 28・41・42 と同じ定義）．
+- **併記（運用ルール 18）**：外に出る重複なしの文書の割合（`exposure-eval`．質問者へ渡る E_any と委託先へ渡る文書．bm25 腕も 1 問 15 通の見込み）と，信頼性の得点（CRAG 式：正解 +1・わからない 0・誤答 −1 の平均．判定モデルの正誤と `abstain-judge` の 3 分類から計算）．
+- **記述**：R3′ の Δ，区分 (a)(b)(c) の割合と正答率，持ち主の候補の正答率，天井（候補のどれかが正解）と天井 − V2，持ち主の受信箱の中の Recall@5（H3．RRF・bm25．オフラインで計算），Q の Δ（+0.0337）・H の Δ（+0.0241）との比，1 問の所要時間と `retrieve_s` の分布（両腕），失敗の問の数（失敗を不正解として数えた Δ を感度に），熱の記録（各台の最高温度・Slowdown の累計の差）．
+
+### 判定の規則
+
+- **H-ICL（主）**：Δ の 95% 区間の下端 > 0 なら「改善」，上端 < 0 なら「悪化」，それ以外は「決まらない」．
+- **守り**：作り話の割合の増分 ≤ +0.005．
+
+**閾値の根拠とノイズの目安**：同じ構成の流し直しの揺れは 0.006 以内（A3．Iteration 22 は ≤ 0.001），H3 の区間の半幅は約 0.014（上の「検出できる差」）．
+
+### 成功条件（事前登録）
+
+(1) G-T・G-Q・G-CTX・G-S・G3 を通過し，(2) H3 の全問（失敗を除いた問．数を記述）で両腕の V2 の選択と採点が揃い（判定不能 ≤ 1%），(3) H-ICL と守りを判定して `results/d0009_b3_inbox_context_live/{verdict.json,inbox_context_live.json,analysis_report.md}` に書く．
+- **採用**：H-ICL が「改善」かつ守りを満たす．値 `bm25_h3` を閉じ，「新しい質問集合と実機の経路で，受信箱の中の文脈 bm25 の改善を確かめた」と記録する．主構成の既定（`config.yaml`）を bm25 に替えるか，ce50 と比べるかは人間の判断（B133 (ii)・d0010 U3）に残し，既定は rrf のままにする．
+- **棄却**：H-ICL が「悪化」．
+- H-ICL が「決まらない」，または「改善」でも守りを満たさない場合は「決まらない」として記述で値を閉じる．ゲートの不通過は判定不能で，値を閉じずに原因を backlog に残す．
+
+### 期待効果（見込み．検証対象ではない）
+
+Q の +0.034 と H の +0.024 の間で，適応の偏りを見込んで **Δ ≈ +0.015〜+0.030**（推測）．作り話の割合は −0.02 前後．`retrieve_s` は RRF と同じ得点の計算から上位を選ぶだけなので両腕でほぼ同じ（差 < 10 ms の見込み）．各腕の実機は約 45 分（H2 の 46.1 分から），後処理は両腕で約 1.6 万候補の判定・検証・採点で数時間．
+
+### 実装の要点（phase 2 への引き継ぎ．全て追加だけで，既定の挙動と既存の results は変えない）
+
+- `src/atrium/config.py`：`RetrievalConfig.inbox_context: Literal["rrf", "bm25"] = "rrf"`（`bm25` は `fusion: rrf` の検証付き）．`ExperimentConfig.question_split` の Literal に `holdout3`．`docs/d0002_configuration.md` に追記．
+- `src/atrium/store.py`：`FaissShardStore` に `inbox_context` を渡し，`query_text` 付きの検索で `bm25` なら BM25 の上位 k 通を BM25 の降順で返す（`score` は内積．hidden を除く．同点は行の番号）．`node.py` の `main`・`serve_one_worker` が設定を渡す．
+- `src/atrium/node.py`：`/v1/answer` の `_merge_top` が bm25 の順を内積で並べ替えないようにする（受信箱が 1 シャードなら store の順をそのまま使う．複数のシャードを持つ受信箱があるかを placement で確かめ，あれば BM25 の得点で併合するか止めるかを実装で決めて記録する）．
+- `src/atrium/data_enronqa.py`・`cli.py`：`holdout3`（`EXTRA_SPLIT_SKIPPED_BLOCKS` に 2，gold は `holdout3_gold.jsonl`，`read_gold` で引ける）と `holdout3-queries`．
+- `scripts/d0009/`：`a3_config.py` に `--split` と `--inbox-context` を足す（既定は今のまま）か，新しい `b3icl_config.py`．実機の連鎖 `b3icl_chain.sh`（`a3_chain.sh`・`b3s_chain.sh` の形．温度の待ちと monitor を含む），後処理 `b3icl_post.sh`，判定 `b3icl_verdict.py`（`b3ic_verdict.py` の関数を使い回す．G-CTX・G-S・G3 を含む）．
+- 出力：実機 `results/d0009_b3icl_h3_{rrf,bm25}[_V2,_R3p]/`，smoke `results/d0009_b3icl_smoke_dev/`，判定 `results/d0009_b3_inbox_context_live/`．
+- commit の前に `scripts/tasks/sanitize_results.py` を回答の本文を含む jsonl に通す（全ての後処理の後）．B118・提案 X1〜X4 は混ぜない．
+
+### 主張できない範囲（事前に書く）
+
+- 最終回答の選択（V2・R3′）は保存した候補へのオフラインの当てはめ（運用ルール 11．実機の選択との一致を確かめた範囲は `p0007_f6_agree` の 300 問だけ）．
+- 中央集約型との比較はしない（運用ルール 17．中央に対応する改良 C* は d0010 E3 が dev で選び，同じ H3 で流す）．ce50 との比較もしない．
+- 各腕 1 回の実行で，流し直しの揺れは Iteration 22・A3 の値で代える．集合と順の効果は分けない．
+- wafl500 の熱の減速が起きた場合の所要時間は主構成の平常の値ではない（記述にとどめる）．
+
+### 実施の記録と中断（rc-executor．2026-11-16．H3 の正答率は見ていない）
+
+**実装・事前登録の commit**：`47aa040`（`retrieval.inbox_context`・`holdout3`・試験・`scripts/d0009/b3icl_*`・事前登録を同じ commit に入れて push．G-T：`mise run check` 通過．ruff の format の検査が `tests/test_gpu_equivalence_llm.py` で既に落ちていたので，その 1 ファイルだけを `ruff format` で整形して同じ commit に含めた）．
+複数のシャードを指す `/v1/answer` は bm25 のとき 400 で拒否する実装にした（EnronQA の候補は 1 受信箱 1 シャード．`docs/d0002_configuration.md` に追記）．
+**G-Q**（`results/d0009_b3icl_h3_questions.json`）：通過．H3 は **2,684 問・138 受信箱**（見込み 2,715〜2,726 を下回った．上限 2,726 から重複メールの除外で 42 問少ない）．qid は test・dev・train・H・H2 と重ならず，既存の 17 ファイルの sha256 は不変．制御点の `/home/denjo/atrium-data/enronqa/` に `benchmark/holdout3_{questions,gold}.jsonl`・`queries/holdout3/` を追加だけで写した（sha256 一致）．
+**smoke（dev・受信箱ごとの先頭 1 問・bm25 腕．判定に使わない）**：`results/d0009_b3icl_smoke_dev_bm25`．150 問・error 0・候補 3 つ揃う．G-CTX（dev）：450 / 450 一致（順まで）・`top_score` の |差| 最大 5.96e−8（`results/d0009_b3icl_plan/smoke_gctx.json`）．
+**本番**：rrf 腕 `d0009_b3icl_h3_rrf`（開始 15:19．開始前の温度の待ち 150 秒で最高 60 °C．他の研究者の GPU の使用なし）．wafl500 が 93〜99 °C・Slowdown（SW，後に HW も）が Active で，後半は 1 分に 2〜4 問に落ちた（B120．台は外していない）．
+
+**中断（人間の指示 2026-11-16 20:00 JST）**：20:00:22 時点で results.jsonl は 2,492 行．連鎖の script（`b3icl_chain.sh`）・熱の monitor・手元の `mise run start` を止め，`mise run stop`（全ノードのコンテナの停止のみ）と，制御点の質問者のコンテナ `atrium-run-d0009_b3icl_h3_rrf` の `docker stop`（削除なし）で止めた．ノードを止めたあとの数十秒で未処理の質問が全て失敗行（ConnectError 182・502 の 41・RemoteProtocolError 17・ReadTimeout 14）として書かれ，**results.jsonl は 2,677 行（うち error 254 行．未着手 7 問）**になった．`.exit` は 1．**成功済みの行は残してあり，削除したものは無い**（`results/d0009_b3icl_h3_rrf/` に同期済み．`phase1_run_meta.json`・`phase1_n_rows.txt` = 2677・`interrupted.txt`・`thermal.csv`・`cool_wait.txt`・`gpu_wait_result.txt`・`gpu_apps_*.txt` を含む．制御点の同じ run_id のディレクトリにも同じ内容）．bm25 腕は未着手，後処理（ce・判定・検証・V2・作り話・露出）は未着手．解放した資源：専門家 30 台・質問者の container の停止（メモリ・VRAM の解放のみ）．データ・成果物・モデルは削除していない．
+**この rrf 腕の途中経過は，再開で失敗行（254 行）と未着手 7 問が同じ run_id でやり直される．最終の rrf 腕は再開後の results.jsonl（`phase1_*` は中断時の記録）**．
+
+**再開の手順**（人間の許可の後．リポジトリの直下．`config.yaml` は連鎖が各腕の前に書き，後で `git checkout -- config.yaml` で戻す）：
+1. `git pull`（`47aa040` 以降．`b3icl_chain.sh` は finished_at が null の腕を飛ばさず，同じ run_id で deploy からやり直して start が失敗行を流し直す）．
+2. rrf 腕の続き → bm25 腕：`(nohup setsid sg docker -c "bash scripts/d0009/b3icl_chain.sh results/d0009_b3icl_plan/chain2.log" > /dev/null 2>&1 < /dev/null &)`（既定の順 `rrf bm25`．各腕の前に 10 台の GPU の使用・温度 ≤ 60 °C（最大 60 分）の待ちが入る）．bm25 腕だけなら `B3ICL_ORDER=bm25`．
+3. 実機のあとの後処理（G-CTX・G-S・G3・V2・作り話・露出・CRAG 式の得点・判定）：`b3ic_hosts.sh` で Ollama・score-server を起動し，`bash scripts/d0009/b3icl_post.sh ce|judge|verify|derive|abstain|report` の順（`B3IC_HOSTS="wafl500 ... wafl509"`．monitor は `b3ic_monitor.sh`）．G-Q は `results/d0009_b3icl_h3_questions.json`，G-CTX だけの再確認は `uv run python scripts/d0009/b3icl_verdict.py gctx <run_dir> <rrf|bm25>`．
+4. `state.json` の `experiment_deadline` は，再開のときに新しく設定し直す．
+
+### 再開の準備の記録（2026-12-19．人間が backlog B139 を選択肢 1 と決定．H3 の正答率は見ていない）
+
+**ホストの整理**（実験の結果・設定は変えていない）：
+- 全ホストのデータを各ホストの `~/workspace/ktakahashi/atrium` の下へ集約した．制御点の `data_dir` を `/home/denjo/atrium-data` から `<remote_dir>/atrium-data` へ移した（`e927e16`．`sync_to_control` の `--delete` から除外済み）．
+- 実験の残骸を削除した：制御点の `results/`（手元に統合済み）・`energy/`，wafl500〜509 の `results/`・`energy/`・`gpu-equivalence-20261111`・`b2`，13.100・14.100 の追加の質問者の資材．回収した物は手元の `results/`（`p0007_f6_gpu_energy_raw`・`gpu_equivalence_20261111`）にある．
+- 別プロジェクトのデータを削除した：wafl500〜509 の `expert-mesh`（各 約 8.6 GB）と docker volume `expert-mesh_ollama_data`（約 18 GB），制御点と wafl500〜509 の mesh-llm 由来のモデル（各台 約 340 GB）．atrium が使うモデル（Qwen3-8B-GGUF・bge-reranker-v2-m3・ruri-v3-310m）は残した．
+- gpu2 の `artifacts/cache/ollama` と docker image（`atrium-full`・`atrium-node-embed`・`ollama/ollama:0.35.1`）を削除した．image は deploy が build し直す．
+- **rrf 腕の途中結果（2,677 行．`finished_at` なし）を制御点の `results/d0009_b3icl_h3_rrf/` へ戻した**（再開は制御点の `results.jsonl` から成功済みの問を飛ばす．掃除で一度消えたため）．
+
+**準備状態の確認**（全 41 台．操作端末から ssh．読み取りのみ）：
+- 制御点：docker 29.10.2（registry のみ稼働）・空き 781 GB・`atrium-data/enronqa` に `holdout3` の質問集合あり．
+- 専門家 20 台（13.100〜109・14.100〜109）：docker 稼働・コンテナ 0・空き 52〜83 GB・シャード 7〜13 個・Ollama の qwen3 あり．
+- wafl500〜509：docker 稼働・コンテナ 0・空き 169〜805 GB・シャード 20〜38 個・Ollama の gemma4-12b-it-qat・llama3.1・qwen3 あり・GPU の温度 27〜46 °C・他の研究者の GPU のプロセス 0・使用メモリ 1〜32 MiB．
+- `mise run check`（テスト 1241・ruff・mypy）通過．
+
+**通らなかった確認（未解決．backlog B140）**：`mise run deploy` が，制御点から専門家 20 台への ssh の `Too many authentication failures` で止まった（image の build・push までは成功．コンテナは起動していない）．制御点の公開鍵が 13.x・14.x の `authorized_keys` に無い（2026-12-14 12:14 の書き換えで外れたと見られる．wafl500〜509 は持つ）．人間の対応（鍵の追加）が要る．直るまで，実機の実験は全て始められない．
+→ **解決（2026-12-19）**：人間が 20 台に鍵を登録し，制御点から 20 台とも ssh できることを確かめた（backlog B140）．
+
+**deploy の再実行は未了（backlog B141）**：鍵の登録後に `mise run deploy` を再実行したが，配置の計算（専門家 16 台）まで進んだ段で，人間の指示により中止した．コンテナは起動しておらず，全ホストで 0 台（制御点の registry を除く）．**整理の後の deploy は最後まで通っていないので，Iteration 43 の再開の前に deploy を行う**（`b3icl_chain.sh` は各腕の前に行う）．
+
+**運用ルールの追加**：ルール 21（人間の指示）として，専門家の 13.x・14.x の `runner` は実験の妨げになるときは停止してよいと config.yml に登録した．この 20 台は平常時に load が約 3.0 になる（手元の記録では 20 台とも 2026-12-13 から）ので，待ち時間の測定の前後に load を記録する．
+
+**deploy の失敗と停止（2026-12-19．backlog B142 [needs-human]）**：rc-executor が `b3icl_chain.sh` で再開を試みたが，`mise run deploy` の `docker compose pull` が専門家 20 台（と wafl500〜509 の一部）で `localhost:5000` を HTTPS として扱い失敗した（専門家の dockerd が 2026-11-16 に 29.10.0 へ入れ替わり，`insecure-registries` に `localhost`・`127.0.0.1` が無い）．実験は始まっておらず，rrf 腕の results.jsonl は 2,677 行のまま，コンテナは 0 台，config.yaml・コードの差分は無い．共有機の docker の設定変更は人間の判断（選択肢は B142）．
+
+**docker の `insecure-registries` の追記（2026-12-19 16:08〜16:10．人間の決定 B142 `[Slack 返信] 2` の範囲内．rc-executor）**：
+- 対象 40 台（専門家 13.100〜109・14.100〜109，wafl500〜509）．事前に全台でコンテナ 0 台・sudo 可・live-restore 無しを確認した（他者のコンテナが稼働中の台は無く，反映を見送った台は 0）．
+- 変更前の `/etc/docker/daemon.json` を各台の同じディレクトリに `daemon.json.bak-rc-20261219-16xxxx` として退避した．JSON として妥当なのを `json.load` と `dockerd --validate` で確かめてから書き込み，`kill -HUP`（dockerd の reload．再起動なし）で反映した．`docker info` の IndexConfigs で `localhost:5000`・`127.0.0.1:5000` が Secure=false になったのを 40 台で確認した．
+- 差分：専門家 20 台は `{"insecure-registries": ["192.168.1{3,4}.10:5000"]}` → 同じ値に `"localhost:5000"`・`"127.0.0.1:5000"` を足した（整形のみ変わる）．wafl500〜507 は `127.0.0.1:5000` が既にあり `"localhost:5000"` を足した．wafl508・509 は `["127.0.0.1:5000","192.168.11.10:5000"]` に `"localhost:5000"` を足した．他のキー（log-driver・runtimes 等）は不変．
+- 戻し方：各台で `sudo cp -p /etc/docker/daemon.json.bak-rc-... /etc/docker/daemon.json && sudo kill -HUP $(cat /var/run/docker.pid)`．
+
+**実験の実行と後処理（2026-12-19．rc-executor．数値の評価は分析フェーズ）**：
+- `b3icl_chain.sh`（chain4.log）：deploy（16:13〜16:27．専門家 20 台の `localhost:5000` からの pull が通った）→ rrf 腕の失敗行・未着手 261 問の再開（16:27〜16:37．`start=0`）→ bm25 腕（deploy 16:40〜16:42，start 16:42〜17:37，`start=0`）．ALL DONE 17:37．config.yaml は連鎖が戻した（git の差分なし）．
+- 後処理：wafl500〜509 の `atrium-scorer` container と `atrium-full` image が整理で無かったため，`scripts/tasks/remote.sh score_server start --dtype=float16 --max-length=1024`（既存の手順．image の pull・モデル確認・container 作成のみ）で 10 台に作り直した．以降 ce → judge → verify → derive → abstain → report を `b3icl_post.sh` で実行した（driver は /tmp の一時 script．監視は b3ic_monitor.sh．83 °C 以上で judge が 143 で止まり再実行で続きから，を繰り返した）．完了 22:16．終了後に tunnels-close・all-down（container の停止のみ）．
+- ゲート：G-Q 通過．G-CTX rrf 8047/8052 = 0.99938・bm25 8052/8052 = 1.0（top_score の |差| 最大 1.79e−7）．G-S 2684/2684 = 1.0．G3 両腕とも失敗 0（行数 2684・error 0）．全て通過．
+- 出力：`results/d0009_b3_inbox_context_live/{inbox_context_live.json,verdict.json,analysis_report.md}`．機械的な判定は `verdict_original.h_icl = undecided`（V2 の Δ = +0.00857，95% 区間 [−0.0123, +0.0302]，守りの作り話の増分 −0.00559 は範囲内）．解釈は分析・考察フェーズ．
+
+### Iteration 43 実行済み：分析・考察（2026-12-19．research-cycle の phase 3．判定：**決まらない**〔H-ICL の区間が 0 を含む．守りは満たす．値 `bm25_h3` を記述で閉じる．既定の挙動は rrf のまま〕．`d0009.B3_inbox_context_live` の値は全て閉じた．次は `d0010.A1_threat_model`（backlog B143））
+
+**変更**：ノードが候補の受信箱の中で生成へ渡す文脈 5 通を，RRF の上位 5 通（内積の降順）から受信箱の BM25 の上位 5 通（BM25 の降順）へ替えた（`retrieval.inbox_context: rrf → bm25`）．新しく分けた H3（2,684 問・138 受信箱）で主構成の P2P を実機に各 1 回流した（rrf 腕は 2026-11-16 に 2,423 問，2026-12-19 に残りの 261 問．bm25 腕は 2026-12-19）．
+
+**集計の誤りの修正（事後．判定の規則と閾値は変えていない）**：`b3icl_verdict.py` の対応ありの集計（`b3ic_verdict.paired_accuracy`）は両腕の正誤を**位置で**組にしていた．Iteration 41・42 は両腕が同じ q-build から出て問の順が同じだった（Q の 5,669 問で一致を確かめた）が，今回の rrf 腕は中断の後の再開で流し直しの行が `results.jsonl` の末尾に付き，両腕の順が一致するのは 2,684 問のうち 54 問だけだった．このため最初の計算の bootstrap 区間と McNemar はほぼ対応の無い組の値だった（b : c = 431 : 408．b + c = 31% は正答率 0.8 の独立な 2 つの組の期待 32% と合う）．Δ の点推定（平均の差）は組に依らないので変わらない．`b3icl_verdict.py` に qid の順へ揃える `align_new_to_base` を足し（回帰の試験は `tests/test_b3icl_verdict.py`．`mise run check` 通過），`report --revised-reason` で計算し直した．`verdict.json` の `verdict_original` は書き換えず，計算し直した判定を `verdict_revised` に書いた（どちらも undecided）．作り話・CRAG 式の得点・区分・天井は元から qid で揃えており，値は変わっていない．
+
+**結果**（`results/d0009_b3_inbox_context_live/{verdict.json,inbox_context_live.json,analysis_report.md}` で確かめた．区間は qid で組にした計算し直しの値．種 43・10,000 回）
+
+| 規則 | n | acc(rrf) | acc(bm25) | Δ | 95% 区間 | b : c | McNemar p |
+|---|---|---|---|---|---|---|---|
+| **V2（主）** | 2,684 | 0.7984 | 0.8070 | **+0.0086** | **[−0.0052, +0.0224]** | 193 : 170 | 0.248 |
+| R3′（記述） | 2,684 | 0.7884 | 0.7977 | +0.0093 | [−0.0045, +0.0231] | 187 : 162 | 0.199 |
+
+- 分散の分解の区間（σ²_u,P を両側に足す．区間の作り方 2）：V2 [−0.0054, +0.0225]．最初の計算（位置で組にした値）：V2 [−0.0123, +0.0302]．どちらでも判定は同じ．
+- ゲート（実ファイルで確かめた）：G-Q 通過（2,684 問．qid の重なりなし），G-CTX rrf 8,047 / 8,052 = 0.99938（集合は 8,052 / 8,052 一致．順だけ 5 候補違う）・bm25 8,052 / 8,052 = 1.0（`top_score` の |差| 最大 1.79e−7），G-S 2,684 / 2,684 = 1.0，G3 両腕とも 2,684 行・error 0．G-T は実行の前に通過（`47aa040`）．
+- 守り：作り話の割合 0.1804 → 0.1747，増分 −0.0056 [−0.0194, +0.0082]（上限 +0.005）→ 満たす．判定モデルの「わからない」56 → 49．
+- 併記（運用ルール 18）：**信頼性の得点（CRAG 式）** rrf +0.6183 → bm25 +0.6323，差 +0.0145 [−0.0123, +0.0417]（判定できない棄権を誤答に数えても同じ）．**露出**：質問者へ渡る重複なしの文書の割合 E_any 0.3590 → 0.3475，委託先へ渡る重複なしの文書 17,879 → 17,239 通（全体 73,772 通の 24.2% → 23.4%），1 問の文書の数の中央値は 15 通のまま．
+- 併記（運用ルール 11）：最終回答の選択 V2・R3′ は保存した候補へのオフラインの当てはめ（V2 は Iteration 28 の重みのまま．学習し直していない）．
+- 記述：持ち主の受信箱の中の Recall@5（持ち主が候補に入った 2,525 問．実機の文脈とオフラインの計算が一致）RRF 0.9299 → bm25 0.9517（+0.022）．持ち主の候補の正答率 0.8325 → 0.8428（+0.010）．天井（候補のどれかが正解）0.8133 → 0.8241，天井 − V2 は 0.0149 → 0.0171．区分（V2）：(a) 159 問・0.308 → 0.333，(b) 2,351 → 2,359 問・0.846 → 0.850，(c) 174 → 166 問・0.598 → 0.645（(c) の中の持ち主の候補の正答率 0.644 → 0.735）．`node_retrieve_s` の p50 は両腕 1.7 ms．
+- 記述（実行の環境）：rrf 腕の 2026-11-16 の部分は wafl500 が最高 99 °C・SW Slowdown が標本の 947 / 959（e2e の p90 502 秒）．bm25 腕（2026-12-19）は wafl500 の最高 72 °C・Slowdown 0，wafl509 の 85 °C（83 °C 以上 15 標本）が最高（e2e の p50 20.2 秒・p90 88 秒）．所要時間は日と熱の状態が違い，両腕の比較に使わない．
+
+**ノイズか信号か**
+- Δ +0.0086 は同じ構成の流し直しの揺れ（0.006 以内．A3）と同じ桁で，事前登録の検出できる差（約 +0.014）を下回る．区間は 0 を含み，McNemar p = 0.25．**H3 では改善とも悪化とも言えない**．b + c = 363（13.5%）は事前の見込み（14.4%・約 390）どおりで，区間の半幅 0.014 も見込みどおりだった．
+- 生成の環境は 2 日の間で揺れていない：両腕で文脈が順まで同じだった 25 候補（rrf は 11-16，bm25 は 12-19 の生成）は回答の文字列が 25 / 25 一致した．rrf 腕を日で分けても Δ は 11-16 の 2,423 問 +0.0091，12-19 の 261 問 +0.0038 で，日の効果は見えない．
+- Q との違い：Δ の標準誤差を区間の半幅 / 1.96 で近似すると，Q（+0.0337）− H3 = +0.025（z ≈ 2.9），H2（+0.0435）− H3 = +0.035（z ≈ 3.5），H（+0.0241）− H3 = +0.016（z ≈ 1.5）．**H3 の Δ は Q より有意に小さいが，H だけとの差は揺れの中にある**．Iteration 42 の時点で H と H2 の差も z ≈ 1.9 で，3 つの集合の Δ のばらつき（H 0.024・H2 0.044・H3 0.009）は標本の揺れだけでは説明しにくい（異質性の χ² ≈ 12，自由度 2）．
+
+**仮説との一致・不一致**
+- 「Recall@5 が上がる」は合った（+0.022．Q は +0.024）．**「持ち主の候補の回答が正しくなる」は大きく縮んだ**（+0.010．Q は +0.041）．Recall の増分は Q と同じなのに，正答率への伝わり方が 1/4 になった．期待効果（Δ ≈ +0.015〜+0.030）の下限を下回った．
+- 縮んだ理由の候補（推測．確かめていない）：(i) **H3 は基準の水準が高い**：rrf 腕の持ち主の候補の正答率 0.833（Q 0.772），V2 0.798（Q 0.733），候補ごとの正答率 0.327（Q の H 0.293・H2 0.298）で，Recall@5 は同じ（0.930 対 0.931）．同じ 138 受信箱に絞った H・H2 の base の V2 は 0.730・0.737 で，受信箱の構成の違いでは説明できない．各受信箱の中の 21〜40・41〜60・61〜80 番目は同じ種の並べ替えの区間で交換可能なはずなので，+0.06 の水準の差は集合の偏りより環境（Q の候補の判定は 2026-10〜11 月，H3 の判定・検証・ce は全て 2026-12-19 のホストの整理の後．判定モデル qwen3:8b と Ollama の版が同じかは確かめていない）の違いを疑うべき大きさである（未確認．backlog B143 (c)）．水準が高く「文脈で救える誤り」が少ないと，同じ Recall の増分でも正答率の増分は小さくなる．(ii) 調査 (2) の適応の偏り：Q は d0009 の多くの判定に使った集合で，H2 の +0.044 が大きく出た分を Q の値が含んでいた．(iii) Iteration 42 は base の多くが Iteration 41 の生成の写しで new が新しい生成という非対称があった（G-GEN の 28 / 30 一致では小さいと見たが，今回の両腕は同じ経路の新しい生成で対称）．(i)〜(iii) は今回の材料では分けられない．
+- 想定外の挙動：言語崩れ・発散・OOM は無い．候補の判定が読めなかったのは rrf 1・bm25 4．wafl500 の熱は 11-16 に強く出て 12-19 には出なかった．
+
+**判定**：**決まらない**．事前登録の成功条件 (1)（G-T・G-Q・G-CTX・G-S・G3 を通過）・(2)（H3 の全 2,684 問で両腕の V2 の選択と採点が揃い，失敗 0）・(3)（3 つの出力）を満たした．H-ICL は区間の下端 −0.0052 ≤ 0 かつ上端 +0.0224 ≥ 0 で「決まらない」，守りは満たす．事前登録の規則どおり「決まらない」として値 `bm25_h3` を記述で閉じる．閾値は動かしていない（`verdict_original` も undecided）．`config.yaml` の既定は rrf のまま．
+
+**主張できる範囲**：EnronQA の H3（2,684 問．d0009 の設計に使っていない新しい集合）で，主構成の P2P の実機の経路（bm25_probe・m = 3・wafl500〜509 の委託）のまま受信箱の中の文脈を RRF から BM25 の上位 5 通に替えると，V2 の最終回答の正答率は 0.798 → 0.807（+0.009 [−0.005, +0.022]）で，+0.022 を超える改善と −0.005 を超える悪化は示されない．作り話の割合は 0.180 → 0.175，信頼性の得点は +0.618 → +0.632（差の区間は 0 を含む），委託先へ渡る文書は増えない．
+**主張できない範囲**：Q の +0.034 が新しい集合でも成り立つとは言えない（区間の上端 +0.022 < +0.034 なので，Q と同じ大きさの改善はむしろ H3 では支持されない）．各腕 1 回の実行．V2 の選択はオフラインの当てはめ．ce50 との比較・中央との比較はしていない．H3 の水準が H・H2 より高い理由は分からない．
+
+**学び**
+- **対応ありの集計は qid で組にする**．中断の後の再開（同じ run_id で失敗行を流し直す）は `results.jsonl` の末尾に行を足すので，腕ごとの問の順は崩れる．位置で組にすると Δ の点推定は正しいまま区間だけが対応の無い値に広がり，誤りに気づきにくい（今回は b + c が見込みの 2 倍になったことで気づいた）．b + c の割合を事前の見込みと突き合わせるのは安い点検になる．`b3ic_verdict.paired_accuracy` 自体は位置で組にする作りのままなので，使い回すときは呼び出し側で qid の順に揃える（提案 X5．backlog B143）．
+- **設計に使った集合での改善は，新しい集合で 1/4 になりうる**：Q の +0.034（区間の下端 +0.024）が H3 で +0.009 になった．運用ルール 10 の新しい集合での確かめは，今回のように「採用」の結論を変える．d0009 の他の Q での採用（Iteration 41 の ce50 など）も，主構成に入れる前に同じ確かめが要る．
+- **Recall@5 の増分の再現は，正答率の増分の再現を保証しない**：Recall の増分は Q と H3 で同じ（+0.024・+0.022）なのに，持ち主の候補の正答率の増分は 1/4 になった．Iteration 42 の学び（Recall は規則の間の比較に十分でない）は，集合の間の比較にも当てはまる．
+- **H3 の基準の水準は H・H2 より約 +0.06 高い**．H3 で測る d0010 E3 は全ての腕を H3 で流すので対応は保たれるが，H・Q の過去の値（中央 C の H 0.728 など）と H3 の値を並べて比べてはいけない．原因（判定・生成の環境の変化か集合か）を確かめるまで，集合をまたぐ絶対値の比較は避ける．
+- wafl500 は 2026-12-19 の 10 台の負荷（約 55 分）で最高 72 °C・Slowdown 0 だった（11-16 は 93〜99 °C）．B120 の判断の材料になる（同じ日の 1 回の観測で，原因は確かめていない）．
+
 ## Iteration 42: 受信箱の中の文脈を並べ替えなしの BM25 の上位 5 通にしたときの正答率
 
 **位置づけ**：Iteration 41 の評価（backlog B133 [auto-decided]）が，同じレバー `d0009.B3_inbox_context` に値 `bm25` を足して次のレバーに決めた（config.yml の levers の values に追加済みを確かめた）．d0009 の B3 節に着手を書いた（運用ルール 9）．設計の判断は backlog B134．この節が事前登録である．**rc-executor は，new 腕の生成（下の G-GEN の base 腕 30 件を除く）より前に，実装とこの節を同じ commit に入れて push する**．GPU は wafl500〜509（B132）を使い，gpu4 の GPU は使わない（運用ルール 14）．wafl-ctrl5 の GPU は使わない（運用ルール 8）．

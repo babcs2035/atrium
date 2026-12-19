@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 45,
-  "iteration_name": "持ち主の姓を含む質問を除いたときの中央との差",
+  "iteration": 46,
+  "iteration_name": "流れに依らない分解を P2P の各構成で出す",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.E1_surname_split=abc_groups",
+  "current_lever": "d0010.E2_decomposition_flows=flow_agnostic",
   "experiment_dir": null,
   "experiment_deadline": null,
-  "updated_at": 1797687922,
+  "updated_at": 1797689019,
   "last_slack_ts": "1794339317.159299",
-  "iteration_thread_ts": "1797687952.072289",
+  "iteration_thread_ts": "1797689054.746069",
   "notion_toggle_created": true,
-  "last_commit": "5892556"
+  "last_commit": "228deb5"
 }

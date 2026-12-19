@@ -17,6 +17,23 @@
 
 ---
 
+## B146 [auto-decided 2026-12-19] Iteration 46（d0010 E2_decomposition_flows・値 flow_agnostic）は「完了」で閉じる．levers の次は `d0010.B1_truthfulness_score`（d0010 §G.1 の順 4）とし，Iteration 47 とする
+- 状況: Iteration 46 の phase 3．ゲート G-A6・G-REP・G-ACC・G-SUM・G-QID・G-FR と成功条件 (1)〜(5) を rc-evaluator が独立に確かめ，全て満たした（atrium を import しない stdlib だけの計算で P4-1・A4・F-7 の区分と正答率を元の jsonl から出し直して JSON と一致．A5・A6・H・Q は既存の JSON と全桁で一致．`mise run check` は通しで 1,243 件が通過）．全体の差が負の 6 構成で R ≥ 0.76．事前登録の見込み「P4-1 は R < 0.5」は外れた（0.868．差の 79% が (a)）．詳細は journal の Iteration 46「実行済み」．
+- 自動選択:
+  (1) **完了**．値 `flow_agnostic` を閉じた（config.yml の E2 の note，d0010 の E2 節に「完了」，§G.1 の状態．運用ルール 16）．d0010 E4 の節に E1・E2 の材料（(a) の量はルーティングの方式と m に依る．R ではなく 3 つの寄与を並べる．断片返却は (a) とそれ以外に分ける）を書いた．
+  (2) **次のレバー**：d0010 §G.1 の順 4 `d0010.B1_truthfulness_score`（値 `crag_style`．再採点．levers に登録済みを確かめた）．
+  (3) **iteration_name**：「作り話を罰する採点で P2P と中央を比べる」．
+- 根拠: §G.1 の順（文書・再集計・再採点を先にする．B136）に従う．B1 は記述で判定が無く，test の 3 分類は既にある：`results/d0009_a2_fabrication/fabrication.json` の `runs` に A5・A6・C1_RRF_CE があり，`labels/p0007_a5_c1_rrf_ce/{abstain.jsonl, candidate_abstain.jsonl}` がある（中央 C1-RRF-CE の test の 3 分類は存在する．d0010 B1 の「中央の 3 分類はまだ無い」は H の `d0009_a3_c{1,2,3}` についての記述と読める．phase 1 で確かめる）．H の中央 3 回と V2 の両腕の 3 分類の採点は新たに要る（wafl500〜509．運用ルール 14）．
+- 採らなかった代替の案: (i) E4（順 6）を先に書く：E3（公平な中央との差）の結果を待つ項目で，順を崩す理由が無い．(ii) E2 の続き（構成の間の寄与の差に対応ありの区間を引く，S の大きさを揃えた P4-1 の再実行）：記述の追加で，主の結論（(a)+(c) が大部分）は区間の幅より大きく動かない．P4-1 の再実行は実機を要する．
+- 次の rc-researcher への申し送り（要レビュー．可逆）:
+  (a) **判定モデルの環境の変化**：P2P（A5・A6）と中央 C1-RRF-CE の test の 3 分類は d0009 A2 の時点の採点で，H の中央 3 回・V2 の両腕を今の wafl500〜509 で新たに採点すると，時点の違う判定が混ざる．B143 (c)（H3 の基準の水準が H・H2 より約 +0.06 高い理由が未確認．判定または生成の環境の変化を疑う）と同じ懸念なので，比べる組は同じ時点の採点に揃える（例：test は既存の 3 分類だけで比べ，H は P2P と中央を同じ時点で採点し直す），または既存の 3 分類の一部（例 300 件）を今の判定で採点し直して一致の割合を事前登録のゲートにする．
+  (b) 判定モデルが短い断定の答えを「わからない」にする誤り（d0009 A2）の人手での確かめの件数を事前登録で決める（`results/d0009_a2_fabrication/manual_check/` の手順と件数を引き継げるかを phase 1 で確かめる）．
+  (c) 全ての組は qid で作る（B143 の X5）．H の集計は `rerun_variance.read_outcomes` を使う（共通の 2,860 問）．
+  (d) 事前登録の commit の手順（B145 (c)）は Iteration 46 で守られた（`9b275fd` → スクリプト `78f132b` → 結果）．再採点の項目でも，事前登録を phase 1 の終わりに commit し，採点・集計のスクリプトを採点の前に別の commit にする．
+  (e) `results/d0010_e2_decomposition_flows/analysis_report.md` の H の節の「全体の差（実行ごと）」「R（実行ごと）」は 3 つの値を [ ] で並べ，R は丸めていない（区間と読み違えうる表記．値は正しい）．報告書へ引くときは書き直す．
+- 不可逆・人間の判断を要する事項: 今回の新規は無い．B143 の (i)（U3）と (ii)（B120 の wafl500 の冷却）は未決のまま．
+- 未コミットのまま残すファイル：B145 と同じ（作業ツリーにあった Iteration 46 と無関係な未追跡の `results/` 以下）．
+
 ## B145 [auto-decided 2026-12-19] Iteration 45（d0010 E1_surname_split・値 abc_groups）は「完了」で閉じる．levers の次は `d0010.E2_decomposition_flows`（d0010 §G.1 の順 3）とし，Iteration 46 とする
 - 状況: Iteration 45 の phase 3．ゲート G-CLS・G-TOT・G-QID と成功条件 (1)〜(4) を rc-evaluator が独立に確かめ，全て満たした（judgements を qid で読み直した計算が test・H の群ごとの差と一致．`mise run check` は通しで 1,243 件が通過）．主の数値（A 以外の P2P − 中央）は test −0.0238 [−0.0431, −0.0055]・H −0.0058 [−0.0244, +0.0128]．群の間の差の差は区間の幅より小さい．詳細は journal の Iteration 45「実行済み」．
 - 自動選択:

@@ -566,7 +566,9 @@ levers:
             完了（abc_groups）：Iteration 45（2026-12-19．完了）．results/d0010_e1_surname_split/．A 以外の差 test −0.0238・H −0.0058（全体 −0.0235・−0.0098）．
             このレバーの値は全て閉じた．次は d0010.E2_decomposition_flows（backlog B145）"}
   - {name: d0010.E2_decomposition_flows, values: [flow_agnostic],
-     note: "d0010 E2（高．再集計）．分解 (a)・(b)・(c) を流れに依らない定義に直し，P4-1・A4・A5・A6・F-7・R3′・V2 の各構成で出す．「根拠」の定義は事前登録で確定"}
+     note: "d0010 E2（高．再集計）．分解 (a)・(b)・(c) を流れに依らない定義に直し，P4-1・A4・A5・A6・F-7・R3′・V2 の各構成で出す．「根拠」の定義は事前登録で確定．
+            完了（flow_agnostic）：Iteration 46（2026-12-19．完了）．results/d0010_e2_decomposition_flows/．全体の差が負の 6 構成で R ≥ 0.76（P4-1 0.868・A6 1.586）．V2 の Q の 4 腕は差が 0 以上で R なし．
+            このレバーの値は全て閉じた．次は d0010.B1_truthfulness_score（backlog B146）"}
   - {name: d0010.B1_truthfulness_score, values: [crag_style],
      note: "d0010 B1（高．再採点）．CRAG 式（正解 +1・わからない 0・誤答 −1）の信頼性の得点を，A5・A6・V2 の両腕・中央 C1-RRF-CE（d0009_a3_c1〜c3 の 3 分類の採点を追加）で出す．
             人手での確かめの件数は事前登録．wafl500〜509（運用ルール 14）"}
