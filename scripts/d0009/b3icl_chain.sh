@@ -6,7 +6,8 @@
 # 各腕：前の腕のノードを止める → 他の研究者の GPU の使用が無いのを最大 2 時間待つ（空かなければ記録して流す．他のプロセスには触れない）→ 設定 → deploy →
 #   10 台の GPU の温度 <= 60 度を最大 60 分待つ（超えたら記録して始める）→ GPU・ollama ps の記録・温度の monitor（記録のみ）→ start
 #   （失敗した問が残ったら同じ run_id で 1 回だけ再開）→ 記録 → analyze → config.yaml を元へ戻す．台は外さない（B132・B138）．
-# results/<run_id>/run_meta.json がある腕は飛ばす．実行の間は commit しない．start が失敗したら（結果が無い）ノードを止めずにそこで終わる．
+# results/<run_id>/run_meta.json があり finished_at が入っている（完走した）腕は飛ばす．中断した腕（finished_at が null）は同じ run_id で deploy からやり直し，
+# start が成功済みの問を飛ばして続きから流す（失敗した問はやり直す）．実行の間は commit しない．start が失敗したら（結果が無い）ノードを止めずにそこで終わる．
 # 1 回目の start が終わったとき（流し直しの前）に run_meta.json を phase1_run_meta.json へ写す（流し直しは finished_at を上書きする．Iteration 23 の学び）．
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
@@ -88,8 +89,8 @@ wait_cool() {
 
 for arm in "${ORDER[@]}"; do
   run="${PREFIX}${arm}"
-  if [ -f "results/$run/run_meta.json" ]; then
-    echo "[$(date +%T)] $run skip (results exist)" >> "$LOG"; continue
+  if python3 -c "import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get('finished_at') else 1)" "results/$run/run_meta.json" 2> /dev/null; then
+    echo "[$(date +%T)] $run skip (finished)" >> "$LOG"; continue
   fi
   echo "[$(date +%F_%T)] BEGIN $run" >> "$LOG"
   mkdir -p "results/$run"
