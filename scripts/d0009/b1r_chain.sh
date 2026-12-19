@@ -197,7 +197,7 @@ run_one() {
 # G-TB：制御点の表が gpu4 の表と同じであること（deploy が制御点の表を質問者へ配る）
 TABLE=enronqa/ce_table/holdout_owner.jsonl
 local_sha=$(sha256sum "artifacts/$TABLE" | cut -d' ' -f1)
-control_sha=$(ssh -n -o BatchMode=yes "$CONTROL" "sha256sum /home/denjo/atrium-data/$TABLE" 2> /dev/null | cut -d' ' -f1)
+control_sha=$(ssh -n -o BatchMode=yes "$CONTROL" "sha256sum /home/denjo/workspace/ktakahashi/atrium/atrium-data/$TABLE" 2> /dev/null | cut -d' ' -f1)
 if [ "$local_sha" != "$control_sha" ]; then echo "[$(date +%T)] TABLE MISMATCH between gpu4 and control" >> "$LOG"; exit 1; fi
 echo "[$(date +%T)] table sha256 $local_sha" >> "$LOG"
 
@@ -226,7 +226,7 @@ ensure_deployed_for() {
 # G-V（CPU だけ）：config.yaml を on の条件にしてから，要約を制御点から読み取りでコピーして照合する
 mkdir -p $RESULT_DIR /tmp/i36_gv/router
 if ! uv run python $D/b1_config.py --fail-threshold "$FAIL_THRESHOLD" >> "$LOG" 2>&1; then echo "[$(date +%T)] SETCFG FAILED (for G-V)" >> "$LOG"; exit 1; fi
-rsync -a -e "ssh -o BatchMode=yes" "$CONTROL:/home/denjo/atrium-data/enronqa/summary" /tmp/i36_gv/ >> "$LOG" 2>&1
+rsync -a -e "ssh -o BatchMode=yes" "$CONTROL:/home/denjo/workspace/ktakahashi/atrium/atrium-data/enronqa/summary" /tmp/i36_gv/ >> "$LOG" 2>&1
 if ! uv run python $D/b1_gv_check.py --summary-dir $SUMMARY_COPY --out $RESULT_DIR/g_v.json >> "$LOG" 2>&1; then
   echo "[$(date +%T)] G-V FAILED (visible=all differs from None); not running" >> "$LOG"; exit 1
 fi

@@ -21,7 +21,7 @@ NODE_PORT=8100
 CONTROL=wafl-ctrl5
 REMOTE_DIR=/home/denjo/workspace/ktakahashi/atrium
 SSH_USER=denjo
-DATA=/home/denjo/atrium-data
+DATA=$REMOTE_DIR/atrium-data
 OWNER_TABLE=enronqa/ce_table/holdout_owner_join.jsonl
 CENTRAL_TABLE=enronqa/ce_table/holdout_join.jsonl
 # join-run の引数（--delays= は空の文字列．live_run.sh は引数を ssh の 1 つの文字列に展開するので，空の値は = で結ぶ）

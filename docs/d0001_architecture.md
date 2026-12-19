@@ -203,7 +203,7 @@ EnronQA（p0004 の RQ-A）のために，公開情報を使う方式を `src/at
 
 ## 6. データの配置
 
-制御点の `cluster.data_dir`（既定は `/home/denjo/atrium-data`）の `<dataset>/` の構成は `src/atrium/paths.py` の冒頭に記した．
+制御点の `cluster.data_dir`（既定は `/home/denjo/workspace/ktakahashi/atrium/atrium-data`）の `<dataset>/` の構成は `src/atrium/paths.py` の冒頭に記した．
 各ノードの `cluster.remote_dir` には次を置く．
 
 | ホスト | パス | 内容 |

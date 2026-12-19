@@ -23,7 +23,7 @@
 #      制御点と wafl500〜509 の GPU で 6 時間以上かかるので，データ準備を中断・削除しない．
 #      `retrieval.k_ret`・`k_rerank`・`cluster.shard_budget_gb`・`data.medrag.embed_precision` を変えると
 #      ラベルやシャードの作り直しが要る（docs/d0002_configuration.md）．
-#   4. 制御点のデータディレクトリ（/home/denjo/atrium-data）の削除，`mise run clean --full` は
+#   4. 制御点のデータディレクトリ（/home/denjo/workspace/ktakahashi/atrium/atrium-data）の削除，`mise run clean --full` は
 #      人間の判断を要する（autonomy.destructive_requires_human）．
 #   5. routing=all・merge=score・answer_mode=retrieval_only の実行では，analysis_report.md の
 #      「ラベル一致」が 1.0 に近いことを必ず確認する．大きく下回るならシャードの配布か索引の誤りであり，

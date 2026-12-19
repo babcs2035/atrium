@@ -2,7 +2,7 @@
 
 使い方（リポジトリの直下．GPU・実機は使わない．config.yaml は b1_config.py で書いた後のもの（routing=bm25_probe・D=24）を読む）:
     uv run python scripts/d0009/b1_gv_check.py --summary-dir /tmp/i36_gv/summary --out results/d0009_b1_exclusion_i36/g_v.json
-- 要約（summary）は制御点の /home/denjo/atrium-data/enronqa/summary を読み取りでコピーしたものを使う（sha256 を出力に残す）．
+- 要約（summary）は制御点の /home/denjo/workspace/ktakahashi/atrium/atrium-data/enronqa/summary を読み取りでコピーしたものを使う（sha256 を出力に残す）．
 - H の 288 問（受信箱ごとの先頭 2 問）の事前計算のクエリ埋め込みで `SummaryProbeRouter.candidates_with_scores` を 2 通りに呼び，
   候補（上位 D 台の受信箱）と 1 段目の得点が全問で一致するか数える．1 問でも不一致なら終了コード 1．
 """

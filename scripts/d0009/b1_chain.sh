@@ -139,7 +139,7 @@ run_one() {
 # G-TB：制御点の表が gpu4 の表（a6f_owner_table_all.py の出力）と同じであること（deploy が制御点の表を質問者へ配る）
 TABLE=enronqa/ce_table/holdout_owner.jsonl
 local_sha=$(sha256sum "artifacts/$TABLE" | cut -d' ' -f1)
-control_sha=$(ssh -n -o BatchMode=yes "$CONTROL" "sha256sum /home/denjo/atrium-data/$TABLE" 2> /dev/null | cut -d' ' -f1)
+control_sha=$(ssh -n -o BatchMode=yes "$CONTROL" "sha256sum /home/denjo/workspace/ktakahashi/atrium/atrium-data/$TABLE" 2> /dev/null | cut -d' ' -f1)
 if [ "$local_sha" != "$control_sha" ]; then echo "[$(date +%T)] TABLE MISMATCH between gpu4 and control" >> "$LOG"; exit 1; fi
 # config を作って deploy する（deploy は最初に 1 回．config は全ラウンドで同じ．live_run.sh が各回の前に config.yaml を制御点へ同期するので，
 # config.yaml は chain の終了時（trap）まで戻さない）

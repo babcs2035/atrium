@@ -2,7 +2,7 @@
 
 使い方（リポジトリの直下．判定はオフライン．実機・GPU は使わない）:
     # 記述 (vii)：届いたメールの公開情報の差分の数え上げ（制御点 wafl-ctrl5 の data で，CPU．`uv run` の環境が要る）
-    uv run python scripts/d0009/a5b_verdict.py public-diff --data-dir /home/denjo/atrium-data \
+    uv run python scripts/d0009/a5b_verdict.py public-diff --data-dir /home/denjo/workspace/ktakahashi/atrium/atrium-data \
         --out results/d0009_a5_bm25_add/public_diff.json
     # ゲートと判定（3 ラウンドの results/<run>/{freshness,run_meta,verdict}.json を読む）
     uv run python scripts/d0009/a5b_verdict.py verdict --runs d0009_a5b_r1 d0009_a5b_r2 d0009_a5b_r3 \
