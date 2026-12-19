@@ -6,6 +6,8 @@
 - 質問ごとに，質問者が実機でやるのと同じ手順で上位 `retrieval.k_ret` 通を取る（中央の索引・全体の BM25 と密ベクトルの RRF・
   質問の埋め込みは事前に計算したもの）．この上位 50 通を `CrossEncoderReranker.scores`（bge-reranker-v2-m3・同じ revision・batch 4）で採点する．
 - 表は `<data_dir>/enronqa/ce_table/<split>.jsonl`（1 行 1 組：qid・query・doc_id・score）．
+  `retrieval.fusion: none`（密ベクトルの上位 `k_ret` 通の再ランク．d0010 E3 の R_D）の表は `<split>_dense.jsonl` に分け，RRF の表を上書きしない．
+  split は test・dev・holdout・holdout2・holdout_q・holdout3（`atrium.data_enronqa.QUESTION_FILES`．クエリ埋め込みがある分割）．
 - `--compare-run` を付けると，表から求めた上位 `k_context` 通が，その実行（例：`results/p0007_a5_c1_rrf_ce`）の `top_doc_ids` と
   順序も含めて一致する割合を出す（d0009 A3 のゲート G1）．
 
@@ -38,12 +40,24 @@ logger = logging.getLogger(__name__)
 LOG_EVERY = 100
 
 
+# test・dev・train のクエリ埋め込みは queries/ に共有で，追加の質問集合は queries/<split>/ にある（experiment._make_embedder と同じ）
+EXTRA_QUERY_SPLITS = ("holdout", "holdout2", "holdout_q", "holdout3")
+# fusion=none（密ベクトルの上位の再ランク．d0010 E3 の R_D）の表の名前の接尾辞
+DENSE_TABLE_SUFFIX = "_dense"
+
+
+def central_table_path(cfg: AtriumConfig, paths: DatasetPaths, split: str) -> Path:
+    """中央の再ランクの表のファイル．fusion=rrf は `<split>.jsonl`（従来），fusion=none は `<split>_dense.jsonl`．"""
+    suffix = DENSE_TABLE_SUFFIX if cfg.retrieval.fusion == "none" else ""
+    return paths.ce_table(f"{split}{suffix}")
+
+
 def split_query_embedder(cfg: AtriumConfig, paths: DatasetPaths, split: str) -> CachedQueryEmbedder:
-    """分割のクエリ埋め込み（test は queries/，holdout は queries/holdout/）を引く埋め込み器．"""
+    """分割のクエリ埋め込み（test・dev は queries/，holdout 系は queries/<split>/）を引く埋め込み器．"""
     encoder = cfg.data.require_enronqa().encoder
-    if split == "holdout":
+    if split in EXTRA_QUERY_SPLITS:
         return CachedQueryEmbedder(
-            paths.holdout_query_ids, {encoder: paths.holdout_query_embeddings(encoder)}
+            paths.split_query_ids(split), {encoder: paths.split_query_embeddings(split, encoder)}
         )
     return CachedQueryEmbedder(paths.query_ids, {encoder: paths.query_embeddings(encoder)})
 
@@ -52,20 +66,23 @@ def build_ce_table(
     cfg: AtriumConfig, paths: DatasetPaths, split: str, limit: int | None = None
 ) -> dict[str, list[str]]:
     """分割の全質問の中央の上位 k_ret 通を採点して表を書く．質問 ID → 表から求めた上位 k_context 通の文書 ID を返す．"""
-    if cfg.retrieval.fusion != "rrf" or cfg.retrieval.merge != "cross_encoder":
-        raise ValueError("ce-table requires retrieval.fusion=rrf and retrieval.merge=cross_encoder")
+    if cfg.retrieval.merge != "cross_encoder" or cfg.retrieval.central_context != "default":
+        raise ValueError(
+            "ce-table requires retrieval.merge=cross_encoder and retrieval.central_context=default"
+        )
     e = cfg.data.require_enronqa()
     questions = load_questions(paths.questions.parent / QUESTION_FILES[split], limit)
     embedder = split_query_embedder(cfg, paths, split)
     index = CentralIndex.from_corpus(cfg, paths)
     reranker = CrossEncoderReranker()
-    out = paths.ce_table(split)
+    out = central_table_path(cfg, paths, split)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp")
     top: dict[str, list[str]] = {}
     start = time.perf_counter()
     with tmp.open("w", encoding="utf-8") as f:
         for n, q in enumerate(questions, 1):
+            # fusion=none の索引は BM25 を持たず密ベクトルの上位を返す（質問の文字列は使われない）
             found = index.search(embedder.embed(q)[e.encoder], cfg.retrieval.k_ret, q.question)
             scores = reranker.scores(q.question, [f"{d.title}\n{d.content}".strip() for d in found])
             for d, score in zip(found, scores, strict=True):

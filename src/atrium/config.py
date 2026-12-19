@@ -53,6 +53,8 @@ CeScoresName = Literal["live", "table"]
 QueryEmbeddingMode = Literal["live", "cached"]
 FusionName = Literal["none", "rrf"]
 InboxContextName = Literal["rrf", "bm25"]
+# 中央（routing=central_local）の文脈の選び方（d0010 E3）．default：従来（fusion に従う）／bm25：全体の BM25 の上位 k 通
+CentralContextName = Literal["default", "bm25"]
 Precision = Literal["fp32", "fp16_autocast"]
 
 DEFAULT_CONFIG_PATH = Path("config.yaml")
@@ -237,12 +239,20 @@ class RetrievalConfig(_Strict):
     # ノードが候補の受信箱の中で生成へ渡す文脈 k 通の選び方（d0009 B3_inbox_context_live）．rrf：RRF の上位 k 通を内積の降順に並べる（従来）／
     # bm25：受信箱の BM25 の上位 k 通を BM25 の降順に並べる（score は内積のまま．同点は行の番号の小さい方）．bm25 は BM25 の索引が要るので fusion=rrf のときだけ使える
     inbox_context: InboxContextName = "rrf"
+    # 中央（routing=central_local）の文脈の選び方（d0010 E3）．default：従来どおり（fusion=rrf なら RRF，none なら密ベクトル）／
+    # bm25：全メールの BM25 の上位 k 通を BM25 の降順に並べる（score は内積のまま．同点は行の番号の小さい方）．
+    # bm25 は BM25 の索引が要るので fusion=rrf・merge=score のときだけ使える．routing との組は AtriumConfig で検査する
+    central_context: CentralContextName = "default"
 
     @model_validator(mode="after")
     def _check_inbox_context(self) -> RetrievalConfig:
         """inbox_context=bm25 は fusion=rrf が作る BM25 の索引を使うので，fusion が rrf でなければ拒否する．"""
         if self.inbox_context == "bm25" and self.fusion != "rrf":
             raise ValueError("retrieval.inbox_context=bm25 requires retrieval.fusion=rrf")
+        if self.central_context == "bm25" and (self.fusion != "rrf" or self.merge != "score"):
+            raise ValueError(
+                "retrieval.central_context=bm25 requires retrieval.fusion=rrf and retrieval.merge=score"
+            )
         return self
 
 
@@ -586,6 +596,16 @@ class AtriumConfig(_Strict):
             )
         if r.owner_score == "learned" and r.owner_ranker_path is None:
             raise ValueError("routing.owner_score=learned requires routing.owner_ranker_path")
+        return self
+
+    @model_validator(mode="after")
+    def _check_central_context(self) -> AtriumConfig:
+        """central_context=bm25 は中央の索引の検索（routing=central_local）の選び方なので，他の方式では拒否する．"""
+        if (
+            self.retrieval.central_context != "default"
+            and self.experiment.routing != "central_local"
+        ):
+            raise ValueError("retrieval.central_context requires experiment.routing=central_local")
         return self
 
     @model_validator(mode="after")

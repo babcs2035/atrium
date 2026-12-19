@@ -1532,7 +1532,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--data-dir", required=True, help="enronqa/ を含む置き場所（本文・埋め込みを読む）"
     )
-    p.add_argument("--split", choices=["test", "holdout"], required=True)
+    p.add_argument(
+        "--split",
+        choices=["test", "dev", "holdout", "holdout2", "holdout3"],
+        required=True,
+    )
     p.add_argument("--limit", type=int, default=None, help="各受信箱の先頭からの数（動作確認用）")
     p.add_argument("--compare-run", default=None, help="上位の文書 ID を比べる実行（G1）")
     p.add_argument("--out-dir", default="results/d0009_a3_rerun_variance/g1")

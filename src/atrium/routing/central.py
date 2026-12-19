@@ -27,7 +27,7 @@ import numpy as np
 from atrium.arrays import F32Array
 from atrium.central_eval import top_k_indices
 from atrium.config import AtriumConfig
-from atrium.hybrid import Bm25Index, rrf_top_k
+from atrium.hybrid import Bm25Index, ranked_indices, rrf_top_k
 from atrium.paths import DatasetPaths
 from atrium.routing import RoutingQuery, SourceProfile
 from atrium.store import RetrievedDoc
@@ -80,8 +80,14 @@ class CentralIndex:
         emb: F32Array,
         load: CentralIndexLoad,
         fusion_depth: int | None = None,
+        bm25_only: bool = False,
     ) -> None:
-        """文書の ID・題・本文と，その行の順の埋め込み（fp32）を持つ．fusion_depth を指定すると，本文から BM25 の索引を作り RRF で検索する．"""
+        """文書の ID・題・本文と，その行の順の埋め込み（fp32）を持つ．fusion_depth を指定すると，本文から BM25 の索引を作り RRF で検索する．
+
+        bm25_only=True（retrieval.central_context=bm25．d0010 E3）は，RRF ではなく BM25 の降順の上位 k 通を返す（fusion_depth が要る）．
+        """
+        if bm25_only and fusion_depth is None:
+            raise ValueError("bm25_only requires fusion_depth (the BM25 index)")
         if not (len(doc_ids) == len(titles) == len(contents) == emb.shape[0]):
             raise ValueError("documents and embeddings must have the same number of rows")
         self.doc_ids = doc_ids
@@ -91,6 +97,7 @@ class CentralIndex:
         self._n = emb.shape[0]
         self.load = load
         self._fusion_depth = fusion_depth
+        self._bm25_only = bm25_only
         self._bm25: Bm25Index | None = None
         # 直近の BM25 の（作り直しの）秒数．fusion=none では 0
         self.bm25_s = 0.0
@@ -180,7 +187,15 @@ class CentralIndex:
             load.total_s,
         )
         fusion_depth = cfg.retrieval.fusion_depth if cfg.retrieval.fusion == "rrf" else None
-        return cls(doc_ids, titles, contents, emb, load, fusion_depth)
+        return cls(
+            doc_ids,
+            titles,
+            contents,
+            emb,
+            load,
+            fusion_depth,
+            bm25_only=cfg.retrieval.central_context == "bm25",
+        )
 
     def append(
         self,
@@ -238,6 +253,7 @@ class CentralIndex:
         """上位 k 行の番号（得点の高い順．同点は番号の小さい方を先にする）．
 
         密ベクトルのみなら質問の埋め込みとの内積の順．BM25 の索引があれば query_text が必須で，RRF で選んだ k 行を内積の降順に並べる．
+        bm25_only なら BM25 の得点の降順（同点は番号の小さい方．得点 0 の行も番号の順で入る．ノードの inbox_context=bm25 と同じ）．
         """
         with self._publish_lock:
             emb, bm25 = self.emb, self._bm25
@@ -248,6 +264,9 @@ class CentralIndex:
 
         if query_text is None or self._fusion_depth is None:
             raise ValueError("fusion=rrf requires the query text")
+        if self._bm25_only:
+            bm25_scores = bm25.scores(tokenize(query_text))
+            return [int(i) for i in ranked_indices(bm25_scores, k)]
         dense64 = dense.astype(np.float64)
         picked = rrf_top_k(dense64, bm25.scores(tokenize(query_text)), k, self._fusion_depth)
         return sorted(picked, key=lambda i: (-dense64[i], i))

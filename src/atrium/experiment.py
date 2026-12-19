@@ -15,6 +15,7 @@ import httpx
 
 from atrium.analysis import read_results
 from atrium.benchmarks import load_questions
+from atrium.ce_table import central_table_path
 from atrium.config import AtriumConfig
 from atrium.cpu_stat import diff_tcp_counters, read_device_cpu, read_tcp_counters
 from atrium.data_enronqa import QUESTION_FILES, load_gold_docs
@@ -131,7 +132,7 @@ def _make_central_reranker(cfg: AtriumConfig, paths: DatasetPaths) -> Reranker |
     if cfg.retrieval.merge != "cross_encoder":
         return None
     if cfg.retrieval.ce_scores == "table":
-        return TableReranker(paths.ce_table(cfg.experiment.question_split))
+        return TableReranker(central_table_path(cfg, paths, cfg.experiment.question_split))
     return CrossEncoderReranker()
 
 
