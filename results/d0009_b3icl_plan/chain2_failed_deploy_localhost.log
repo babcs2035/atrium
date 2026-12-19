@@ -1,0 +1,6 @@
+[2026-12-19_14:33:34] BEGIN d0009_b3icl_h3_rrf
+[14:33:38] max GPU memory used on wafl500-509: 32 MiB
+[14:34:40] max GPU memory used on wafl500-509: 32 MiB
+[14:35:42] max GPU memory used on wafl500-509: 32 MiB
+[14:35:42] d0009_b3icl_h3_rrf confound=none
+[14:40:09] attempt 1 failed: chain2.log.d0009_b3icl_h3_rrf.deploy; retrying in 300s

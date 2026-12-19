@@ -1,0 +1,29 @@
+[2026-12-19_17:55:42] BEGIN bash scripts/d0009/b3ic_hosts.sh scorers-up
+[2026-12-19_17:55:50] END rc=0 bash scripts/d0009/b3ic_hosts.sh scorers-up
+[2026-12-19_17:55:50] BEGIN bash scripts/d0009/b3ic_hosts.sh tunnels-open scorer
+[2026-12-19_17:55:51] END rc=0 bash scripts/d0009/b3ic_hosts.sh tunnels-open scorer
+[2026-12-19_17:55:51] BEGIN bash scripts/d0009/b3icl_post.sh ce
+[2026-12-19_17:59:47] END rc=0 bash scripts/d0009/b3icl_post.sh ce
+[2026-12-19_17:59:47] BEGIN bash scripts/d0009/b3ic_hosts.sh ollama-up qwen3:8b
+[2026-12-19_18:01:48] END rc=0 bash scripts/d0009/b3ic_hosts.sh ollama-up qwen3:8b
+[2026-12-19_18:01:48] BEGIN bash scripts/d0009/b3ic_hosts.sh tunnels-open ollama
+[2026-12-19_18:01:52] END rc=0 bash scripts/d0009/b3ic_hosts.sh tunnels-open ollama
+[2026-12-19_18:01:52] BEGIN bash scripts/d0009/b3icl_post.sh judge
+[2026-12-19_20:36:32] END rc=0 bash scripts/d0009/b3icl_post.sh judge
+[2026-12-19_20:36:32] BEGIN bash scripts/d0009/b3ic_hosts.sh ollama-up gemma4-12b-it-qat
+[2026-12-19_20:42:44] END rc=0 bash scripts/d0009/b3ic_hosts.sh ollama-up gemma4-12b-it-qat
+[2026-12-19_20:42:44] BEGIN bash scripts/d0009/b3ic_hosts.sh tunnels-open ollama
+[2026-12-19_20:42:47] END rc=0 bash scripts/d0009/b3ic_hosts.sh tunnels-open ollama
+[2026-12-19_20:42:47] BEGIN bash scripts/d0009/b3icl_post.sh verify
+[2026-12-19_22:12:58] END rc=0 bash scripts/d0009/b3icl_post.sh verify
+[2026-12-19_22:12:58] BEGIN bash scripts/d0009/b3icl_post.sh derive
+[2026-12-19_22:13:01] END rc=0 bash scripts/d0009/b3icl_post.sh derive
+[2026-12-19_22:13:01] BEGIN bash scripts/d0009/b3ic_hosts.sh ollama-up qwen3:8b
+[2026-12-19_22:14:24] END rc=0 bash scripts/d0009/b3ic_hosts.sh ollama-up qwen3:8b
+[2026-12-19_22:14:24] BEGIN bash scripts/d0009/b3ic_hosts.sh tunnels-open ollama
+[2026-12-19_22:14:27] END rc=0 bash scripts/d0009/b3ic_hosts.sh tunnels-open ollama
+[2026-12-19_22:14:27] BEGIN bash scripts/d0009/b3icl_post.sh abstain
+[2026-12-19_22:15:39] END rc=0 bash scripts/d0009/b3icl_post.sh abstain
+[2026-12-19_22:15:44] BEGIN bash scripts/d0009/b3icl_post.sh report
+[2026-12-19_22:16:45] END rc=0 bash scripts/d0009/b3icl_post.sh report
+[2026-12-19_22:16:45] ALL POST DONE

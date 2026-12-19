@@ -8,6 +8,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+import pytest
+
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "d0009" / "b3icl_verdict.py"
 
 
@@ -75,3 +77,32 @@ def test_failure_gate_counts_missing_rows_as_failures_and_applies_the_one_percen
     assert gate["passed"]
     rows["bm25"]["q0"] = row(["a", "b", "c"], error="502")
     assert not V.failure_gate(rows, n_expected=100)["passed"]
+
+
+def outcome(qid: str, correct: bool) -> Any:
+    """問 qid の，正誤だけを意味のある値にした結果．"""
+    return V.QuestionOutcome(
+        qid=qid, correct=correct, chosen_index=0, owner_in=True, chosen_owner=True
+    )
+
+
+def test_align_new_to_base_pairs_arms_by_qid_when_result_orders_differ() -> None:
+    # 再開した腕は流し直しの行が末尾に付き，問の順が他の腕と違う（Iteration 43 の rrf 腕）
+    base = [outcome("q1", True), outcome("q2", False), outcome("q3", True)]
+    new = [outcome("q2", True), outcome("q3", True), outcome("q1", False)]
+    outcomes = {"base": {"V2": base, "R3p": base}, "new": {"V2": new, "R3p": new}}
+
+    aligned = V.align_new_to_base(outcomes)
+
+    for rule in ("V2", "R3p"):
+        assert [o.qid for o in aligned["new"][rule]] == ["q1", "q2", "q3"]
+        assert [o.correct for o in aligned["new"][rule]] == [False, True, True]
+    assert aligned["base"]["V2"] == base
+
+
+def test_align_new_to_base_rejects_arms_with_different_question_sets() -> None:
+    base = [outcome("q1", True), outcome("q2", False)]
+    new = [outcome("q1", True), outcome("q3", False)]
+
+    with pytest.raises(ValueError):
+        V.align_new_to_base({"base": {"V2": base}, "new": {"V2": new}})

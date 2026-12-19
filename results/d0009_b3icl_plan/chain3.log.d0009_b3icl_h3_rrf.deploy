@@ -1,0 +1,149 @@
+[deploy] $ bash scripts/tasks/deploy.sh
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[14:48:22] building localhost:15000/atrium-node:latest (git 7e3146014426-dirty)
+[14:48:23] building localhost:15000/atrium-full:latest (git 7e3146014426-dirty)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[14:48:39] GPU experts: 192.168.15.100 192.168.15.101 192.168.15.102 192.168.15.103 192.168.15.104 192.168.15.105 192.168.15.106 192.168.15.107 192.168.15.108 192.168.15.109
+[14:48:42] placement: 30 expert nodes
+[14:48:42] deploying experts
+[14:54:41] ok: 192.168.15.101
+[14:54:41] ok: 192.168.15.100
+[14:54:41] ok: 192.168.15.103
+[14:54:50] ok: 192.168.15.102
+[14:54:50] ok: 192.168.15.105
+[14:54:50] ok: 192.168.15.104
+[14:54:50] ok: 192.168.15.107
+[14:54:50] ok: 192.168.15.106
+[14:54:50] ok: 192.168.15.109
+[14:54:50] ok: 192.168.15.108
+[14:54:50] FAILED: 192.168.13.109 (log: artifacts/logs/deploy/192.168.13.109.log)
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Error failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/atrium-node:latest Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    [14:51:19] retrying (3/3): nssh 192.168.13.109 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.13.108 (log: artifacts/logs/deploy/192.168.13.108.log)
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Error failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/atrium-node:latest Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    [14:50:49] retrying (3/3): nssh 192.168.13.108 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.13.107 (log: artifacts/logs/deploy/192.168.13.107.log)
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Error failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/atrium-node:latest Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    [14:50:39] retrying (3/3): nssh 192.168.13.107 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.13.106 (log: artifacts/logs/deploy/192.168.13.106.log)
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Error failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/atrium-node:latest Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    [14:51:11] retrying (3/3): nssh 192.168.13.106 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.13.105 (log: artifacts/logs/deploy/192.168.13.105.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:50:46] retrying (3/3): nssh 192.168.13.105 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.13.104 (log: artifacts/logs/deploy/192.168.13.104.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:50:39] retrying (3/3): nssh 192.168.13.104 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.13.103 (log: artifacts/logs/deploy/192.168.13.103.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:51:03] retrying (3/3): nssh 192.168.13.103 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.13.102 (log: artifacts/logs/deploy/192.168.13.102.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:51:15] retrying (3/3): nssh 192.168.13.102 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.13.101 (log: artifacts/logs/deploy/192.168.13.101.log)
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Error failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/atrium-node:latest Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    [14:51:15] retrying (3/3): nssh 192.168.13.101 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.13.100 (log: artifacts/logs/deploy/192.168.13.100.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:50:59] retrying (3/3): nssh 192.168.13.100 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.14.104 (log: artifacts/logs/deploy/192.168.14.104.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:50:58] retrying (3/3): nssh 192.168.14.104 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.14.105 (log: artifacts/logs/deploy/192.168.14.105.log)
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Error failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/atrium-node:latest Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    [14:51:17] retrying (3/3): nssh 192.168.14.105 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.14.106 (log: artifacts/logs/deploy/192.168.14.106.log)
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Error failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/atrium-node:latest Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    [14:50:51] retrying (3/3): nssh 192.168.14.106 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.14.107 (log: artifacts/logs/deploy/192.168.14.107.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:51:20] retrying (3/3): nssh 192.168.14.107 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.14.100 (log: artifacts/logs/deploy/192.168.14.100.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:51:18] retrying (3/3): nssh 192.168.14.100 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.14.101 (log: artifacts/logs/deploy/192.168.14.101.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:51:20] retrying (3/3): nssh 192.168.14.101 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.14.102 (log: artifacts/logs/deploy/192.168.14.102.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:50:55] retrying (3/3): nssh 192.168.14.102 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.14.103 (log: artifacts/logs/deploy/192.168.14.103.log)
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Error failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/atrium-node:latest Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/mirror/ollama:0.35.1": failed to do request: Head "https://127.0.0.1:5000/v2/mirror/ollama/manifests/0.35.1": http: server gave HTTP response to HTTPS client
+    [14:51:08] retrying (3/3): nssh 192.168.14.103 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.14.108 (log: artifacts/logs/deploy/192.168.14.108.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:51:02] retrying (3/3): nssh 192.168.14.108 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[14:54:50] FAILED: 192.168.14.109 (log: artifacts/logs/deploy/192.168.14.109.log)
+     Image 127.0.0.1:5000/atrium-node:latest Error failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+     Image 127.0.0.1:5000/mirror/ollama:0.35.1 Interrupted 
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    Error response from daemon: failed to resolve reference "127.0.0.1:5000/atrium-node:latest": failed to do request: Head "https://127.0.0.1:5000/v2/atrium-node/manifests/latest": http: server gave HTTP response to HTTPS client
+    [14:50:36] retrying (3/3): nssh 192.168.14.109 cd /home/denjo/workspace/ktakahashi/atrium && docker compose pull -q
+[deploy] ERROR task failed

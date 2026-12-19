@@ -546,7 +546,12 @@ levers:
             熱の扱い（締め切りを正答率の測定に効かない長さにする，wafl500 の委託先の重み等）を事前登録で決める．gpu4 の GPU は使わない（運用ルール 14）．
             着手：Iteration 43（値 bm25_h3．事前登録は journal の Iteration 43．backlog B137）．設定キー retrieval.inbox_context: rrf | bm25（既定 rrf．bm25 も score は内積のまま），
             H3＝question_split: holdout3（受信箱ごとの 61〜80 番目．約 2,720 問），rrf 腕 → bm25 腕を mise run start の経路で各 1 回（締め切り無し．台は外さない．各腕の前に ≤ 60 °C を待つ），
-            G-CTX（オフラインの文脈と順まで一致 ≥ 0.98）・G-S（候補の受信箱の一致 ≥ 0.99）・G3（失敗 ≤ 1%），H-ICL（V2 の Δ の区間の下端 > 0．種 43）・守り（作り話 ≤ +0.005）．中央・ce50 の腕は入れない"}
+            G-CTX（オフラインの文脈と順まで一致 ≥ 0.98）・G-S（候補の受信箱の一致 ≥ 0.99）・G3（失敗 ≤ 1%），H-ICL（V2 の Δ の区間の下端 > 0．種 43）・守り（作り話 ≤ +0.005）．中央・ce50 の腕は入れない．
+            完了（bm25_h3）：Iteration 43（2026-12-19．決まらない〔記述として値を閉じた〕）．結果は results/d0009_b3_inbox_context_live/（verdict.json・inbox_context_live.json・analysis_report.md），
+            両腕は results/d0009_b3icl_h3_{rrf,bm25}[_V2,_R3p]/，質問集合は results/d0009_b3icl_h3_questions.json，連鎖と後処理の記録は results/d0009_b3icl_plan/，記述は journal の Iteration 43「実行済み」．
+            H3 は 2,684 問・138 受信箱．ゲートは全て通過（G-CTX rrf 0.99938・bm25 1.0，G-S 1.0，失敗 0）．V2 0.7984 → 0.8070（+0.0086 [−0.0052, +0.0224]．qid で組にした計算し直し．b : c = 193 : 170），
+            作り話の割合 −0.0056，CRAG 式の得点 +0.0145 [−0.0123, +0.0417]，委託先へ渡る文書は増えない．Recall@5 は +0.022（Q と同じ）でも持ち主の候補の正答率は +0.010（Q は +0.041）．
+            Q の +0.034 は H3 では再現しなかった．既定は rrf のまま．このレバーの値は全て閉じた．主構成の文脈は人間の判断（backlog B133 (ii)・B143）．次は d0010.A1_threat_model（backlog B143）"}
   # ---- d0010（輪講の質疑・コメントへの回答．docs/d0010_feedback_response.md．2026-11-13 に登録）----
   # 上から順に 1 つずつ動かす．d0009.B3_inbox_context_live は d0009 の順のまま先に扱い，d0010.E3 はその直後に置く．
   # 固定条件は d0010 §2（主構成・中央・質問集合・区間の作り方）．着手・完了の書き込みは運用ルール 16．

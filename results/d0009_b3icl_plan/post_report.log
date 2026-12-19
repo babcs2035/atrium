@@ -1,0 +1,16 @@
+{
+ "verdict_original": {
+  "hypothesis": "H-ICL（候補の受信箱の中の文脈 5 通を RRF から BM25 の上位 5 通に替えると，H3 の V2 の最終回答の正答率が上がる）",
+  "h_icl": "undecided",
+  "delta_v2_h3": 0.00856929955290611,
+  "ci95": [
+   -0.012295081967213115,
+   0.030178837555886736
+  ],
+  "guard_fabrication_increase": -0.005588673621460507,
+  "guard_within_limit": true,
+  "gates_all_passed": true,
+  "verdict": "undecided"
+ },
+ "verdict_revised": null
+}

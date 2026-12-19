@@ -17,7 +17,26 @@
 
 ---
 
-## B142 [needs-human 2026-12-19] `mise run deploy` が専門家 20 台（と wafl501〜507）の `docker compose pull` で失敗する（`localhost:5000` が HTTPS として扱われる）．Slack で @mention 済み
+## B143 [auto-decided 2026-12-19] Iteration 43（d0009 B3_inbox_context_live・値 bm25_h3）は「決まらない」で値を記述で閉じる．levers の次は `d0010.A1_threat_model`（d0010 §G.1 の順 1）とし，Iteration 44 とする
+- 状況: Iteration 43 の phase 3．成功条件 (1)〜(3) を満たした（G-Q・G-CTX rrf 0.99938・bm25 1.0・G-S 1.0・G3 error 0，H3 の全 2,684 問で両腕の V2 が揃い失敗 0）．H-ICL：V2 0.7984 → 0.8070，Δ +0.0086 [−0.0052, +0.0224]（qid で組にした計算し直し．b : c = 193 : 170，McNemar p 0.25）．守り：作り話の増分 −0.0056．CRAG 式の得点の差 +0.0145 [−0.0123, +0.0417]．委託先へ渡る文書は増えない．詳細は journal の Iteration 43「実行済み」．
+- 自動選択:
+  (1) **決まらない**．事前登録の規則どおり（区間が 0 を含む）．値 `bm25_h3` を記述で閉じた（config.yml の note，d0009 の B3 節と §E の表．運用ルール 9）．`config.yaml` の既定は rrf のまま．
+  (2) **集計の誤りの修正（可逆．判定の規則と閾値は変えない）**：`scripts/d0009/b3icl_verdict.py` の対応ありの集計が両腕の正誤を位置で組にしており，rrf 腕の再開で問の順が崩れていた（順が一致したのは 54 / 2,684 問）．qid で組にするよう直し，`report --revised-reason` で計算し直して `verdict_revised` に書いた．`verdict_original`（[−0.0123, +0.0302]．位置で組にした値）は書き換えていない．判定はどちらも undecided．
+  (3) **次のレバー**：config.yml の levers の d0010 節を上から順に扱う（d0010 §G.1．順 1〜4 は既存の結果だけで答えられる文書・再集計）．Iteration 44 は `d0010.A1_threat_model`（値 `document`．docs/d0001 に脅威モデルの節を追記．実験なし）．
+  (4) **iteration_name**：「P2P 構成の脅威モデルを文書にまとめる」．
+- 根拠: (a) Δ +0.0086 は流し直しの揺れ（0.006 以内）と同じ桁で，事前登録の検出できる差（約 +0.014）を下回る．閾値を動かさない．(b) 新しい値（例：V2 を bm25 の文脈で学習し直す，H4 で問を増やす）を足して同じレバーを続けるより，d0010 の順に従う方が，運用ルール 19（H4 は d0010 の判定に残す）と B136 の順を守れる．A1 は文書で，GPU・ホストを使わない．
+- 採らなかった代替の案: (i) H4 を足して H3 ∪ H4 で問を増やす（H4 を d0010 に残せなくなる．Δ が +0.009 のままなら約 2 倍の問でも区間の下端は 0 付近）．(ii) V2 を bm25 の文脈の dev で学習し直す（天井 − V2 の広がりは 0.0149 → 0.0171 で，上限 +0.002 程度）．(iii) d0010 E3 を先に流す（§G.1 の順では 5 番目．順 1〜4 は 1〜2 日で終わる文書・再集計）．
+- 次の rc-researcher への申し送り（要レビュー．可逆）:
+  (a) **H3 の実機の P2P の 2 腕（rrf・bm25．各 1 回）は d0010 E3 の P2P の 1 回目に使える**（`results/d0009_b3icl_h3_{rrf,bm25}`．候補・判定・検証・V2 の派生が揃っている）．E3 の「P2P 主構成」の文脈を rrf・bm25 のどちらにするかは U3（B133 (ii)）の人間の判断に依る．
+  (b) **提案 X5（実装していない．別の commit で扱う）**：`scripts/d0009/b3ic_verdict.py` の `paired_accuracy`・`accuracy_blocks`・`failure_sensitivity` は位置で組にする．X5-a (Recommended) 引数を `Mapping[qid, bool]` にして qid で組にする（呼び出し元の Iteration 41・42 の再計算で値が変わらないことを確かめる）．X5-b 今回のように呼び出し側で並べ替える運用のまま，`build_report` の冒頭で qid の順の一致を assert する．X5-c 何もしない．
+  (c) **H3 の基準の水準が H・H2 より約 +0.06 高い理由が未確認**（同じ 138 受信箱の H・H2 の base の V2 0.730・0.737 に対し H3 の rrf 腕 0.798．持ち主の候補の正答率 0.772 → 0.833．Recall@5 は同じ 0.93）．各受信箱の中の区間は同じ並べ替えから取るので交換可能なはずで，判定（qwen3:8b）または生成の環境の変化を疑う．確かめ方の案：Q の base の候補から 300 件を今の wafl500〜509 の判定で採点し直し，当時の判定との一致を見る（GPU を 30 分程度．実機の経路は使わない）．d0010 E3 は全ての腕を H3 で流すので対応は保たれるが，H・Q の過去の値（中央 C の H 0.728 など）と H3 の値を並べる記述をする前に確かめる．
+  (d) wafl500 は 2026-12-19 の bm25 腕（約 55 分・10 台の負荷）で最高 72 °C・Slowdown 0 だった（2026-11-16 の rrf 腕は 93〜99 °C・Slowdown が標本のほぼ全て）．B120 の材料．
+- 不可逆・人間の判断を要する事項（戻り値で「要人間判断」として明示する．サイクルは止めない）:
+  (i) **B133 (ii)・B135・d0010 U3（主構成の受信箱の中の文脈を rrf・bm25・ce50 のどれにするか）**：材料が増えた．bm25 は Q のオフラインの再生で +0.034（採用）だったが，新しい集合の実機（H3）では +0.009 [−0.005, +0.022] で改善を示せなかった（悪化も示されない．作り話 −0.006，委託先へ渡る文書は増えない）．ce50 は H3 で測っていない．
+  (ii) B120（wafl500 の冷却）は needs-human のまま．上の (d) が材料．
+- 未コミットのまま残すファイル：作業ツリーにあった Iteration 43 と無関係な未追跡ファイル（`results/20261007_s8_med_all_ce_partial/`・`results/a6s1_*`・`results/d0009_m1_dev300_g4/*`・`results/gpu_equivalence_20261111/`・`results/p0006_c1_all_global_merge/`・`results/p0007_*` など．B135 要レビュー (b) と同じ扱い）．
+
+## B142 [human-decided 2026-12-19．rc-executor が選択肢 1 を実施し，解決済み．記録は journal Iteration 43] `mise run deploy` が専門家 20 台（と wafl501〜507）の `docker compose pull` で失敗する（`localhost:5000` が HTTPS として扱われる）．Slack で @mention 済み
 - 状況（rc-executor の報告．オーケストレータは未検証）: B141 に従い `b3icl_chain.sh` を起動したところ，deploy の pull が専門家 13.100〜109・14.100〜109 の 20 台と wafl500〜509 の一部（15.100〜107 が失敗に出た）で
   `failed to resolve reference "localhost:5000/atrium-node:latest" ... http: server gave HTTP response to HTTPS client` になった．制御点の registry への逆トンネルは正常（curl で 200）．
   専門家の `dockerd` が 2026-11-16 20:01 に入れ替わり，今は 29.10.0．`localhost` を TLS なしで許す既定が効いていない．`/etc/docker/daemon.json` は 2026-04-10 から不変で，専門家の `insecure-registries` は 192.168.13.10:5000（13.x）・192.168.14.10:5000（14.x）のみ．
@@ -28,6 +47,9 @@
   2. docker を 2026-11-16 以前の版へ戻す．メリット: 以前の挙動に戻る．デメリット: 共有機の docker の入れ替えで影響が大きく，戻す版の特定が要る．
   3. deploy を registry なしの `docker save | ssh docker load` に作り替える．メリット: 台の設定に依らない．デメリット: 設計の変更で，台数ぶんの転送の時間が増える．
 - 推奨: 1（変更が最小で，B140 と同じく人間が台に鍵・設定を入れる流れで済む）．
+- 人間の返信（2026-12-19 `[Slack 返信] 1`）: 選択肢 1 を選んだ．ただし設定の作業を人間が行うのか，エージェントに任せるのかが不明なため，同じスレッドで聞き直した（`status` は blocked のまま）．「1 済」または作業の委任の返信を待つ．
+- [human-decided 2026-12-19 `[Slack 返信] 2`]: rc-executor が作業を行ってよい．範囲は専門家 20 台（13.100〜109・14.100〜109）と wafl500〜509 の `/etc/docker/daemon.json` の `insecure-registries` への `localhost:5000`・`127.0.0.1:5000` の追記と，docker の設定の反映だけ．他の設定・ファイル・ホストには触れない．
+  オーケストレータの追加の条件: 変更前に `daemon.json` を退避する．反映は他の研究者のコンテナを止めないよう，稼働中のコンテナが無いことを確かめ，可能なら再起動でなく `reload`（SIGHUP）を使う．稼働中の他者のコンテナがある台は反映せず記録する．台・時刻・変更前後の差分を journal に記録する．
 - 再開（人間の回答の後）: `(nohup setsid sg docker -c "bash scripts/d0009/b3icl_chain.sh results/d0009_b3icl_plan/chain4.log" > /dev/null 2>&1 < /dev/null &)`．B139（人間決定: 選択肢 1）と B141 は有効なまま．B120（wafl500 の冷却）は熱の測定まで進まず未確認．
 
 ## B141 [human-decided 2026-12-19] Iteration 43 の再開の前に `mise run deploy` が必要（未実施．人間の指示でこのセッションでは中止した）

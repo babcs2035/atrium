@@ -1,0 +1,19 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[17:55:15] ok: 192.168.15.100
+[17:55:15] ok: 192.168.15.101
+[17:55:15] ok: 192.168.15.102
+[17:55:15] ok: 192.168.15.103
+[17:55:15] ok: 192.168.15.104
+[17:55:15] ok: 192.168.15.105
+[17:55:15] ok: 192.168.15.106
+[17:55:15] ok: 192.168.15.107
+[17:55:15] ok: 192.168.15.108
+[17:55:32] ok: 192.168.15.109

@@ -5,6 +5,8 @@
     uv run python scripts/d0009/b3icl_verdict.py derive      # 両腕の V2・R3′ が選んだ最終回答の派生の実行（results/d0009_b3icl_h3_{rrf,bm25}_{V2,R3p}）
     # （wafl500〜509 の判定モデルで）bash scripts/d0009/b3icl_post.sh abstain
     uv run python scripts/d0009/b3icl_verdict.py report      # results/d0009_b3_inbox_context_live/{inbox_context_live.json,verdict.json,analysis_report.md}
+    # 集計の誤りを直して計算し直すとき（verdict_original は書き換えず verdict_revised に書く．B3IC_PLAN_DIR は b3icl_post.sh と同じ値にする）
+    B3IC_PLAN_DIR=results/d0009_b3icl_plan uv run python scripts/d0009/b3icl_verdict.py report --revised-reason "<理由>"
 判定の関数・統計は `b3ic_verdict.py`（Iteration 41・42）と `atrium.answer_select_eval`・`atrium.verdict`・`atrium.fabrication_eval` の既存の実装を使い回す．
 b3ic_verdict.py の腕の名前（base・new）は，base = rrf・new = bm25 に読み替える（Δ = acc(bm25) − acc(rrf)）．
 - 主（H-ICL）：両腕とも失敗の無い問の V2 の正答率の差・対応ありの bootstrap 95% 区間（10,000 回・種 43）・McNemar の b : c と正確検定の p．
@@ -36,9 +38,9 @@ from atrium.data_enronqa import read_gold
 from atrium.fabrication_eval import COLUMNS, build_central_table
 from atrium.judge import question_texts
 from atrium.paths import dataset_paths
+from atrium.select_eval import QuestionOutcome
 from atrium.verdict import (
     BOOTSTRAP_SAMPLES,
-    make_verdict,
     paired_bootstrap_ci,
     write_verdict,
 )
@@ -409,6 +411,26 @@ def thermal_summary(arm: str) -> dict[str, Any]:
 # ── 集計 ──────────────────────────────────────────────────────────────────────
 
 
+def align_new_to_base(
+    outcomes: Mapping[str, Mapping[str, Sequence[QuestionOutcome]]],
+) -> dict[str, dict[str, list[QuestionOutcome]]]:
+    """new 腕の結果を，規則ごとに base 腕の V2 の qid の順へ並べ替える（両腕の問の集合が違えば ValueError）．
+
+    両腕の results.jsonl の問の順は一致するとは限らない（中断の後の再開は失敗行の流し直しを末尾に足す）．
+    b3ic_verdict の対応ありの集計（paired_accuracy など）は位置で組にするので，集計の前に揃える．
+    """
+    qids = [o.qid for o in outcomes["base"]["V2"]]
+    aligned = {
+        arm: {rule: list(seq) for rule, seq in by_rule.items()} for arm, by_rule in outcomes.items()
+    }
+    for rule, seq in outcomes["new"].items():
+        by_qid = {o.qid: o for o in seq}
+        if set(by_qid) != set(qids) or len(by_qid) != len(seq):
+            raise ValueError(f"{rule}: the two arms have different question sets")
+        aligned["new"][rule] = [by_qid[q] for q in qids]
+    return aligned
+
+
 def failure_sensitivity(
     outcomes: Mapping[str, Mapping[str, Sequence[Any]]],
 ) -> dict[str, Any]:
@@ -446,7 +468,7 @@ def build_report() -> dict[str, Any]:
         "all_passed": all(passed.values()),
         "G-T": "checked before the runs",
     }
-    outcomes = {arm: B.arm_outcomes(arm) for arm in ("base", "new")}
+    outcomes = align_new_to_base({arm: B.arm_outcomes(arm) for arm in ("base", "new")})
     qids = [o.qid for o in outcomes["base"]["V2"]]
     failed = {
         q
@@ -507,7 +529,8 @@ def build_report() -> dict[str, Any]:
 
 def render_report(report: Mapping[str, Any]) -> str:
     """analysis_report.md の本文（集計値だけ．回答の本文は含めない）．"""
-    v = report["verdict_original"]
+    revised = report.get("verdict_revised")
+    v = revised or report["verdict_original"]
     fab = report["fabrication"]
     crag = report["crag"]
     lines = [
@@ -516,6 +539,16 @@ def render_report(report: Mapping[str, Any]) -> str:
         f"判定：**{v['verdict']}**（H-ICL：{v['h_icl']}，守り：{'満たす' if v['guard_within_limit'] else '満たさない'}，"
         f"ゲート：{'全て通過' if v['gates_all_passed'] else '不通過あり'}）．",
         "",
+    ]
+    if revised:
+        o = report["verdict_original"]
+        lines += [
+            f"計算し直し（verdict_revised）：{revised['revision_reason']}",
+            f"最初の計算（verdict_original）：{o['verdict']}，Δ {o['delta_v2_h3']:+.4f}，"
+            f"95% 区間 [{o['ci95'][0]:+.4f}, {o['ci95'][1]:+.4f}]．",
+            "",
+        ]
+    lines += [
         "## ゲート",
         "",
         *(
@@ -567,7 +600,10 @@ def main() -> None:
     g.add_argument("arm", choices=ARMS)
     g.add_argument("--split", choices=["holdout3", "dev"], default="holdout3")
     sub.add_parser("derive")
-    sub.add_parser("report")
+    r = sub.add_parser("report")
+    # 集計の誤りを直して計算し直したとき（判定の規則と閾値は変えない）．verdict_original は書き換えず，
+    # 計算し直した判定を理由付きで verdict_revised に書く
+    r.add_argument("--revised-reason")
     args = parser.parse_args()
     if args.stage == "gctx":
         print(json.dumps(context_gate(Path(args.run_dir), args.arm, args.split), indent=1))
@@ -577,12 +613,20 @@ def main() -> None:
         return
     report = build_report()
     OUT.mkdir(parents=True, exist_ok=True)
+    if args.revised_reason:
+        previous = json.loads((OUT / "verdict.json").read_text("utf-8"))["verdict_original"]
+        report["verdict_revised"] = report.pop("verdict_original") | {
+            "revision_reason": args.revised_reason
+        }
+        report["verdict_original"] = previous
+        verdict = write_verdict(OUT, previous, report["verdict_revised"])
+    else:
+        verdict = write_verdict(OUT, report["verdict_original"])
     (OUT / "inbox_context_live.json").write_text(
         json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8"
     )
     (OUT / "analysis_report.md").write_text(render_report(report), encoding="utf-8")
-    write_verdict(OUT, report["verdict_original"])
-    print(json.dumps(make_verdict(report["verdict_original"]), indent=1, ensure_ascii=False))
+    print(json.dumps(verdict, indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":

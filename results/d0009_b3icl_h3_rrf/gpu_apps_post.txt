@@ -1,21 +1,31 @@
-# 1794826935 2026-11-16T20:02:15
+# 1797665871 2026-12-19T16:37:51
 == wafl500
-12.22 W, 0 %, 32 MiB
+10.52 W, 0 %, 6888 MiB
+pid=10836  6848 MiB /usr/lib/ollama/llama-server --model /ollama/models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4
 == wafl501
-21.43 W, 0 %, 1 MiB
+21.69 W, 0 %, 6857 MiB
+pid=8817  6848 MiB /usr/lib/ollama/llama-server --model /ollama/models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4
 == wafl502
-16.32 W, 0 %, 32 MiB
+16.71 W, 0 %, 6888 MiB
+pid=10129  6848 MiB /usr/lib/ollama/llama-server --model /ollama/models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4
 == wafl503
-14.56 W, 0 %, 32 MiB
+14.20 W, 0 %, 6888 MiB
+pid=10096  6848 MiB /usr/lib/ollama/llama-server --model /ollama/models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4
 == wafl504
-12.67 W, 0 %, 1 MiB
+12.90 W, 0 %, 6857 MiB
+pid=8733  6848 MiB /usr/lib/ollama/llama-server --model /ollama/models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4
 == wafl505
-14.69 W, 0 %, 1 MiB
+14.72 W, 0 %, 6857 MiB
+pid=8734  6848 MiB /usr/lib/ollama/llama-server --model /ollama/models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4
 == wafl506
-12.83 W, 0 %, 1 MiB
+10.79 W, 0 %, 6857 MiB
+pid=8657  6848 MiB /usr/lib/ollama/llama-server --model /ollama/models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4
 == wafl507
-16.74 W, 0 %, 1 MiB
+12.29 W, 0 %, 6857 MiB
+pid=8659  6848 MiB /usr/lib/ollama/llama-server --model /ollama/models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4
 == wafl508
-15.36 W, 0 %, 1 MiB
+15.35 W, 0 %, 6857 MiB
+pid=17113  6848 MiB /usr/lib/ollama/llama-server --model /ollama/models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4
 == wafl509
-17.39 W, 0 %, 1 MiB
+15.27 W, 0 %, 6857 MiB
+pid=17167  6848 MiB /usr/lib/ollama/llama-server --model /ollama/models/blobs/sha256-667b0c1932bc6ffc593ed1d03f895bf2dc8dc6df21db3042284a6f4
