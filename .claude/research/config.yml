@@ -571,7 +571,9 @@ levers:
             このレバーの値は全て閉じた．次は d0010.B1_truthfulness_score（backlog B146）"}
   - {name: d0010.B1_truthfulness_score, values: [crag_style],
      note: "d0010 B1（高．再採点）．CRAG 式（正解 +1・わからない 0・誤答 −1）の信頼性の得点を，A5・A6・V2 の両腕・中央 C1-RRF-CE（d0009_a3_c1〜c3 の 3 分類の採点を追加）で出す．
-            人手での確かめの件数は事前登録．wafl500〜509（運用ルール 14）"}
+            人手での確かめの件数は事前登録．wafl500〜509（運用ルール 14）．
+            完了（crag_style）：Iteration 47（2026-12-20．完了）．results/d0010_b1_truthfulness/．得点の P2P − 中央 test A6 −0.0257・A5 −0.0503・H R3′ −0.0057（正答率の差 −0.0232・−0.0455・−0.0098）．順位は test で入れ替わらず，H は λ ＝ 3 だけ（λ* 2.4．揺れの範囲）．
+            このレバーの値は全て閉じた．次は d0010.E3_fair_central_gap（backlog B147）"}
   - {name: d0010.E3_fair_central_gap, values: [central_star_h3],
      note: "d0010 E3（最高．実機）．P2P の改良に対応する中央 C* を dev で選び（文脈の選び方の 4 規則．検証で答え直す手順を入れるかは事前登録），
             d0009.B3_inbox_context_live の H3 で P2P 主構成・C*・oracle を実機で流す（中央の腕が既にあれば使う）．

@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 46,
-  "iteration_name": "流れに依らない分解を P2P の各構成で出す",
+  "iteration": 47,
+  "iteration_name": "作り話を罰する採点で P2P と中央を比べる",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.E2_decomposition_flows=flow_agnostic",
-  "experiment_dir": null,
-  "experiment_deadline": null,
+  "current_lever": "d0010.B1_truthfulness_score=crag_style",
+  "experiment_dir": "results/d0010_b1_truthfulness",
+  "experiment_deadline": 1797701944,
   "updated_at": 1797689019,
   "last_slack_ts": "1794339317.159299",
-  "iteration_thread_ts": "1797689054.746069",
+  "iteration_thread_ts": "1797689983.155059",
   "notion_toggle_created": true,
-  "last_commit": "228deb5"
+  "last_commit": "770b25c"
 }

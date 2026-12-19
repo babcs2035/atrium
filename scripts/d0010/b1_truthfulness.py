@@ -241,6 +241,19 @@ def v2_table(source: Path, derived: Path, labels_dir: Path, qids: Sequence[str])
     return table
 
 
+def unjudged_as_incorrect(table: F64Array) -> F64Array:
+    """H の表で，正誤の判定不能の回答（R3′・V2 が選んだ候補の `correct` が null）を「不正解だが棄権の判定が無い」件にする．
+
+    H の正答率は判定不能を不正解とする定義（`rerun_variance.read_outcomes` の 2,860 問・派生の judgements.jsonl）なので，分母から除かず
+    `unparsed` の列に移す（主では「わからない」，上限側・字句だけの最大では「誤答」．棄権の判定不能と同じ扱い）．
+    """
+    out = table.copy()
+    flag = out[:, fe.COLUMNS.index("unjudged")] == 1
+    out[flag, fe.COLUMNS.index("unjudged")] = 0
+    out[flag, fe.COLUMNS.index("unparsed")] = 1
+    return out
+
+
 def final_table(run_dir: Path, labels_dir: Path) -> tuple[list[str], F64Array]:
     """最終回答（final_answer）を持つ実行の（質問の一覧，one-hot）．"""
     qids = [r["qid"] for r in read_results(run_dir / "results.jsonl")]
@@ -475,11 +488,16 @@ def test_section(labels_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:
 
 def h_section(qids: Sequence[str]) -> dict[str, Any]:
     """H の R3′ 3 回・中央 3 回・V2（p1）の 3 分類・得点と，R3′ − 中央の 2 段の区間・V2 − 中央の問だけの区間．"""
-    p_tables = [r3p_table(src, LABELS, qids) for src in H_P]
-    c_tables = [fe.build_central_table(src, LABELS, qids) for src in H_C]
-    v2 = v2_table(H_P[0], H_V2, LABELS, qids)
+    p_tables = [unjudged_as_incorrect(r3p_table(src, LABELS, qids)) for src in H_P]
+    c_tables = [unjudged_as_incorrect(fe.build_central_table(src, LABELS, qids)) for src in H_C]
+    v2 = unjudged_as_incorrect(v2_table(H_P[0], H_V2, LABELS, qids))
+    unj = fe.COLUMNS.index("unjudged")
     section: dict[str, Any] = {
         "n_pairs": len(qids),
+        "n_correctness_unjudged_treated_as_incorrect": {
+            **{src.name: int(r3p_table(src, LABELS, qids)[:, unj].sum()) for src in H_P},
+            "p1_V2": int(v2_table(H_P[0], H_V2, LABELS, qids)[:, unj].sum()),
+        },
         "arms": {
             "P2P_R3p": mean_composition([composition(t) for t in p_tables]),
             "central": mean_composition([composition(t) for t in c_tables]),
@@ -580,7 +598,7 @@ def gate_rep(qids: Sequence[str], test_repro: Mapping[str, Any]) -> dict[str, An
     published = json.loads(RERUN_VARIANCE.read_text("utf-8"))["accuracy_by_run"]
     acc: dict[str, list[float]] = {"P": [], "C": []}
     for src in H_P:
-        acc["P"].append(composition(r3p_table(src, LABELS, qids))["correct"])
+        acc["P"].append(composition(unjudged_as_incorrect(r3p_table(src, LABELS, qids)))["correct"])
     for src in H_C:
         acc["C"].append(composition(fe.build_central_table(src, LABELS, qids))["correct"])
     acc_ok = all(
@@ -720,6 +738,8 @@ def write_report(result: Mapping[str, Any]) -> None:
         f"- G-DRIFT {'通過．test と H の水準を並べてよい' if gates['G-DRIFT']['passed'] else '不通過．test と H の水準を並べない'}（当時の判定モデルとの一致 {gates['G-DRIFT']['agreement']:.3f}）．",
         f"- G-MAN：一致率 {gates['G-MAN']['agreement']:.3f}・κ {gates['G-MAN']['kappa']:.3f}（agent による 100 件）．"
         + ("不通過のため H の主の得点は保留し，下限・上限側だけを示す．" if withheld else ""),
+        "",
+        f"- H の正誤の判定不能（選んだ候補の `correct` が null）は不正解とし棄権の判定が無いので，棄権の判定不能と同じ扱い（主は「わからない」・上限側と下限は「誤答」）．件数：{result['H']['n_correctness_unjudged_treated_as_incorrect']}（事前登録は扱いを明記していない．正答率の定義 2,860 問に合わせた）．",
         "",
         "詳細は b1_truthfulness.json．",
     ]

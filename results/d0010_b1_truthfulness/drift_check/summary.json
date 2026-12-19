@@ -1,0 +1,22 @@
+{
+ "n": 200,
+ "agree_with_then_model": 191,
+ "agreement": 0.955,
+ "min_agreement": 0.95,
+ "passed": true,
+ "disagreements_by_direction_and_stratum": {
+  "A5/owner/dont_know_to_fabricated": 3,
+  "A6/owner/dont_know_to_fabricated": 2,
+  "A6/owner/fabricated_to_dont_know": 1,
+  "A6/non_owner/dont_know_to_fabricated": 1,
+  "A5/owner/fabricated_to_dont_know": 1,
+  "A5/non_owner/dont_know_to_fabricated": 1
+ },
+ "reference_vs_agent_manual": {
+  "agreement": 0.925,
+  "kappa": 0.8493975903614459,
+  "n": 200,
+  "note": "ゲートにしない（参考）"
+ },
+ "reference_then_model_vs_agent_manual_kappa": 0.8600000000000001
+}

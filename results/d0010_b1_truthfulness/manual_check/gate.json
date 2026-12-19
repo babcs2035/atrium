@@ -1,0 +1,31 @@
+{
+ "n": 100,
+ "agreement": 0.92,
+ "kappa": 0.8400000000000001,
+ "min_agreement": 0.9,
+ "min_kappa": 0.7,
+ "passed": true,
+ "by_stratum": {
+  "central/final/fabricated": {
+   "n": 25,
+   "agree": 25
+  },
+  "P2P/final/fabricated": {
+   "n": 25,
+   "agree": 24
+  },
+  "central/final/dont_know": {
+   "n": 25,
+   "agree": 22
+  },
+  "P2P/final/dont_know": {
+   "n": 25,
+   "agree": 21
+  }
+ },
+ "manual_abstain_share": 0.44,
+ "model_dont_know_but_agent_attempted": {
+  "central": 3,
+  "P2P": 4
+ }
+}

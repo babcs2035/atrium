@@ -1,0 +1,107 @@
+{
+ "min_agree": 57,
+ "hosts": {
+  "wafl500": {
+   "agree": 59,
+   "n": 60,
+   "unparsed": 0,
+   "disagree_ids": [
+    "d51"
+   ],
+   "passed": true
+  },
+  "wafl501": {
+   "agree": 59,
+   "n": 60,
+   "unparsed": 0,
+   "disagree_ids": [
+    "d51"
+   ],
+   "passed": true
+  },
+  "wafl502": {
+   "agree": 59,
+   "n": 60,
+   "unparsed": 0,
+   "disagree_ids": [
+    "d51"
+   ],
+   "passed": true
+  },
+  "wafl503": {
+   "agree": 59,
+   "n": 60,
+   "unparsed": 0,
+   "disagree_ids": [
+    "d51"
+   ],
+   "passed": true
+  },
+  "wafl504": {
+   "agree": 59,
+   "n": 60,
+   "unparsed": 0,
+   "disagree_ids": [
+    "d51"
+   ],
+   "passed": true
+  },
+  "wafl505": {
+   "agree": 59,
+   "n": 60,
+   "unparsed": 0,
+   "disagree_ids": [
+    "d51"
+   ],
+   "passed": true
+  },
+  "wafl506": {
+   "agree": 59,
+   "n": 60,
+   "unparsed": 0,
+   "disagree_ids": [
+    "d51"
+   ],
+   "passed": true
+  },
+  "wafl507": {
+   "agree": 59,
+   "n": 60,
+   "unparsed": 0,
+   "disagree_ids": [
+    "d51"
+   ],
+   "passed": true
+  },
+  "wafl508": {
+   "agree": 59,
+   "n": 60,
+   "unparsed": 0,
+   "disagree_ids": [
+    "d51"
+   ],
+   "passed": true
+  },
+  "wafl509": {
+   "agree": 59,
+   "n": 60,
+   "unparsed": 0,
+   "disagree_ids": [
+    "d51"
+   ],
+   "passed": true
+  }
+ },
+ "passed_hosts": [
+  "wafl500",
+  "wafl501",
+  "wafl502",
+  "wafl503",
+  "wafl504",
+  "wafl505",
+  "wafl506",
+  "wafl507",
+  "wafl508",
+  "wafl509"
+ ]
+}
