@@ -17,6 +17,19 @@
 
 ---
 
+## B142 [needs-human 2026-12-19] `mise run deploy` が専門家 20 台（と wafl501〜507）の `docker compose pull` で失敗する（`localhost:5000` が HTTPS として扱われる）．Slack で @mention 済み
+- 状況（rc-executor の報告．オーケストレータは未検証）: B141 に従い `b3icl_chain.sh` を起動したところ，deploy の pull が専門家 13.100〜109・14.100〜109 の 20 台と wafl500〜509 の一部（15.100〜107 が失敗に出た）で
+  `failed to resolve reference "localhost:5000/atrium-node:latest" ... http: server gave HTTP response to HTTPS client` になった．制御点の registry への逆トンネルは正常（curl で 200）．
+  専門家の `dockerd` が 2026-11-16 20:01 に入れ替わり，今は 29.10.0．`localhost` を TLS なしで許す既定が効いていない．`/etc/docker/daemon.json` は 2026-04-10 から不変で，専門家の `insecure-registries` は 192.168.13.10:5000（13.x）・192.168.14.10:5000（14.x）のみ．
+  wafl500 の `daemon.json` は `127.0.0.1:5000` を明示しており，`127.0.0.1:5000` からの pull は通る．image 名を `127.0.0.1:` に替えた暫定の再実行でも専門家 20 台は同じエラーだった（変更は `git checkout` で戻した）．
+  rrf 腕・bm25 腕とも流れていない．コンテナは全ホストで 0 台（制御点の registry を除く）．`results/d0009_b3icl_h3_rrf/results.jsonl` は 2,677 行のまま．H3 の正答率は誰も見ていない．`mise run check` は通過（1241 テスト・ruff・mypy）．
+- 選択肢:
+  1. 専門家 20 台（必要なら wafl501〜509 も）の `/etc/docker/daemon.json` の `insecure-registries` に `localhost:5000`・`127.0.0.1:5000` を足し，docker を再起動する．メリット: deploy の設計を変えない．デメリット: root が要る共有機の設定変更で，Ansible 由来なら再び戻りうる．
+  2. docker を 2026-11-16 以前の版へ戻す．メリット: 以前の挙動に戻る．デメリット: 共有機の docker の入れ替えで影響が大きく，戻す版の特定が要る．
+  3. deploy を registry なしの `docker save | ssh docker load` に作り替える．メリット: 台の設定に依らない．デメリット: 設計の変更で，台数ぶんの転送の時間が増える．
+- 推奨: 1（変更が最小で，B140 と同じく人間が台に鍵・設定を入れる流れで済む）．
+- 再開（人間の回答の後）: `(nohup setsid sg docker -c "bash scripts/d0009/b3icl_chain.sh results/d0009_b3icl_plan/chain4.log" > /dev/null 2>&1 < /dev/null &)`．B139（人間決定: 選択肢 1）と B141 は有効なまま．B120（wafl500 の冷却）は熱の測定まで進まず未確認．
+
 ## B141 [human-decided 2026-12-19] Iteration 43 の再開の前に `mise run deploy` が必要（未実施．人間の指示でこのセッションでは中止した）
 - 状況: ホストの整理（`e927e16` の data_dir の移動，docker image の削除，各ノードの `results/`・`energy/` の削除）の後，deploy は一度も最後まで通っていない．1 回目は B140 の ssh で失敗した．2 回目（B140 の解決後）は，image の build・push と配置の計算（専門家 16 台）まで進み，「deploying experts」の段で人間の指示により中止した．コンテナは起動しておらず，全ホストで稼働中のコンテナは 0 台（制御点の registry を除く）．
 - 人間の指示（2026-12-19）: deploy を行う必要がある旨を research-cycle に登録し，このセッションでは中止する．

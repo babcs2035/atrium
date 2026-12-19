@@ -139,6 +139,8 @@ Q の +0.034 と H の +0.024 の間で，適応の偏りを見込んで **Δ �
 
 **運用ルールの追加**：ルール 21（人間の指示）として，専門家の 13.x・14.x の `runner` は実験の妨げになるときは停止してよいと config.yml に登録した．この 20 台は平常時に load が約 3.0 になる（手元の記録では 20 台とも 2026-12-13 から）ので，待ち時間の測定の前後に load を記録する．
 
+**deploy の失敗と停止（2026-12-19．backlog B142 [needs-human]）**：rc-executor が `b3icl_chain.sh` で再開を試みたが，`mise run deploy` の `docker compose pull` が専門家 20 台（と wafl500〜509 の一部）で `localhost:5000` を HTTPS として扱い失敗した（専門家の dockerd が 2026-11-16 に 29.10.0 へ入れ替わり，`insecure-registries` に `localhost`・`127.0.0.1` が無い）．実験は始まっておらず，rrf 腕の results.jsonl は 2,677 行のまま，コンテナは 0 台，config.yaml・コードの差分は無い．共有機の docker の設定変更は人間の判断（選択肢は B142）．
+
 ## Iteration 42: 受信箱の中の文脈を並べ替えなしの BM25 の上位 5 通にしたときの正答率
 
 **位置づけ**：Iteration 41 の評価（backlog B133 [auto-decided]）が，同じレバー `d0009.B3_inbox_context` に値 `bm25` を足して次のレバーに決めた（config.yml の levers の values に追加済みを確かめた）．d0009 の B3 節に着手を書いた（運用ルール 9）．設計の判断は backlog B134．この節が事前登録である．**rc-executor は，new 腕の生成（下の G-GEN の base 腕 30 件を除く）より前に，実装とこの節を同じ commit に入れて push する**．GPU は wafl500〜509（B132）を使い，gpu4 の GPU は使わない（運用ルール 14）．wafl-ctrl5 の GPU は使わない（運用ルール 8）．
