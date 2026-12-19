@@ -234,6 +234,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 判定：P2P 主構成 − C* の差を，2 段のブートストラップの区間（H3．各 3 回の想定）で，非劣性（δ = 0.02）と優越（McNemar．対応あり）で判定する．加えて，oracle（持ち主の受信箱だけ．同じ文脈の規則）を流し，分解（E2 の定義）を出す．
 - 報告：「同じ改良を入れた中央」との差を主の数値とし，過去の差（test −0.0235，H −0.0098）を並べて，比べる中央の強さで差が変わることを書く．
 - 費用：H3 の実機 3〜4 日（`d0009.B3_inbox_context_live` と共有）．
+- 着手：Iteration 48（事前登録は journal の Iteration 48）．`d0009.B3_inbox_context_live` の事前登録に中央の腕は無かったので，C* の選択（dev の 4 規則．全 dev の中央の実行は既存に無い）と H3 の中央の腕を新しく流す．中央の検証で答え直す手順は入れない（理由は事前登録）．P2P の主構成の文脈は U3 の回答が無いので rrf を主とし bm25 も各 3 回記録する．中央の生成は dev・H3 とも gpu_nodes に置く．
 
 ### d0010 E4. 「本質的な代償」と「設計の代償」の整理（文書．優先度：中）
 
@@ -294,7 +295,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 3 | d0010 E2 | `d0010.E2_decomposition_flows` | 再集計 | 完了（Iteration 46．`results/d0010_e2_decomposition_flows/`） |
 | 4 | d0010 B1 | `d0010.B1_truthfulness_score` | 再採点 | 完了（Iteration 47．`results/d0010_b1_truthfulness/`） |
 | − | （d0009） | `d0009.B3_inbox_context_live` | 実機（H3） | d0009 の順のまま．E3 の前提 |
-| 5 | d0010 E3 | `d0010.E3_fair_central_gap` | 実機（H3） | 未着手 |
+| 5 | d0010 E3 | `d0010.E3_fair_central_gap` | 実機（H3） | 着手（Iteration 48） |
 | 6 | d0010 E4 | `d0010.E4_cost_taxonomy` | 文書 | 未着手 |
 | 7 | d0010 A2 | `d0010.A2_dp_adverts` | オフライン＋再生 | 未着手 |
 | 8 | d0010 F1 | `d0010.F1_permission_exposure` | オフライン＋実機 | 未着手 |
