@@ -60,7 +60,12 @@ def rule_config(rule: str) -> AtriumConfig:
     fusion, merge, context = RULES[rule]
     base = load_config()
     retrieval = base.retrieval.model_copy(
-        update={"fusion": fusion, "merge": merge, "central_context": context}
+        update={
+            "fusion": fusion,
+            "merge": merge,
+            "central_context": context,
+            "ce_scores": "table" if merge == "cross_encoder" else "live",
+        }
     )
     # central_context は routing=central_local の時だけ許されるので，検証を通すために routing も替える
     experiment = base.experiment.model_copy(

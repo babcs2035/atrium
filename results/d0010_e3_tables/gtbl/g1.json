@@ -1,0 +1,8 @@
+{
+ "run": "p0007_a5_c1_rrf_ce",
+ "n_compared": 2940,
+ "n_missing_in_table": 0,
+ "order_match": 1.0,
+ "set_match": 1.0,
+ "mismatched_qids": []
+}

@@ -1,0 +1,13 @@
+{
+ "run": "d0010_e3_dev_rc",
+ "rule": "rc",
+ "split": "dev",
+ "n_compared": 2948,
+ "n_missing_offline": 0,
+ "order_match": 0.9996607869742198,
+ "set_match": 1.0,
+ "pass": true,
+ "mismatched_qids": [
+  "enronqa/dev/15661-0"
+ ]
+}
