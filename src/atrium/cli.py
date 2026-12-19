@@ -177,7 +177,14 @@ def cmd_ce_table(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     from atrium import ce_table
 
     paths = dataset_paths(Path(args.data_dir), "enronqa")
-    top = ce_table.build_ce_table(cfg, paths, args.split, args.limit)
+    top = ce_table.build_ce_table(
+        cfg,
+        paths,
+        args.split,
+        args.limit,
+        args.scorer_url,
+        Path(args.table_out) if args.table_out else None,
+    )
     if args.compare_run:
         result = ce_table.compare_top_doc_ids(top, Path(args.compare_run))
         out_dir = Path(args.out_dir)
@@ -1540,6 +1547,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, default=None, help="各受信箱の先頭からの数（動作確認用）")
     p.add_argument("--compare-run", default=None, help="上位の文書 ID を比べる実行（G1）")
     p.add_argument("--out-dir", default="results/d0009_a3_rerun_variance/g1")
+    p.add_argument(
+        "--scorer-url",
+        action="append",
+        default=[],
+        help="採点を送る score-server の URL（繰り返せる．省略するとこのプロセスの GPU で採点）",
+    )
+    p.add_argument(
+        "--table-out", default=None, help="表の書き出し先（省略すると ce_table/<split>.jsonl）"
+    )
     p.set_defaults(func=cmd_ce_table)
 
     p = sub.add_parser(

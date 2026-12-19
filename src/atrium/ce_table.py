@@ -15,6 +15,7 @@
     uv run atrium ce-table --data-dir <enronqa/ を含む置き場所> --split holdout
     uv run atrium ce-table --data-dir <同> --split test --out-dir results/d0009_a3_rerun_variance/g1 \
         --compare-run results/p0007_a5_c1_rrf_ce
+    uv run atrium ce-table --data-dir <同> --split dev --scorer-url http://127.0.0.1:18200 ...   # GPU の PC の score-server で採点（--table-out で既存の表を残す）
 """
 
 from __future__ import annotations
@@ -22,17 +23,26 @@ from __future__ import annotations
 import json
 import logging
 import time
+from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from atrium.benchmarks import load_questions
+from atrium.benchmarks import Question, load_questions
 from atrium.config import AtriumConfig
 from atrium.data_enronqa import QUESTION_FILES
+from atrium.inbox_context_eval import SCORE_STREAMS_PER_SERVER
 from atrium.paths import DatasetPaths
-from atrium.requester import CachedQueryEmbedder, CrossEncoderReranker
+from atrium.requester import (
+    CachedQueryEmbedder,
+    CandidateScorer,
+    CrossEncoderReranker,
+    RemoteCandidateScorer,
+)
 from atrium.routing.central import CentralIndex
+from atrium.store import RetrievedDoc
 
 logger = logging.getLogger(__name__)
 
@@ -63,9 +73,19 @@ def split_query_embedder(cfg: AtriumConfig, paths: DatasetPaths, split: str) -> 
 
 
 def build_ce_table(
-    cfg: AtriumConfig, paths: DatasetPaths, split: str, limit: int | None = None
+    cfg: AtriumConfig,
+    paths: DatasetPaths,
+    split: str,
+    limit: int | None = None,
+    scorer_urls: Sequence[str] = (),
+    out: Path | None = None,
 ) -> dict[str, list[str]]:
-    """分割の全質問の中央の上位 k_ret 通を採点して表を書く．質問 ID → 表から求めた上位 k_context 通の文書 ID を返す．"""
+    """分割の全質問の中央の上位 k_ret 通を採点して表を書く．質問 ID → 表から求めた上位 k_context 通の文書 ID を返す．
+
+    scorer_urls を渡すと，採点を GPU の PC の score-server（`atrium score-server`．fp32・最大長の指定なし＝`CrossEncoderReranker` の既定と同じ得点）
+    へ送り，質問を並列に処理する（運用ルール 14：表の作成は wafl500〜509 の GPU）．省略すると，このプロセスの `CrossEncoderReranker` で採点する．
+    out を渡すと，既存の表（central_table_path）を上書きせずにそこへ書く（G-TBL の取り直し用）．
+    """
     if cfg.retrieval.merge != "cross_encoder" or cfg.retrieval.central_context != "default":
         raise ValueError(
             "ce-table requires retrieval.merge=cross_encoder and retrieval.central_context=default"
@@ -74,17 +94,26 @@ def build_ce_table(
     questions = load_questions(paths.questions.parent / QUESTION_FILES[split], limit)
     embedder = split_query_embedder(cfg, paths, split)
     index = CentralIndex.from_corpus(cfg, paths)
-    reranker = CrossEncoderReranker()
-    out = central_table_path(cfg, paths, split)
+    scorer: CandidateScorer = (
+        RemoteCandidateScorer(scorer_urls) if scorer_urls else CrossEncoderReranker()
+    )
+    out = central_table_path(cfg, paths, split) if out is None else out
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp")
     top: dict[str, list[str]] = {}
+
+    def score_question(q: Question) -> tuple[list[RetrievedDoc], list[float]]:
+        """質問の中央の上位 k_ret 通（fusion=none の索引は BM25 を持たず密ベクトルの上位を返す）と，その採点．"""
+        found = index.search(embedder.embed(q)[e.encoder], cfg.retrieval.k_ret, q.question)
+        return found, scorer.scores(q.question, [f"{d.title}\n{d.content}".strip() for d in found])
+
     start = time.perf_counter()
-    with tmp.open("w", encoding="utf-8") as f:
-        for n, q in enumerate(questions, 1):
-            # fusion=none の索引は BM25 を持たず密ベクトルの上位を返す（質問の文字列は使われない）
-            found = index.search(embedder.embed(q)[e.encoder], cfg.retrieval.k_ret, q.question)
-            scores = reranker.scores(q.question, [f"{d.title}\n{d.content}".strip() for d in found])
+    workers = max(1, len(scorer_urls) * SCORE_STREAMS_PER_SERVER)
+    with tmp.open("w", encoding="utf-8") as f, ThreadPoolExecutor(max_workers=workers) as pool:
+        # map は質問の順に結果を返す（表の行の順は質問の順のまま）．例外は呼び出し元へ出る（黙って欠かさない）
+        for n, (q, (found, scores)) in enumerate(
+            zip(questions, pool.map(score_question, questions), strict=True), 1
+        ):
             for d, score in zip(found, scores, strict=True):
                 f.write(
                     json.dumps(

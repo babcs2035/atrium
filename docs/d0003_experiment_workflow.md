@@ -104,7 +104,7 @@ research-cycle の `metrics_cmd` は `uv run atrium metrics --json`（最新の 
 
 制御点 wafl-ctrl5 の GPU は廃止された（運用ルール 8）．deploy は質問者の `nvidia-smi` で GPU の有無を調べ，無ければ GPU を要求せず Ollama を動かさない compose（`docker/compose.requester_cpu.yml`）を置く．
 この質問者では，生成は GPU の専門家（`owner_answer`）か `cluster.requester_llm`（`central_local`）が行い，中央の再ランクは `retrieval.ce_scores: table` で事前に計算した表を引く．
-表は GPU のある端末で `uv run atrium ce-table --data-dir <enronqa/ を含む置き場所> --split holdout` を実行して作り（`retrieval.fusion: rrf`・`merge: cross_encoder` の設定で），制御点の `<data_dir>/enronqa/ce_table/` へ置く．
+表は GPU のある端末で `uv run atrium ce-table --data-dir <enronqa/ を含む置き場所> --split holdout` を実行して作り（`retrieval.fusion: rrf`・`merge: cross_encoder` の設定で），制御点の `<data_dir>/enronqa/ce_table/` へ置く．`--scorer-url`（繰り返せる）を付けると，採点を GPU の PC の score-server（fp32・最大長の指定なし）へ並列に送る（wafl500〜509 で作る手順．d0010 E3）．`--split` は test・dev・holdout・holdout2・holdout3．`fusion: none` の設定では表は `<split>_dense.jsonl` に書く（`--table-out` で書き出し先を替えると既存の表を残せる）．
 `--compare-run results/p0007_a5_c1_rrf_ce --split test` を付けると，表から求めた上位 5 通が実機の実行の `top_doc_ids` と一致する割合を出す．
 
 ### stop / clean

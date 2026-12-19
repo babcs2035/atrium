@@ -142,6 +142,55 @@ def test_ce_table_for_fusion_none_is_written_to_the_dense_file_for_dev_and_holdo
     assert all(r["qid"] == "q1" and r["query"] == "who?" for r in rows)
 
 
+def test_ce_table_scores_through_scorer_urls_and_writes_to_the_given_file(
+    cfg: AtriumConfig, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_corpus(tmp_path)
+    paths = dataset_paths(tmp_path, "enronqa")
+    base = central_cfg(cfg)
+    config = base.model_copy(
+        update={
+            "retrieval": base.retrieval.model_copy(
+                update={"fusion": "none", "merge": "cross_encoder", "k_ret": 12}
+            )
+        }
+    )
+    encoder = config.data.require_enronqa().encoder
+    paths.query_ids.parent.mkdir(parents=True, exist_ok=True)
+    paths.query_ids.write_text(json.dumps(["q1", "q2"]), encoding="utf-8")
+    np.save(paths.query_embeddings(encoder), np.ones((2, DIM), np.float32))
+    paths.questions.parent.mkdir(parents=True, exist_ok=True)
+    paths.questions.write_text(
+        "".join(
+            json.dumps({"qid": q, "bank": "alice", "question": q, "options": {}, "answer": "x"})
+            + "\n"
+            for q in ("q1", "q2")
+        ),
+        encoding="utf-8",
+    )
+    urls_seen: list[list[str]] = []
+
+    class FakeRemote(LengthReranker):
+        """score-server の代わり（送り先の URL を記録する）．"""
+
+        def __init__(self, urls: list[str]) -> None:
+            """送り先を記録する．"""
+            urls_seen.append(list(urls))
+
+    monkeypatch.setattr(ce_table, "RemoteCandidateScorer", FakeRemote)
+    out = tmp_path / "elsewhere" / "table.jsonl"
+
+    top = ce_table.build_ce_table(
+        config, paths, "test", scorer_urls=["http://a", "http://b"], out=out
+    )
+
+    assert urls_seen == [["http://a", "http://b"]]
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    assert [r["qid"] for r in rows] == ["q1"] * 12 + ["q2"] * 12
+    assert list(top) == ["q1", "q2"]
+    assert not paths.ce_table("test_dense").exists()
+
+
 def test_ce_table_keeps_the_rrf_file_name(cfg: AtriumConfig, tmp_path: Path) -> None:
     base = central_cfg(cfg)
     config = base.model_copy(
