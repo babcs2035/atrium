@@ -3,6 +3,101 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 46: 流れに依らない分解を P2P の各構成で出す
+
+**位置づけ**：Iteration 45 の評価（backlog B145 [auto-decided]）が，config.yml の levers の d0010 節の順 3 `d0010.E2_decomposition_flows`（値 `flow_agnostic`）を次のレバーに決めた（levers に登録済みを確かめた）．**既存の results の再集計**で，実機・GPU は使わない（運用ルール 13）．d0010 の E2 節と §G.1 の表に着手を書いた（運用ルール 16）．**この項目は記述であり，非劣性・優越の判定は無い**．test・H・Q を使うが，構成を選ばない記述なので d0010 §2.2（運用ルール 19）の「新しい判定に H・H2・Q を使わない」には当たらない．この節が事前登録である．
+
+**commit の手順（B145 (c)．Iteration 45 の逸脱の再発を防ぐ）**：
+1. phase 1（rc-researcher）の終わりに，この節（事前登録）と d0010 の着手の書き込みだけを commit した（ハッシュは phase 2 の記録に書く．`git log -- .claude/research/journal.md` で確かめられる）．
+2. phase 2（rc-executor）は，集計のスクリプト `scripts/d0010/e2_decomposition_flows.py` を書き，ruff・format・mypy を通したら，**集計を流す前に，スクリプトだけを別の commit にする**．
+3. その後に集計を流し，`results/d0010_e2_decomposition_flows/` と journal の実装の記録を，さらに別の commit（または Iteration の commit）に入れる．2 の commit が 3 より前にあることを journal に書く．
+
+### 調査で分かったこと
+
+**(1) repo の記録（事実．全て手元のファイルで確かめた）**
+- 既存の分解の数え方：`results/p0007_a6_live/a6_report.py` の `segments`（`select_eval.apply_rule` の `owner_in`＝持ち主（行の `bank`）が候補の受信箱に入る，`chosen_owner`＝採った候補が持ち主）．寄与＝割合 × （P2P の正答率 − 比べる相手の正答率）．区分は全問（失敗は候補なしで (a)・不正解）．比べる相手は全問で同じ問を見るので，3 つの寄与の和は全体の差に一致する（構成の割合の項が無い．Kitagawa（1955）の率の差の分解とは違い，対応のある同じ問の上の分解である．Kitagawa の分解の説明は Harper, "Decomposition Techniques for Social Epidemiology", https://samharper.org/talks/des-decomp/des-decomp.pdf ）．
+- A6 の既存の値（ゲートの期待値）：`results/p0007_a6_live/a6_report_vs_c1_rrf_ce.json` の `segments_rule`：(a) n 201・寄与 −0.022108843537414963，(b) n 2,545・+0.013945578231292577，(c) n 194・−0.015646258503401362．全体 P2P 0.7738095238・相手 0.7976190476（n 2,940）．
+- 同じ形の既存の値が A5・F-7 にもある：`results/p0007_a5_live/a5_report_vs_c1rrf_ce.json` の `segments_rule`（規則 R3．`apply_rule` は `ignore_unknown` なし）：(a) 200・−0.020068027，(b) 2,548・−0.011564626，(c) 192・−0.016666667，全体 0.7493197279．`results/p0007_f7_live/f7_report_vs_c1_rrf_ce.json` の `segments_m4`（候補 m = 4．実機の選択 cross_encoder．`owner_answer.candidate_sources`・`chosen_source` で数える）：(a) 161・−0.017006803，(b) 2,559・+0.009863946，(c) 220・−0.019047619，全体 0.7714285714．
+- H・Q の既存の値：Iteration 45 の `results/d0010_e1_surname_split/e1_groups.json` の `H.groups.all.segments`（R3′ の 3 回の平均．中央は 3 回の平均の正誤）と `Q.arms.<腕>.groups.all.segments`（V2．`select_eval.segment_table`）．H の実行ごとの正答率は `results/d0009_a3_rerun_variance/rerun_variance.json` の `accuracy_by_run`（P 0.718531・0.718182・0.719231．2,860 問）．
+- **構成と results の対応（各 `run_meta.json`・`derived_from.json` と verdict.json で確かめた）**：
+
+| 構成 | 実行（候補・正誤） | 流れ | 参照した受信箱 S | 根拠 g | 既存の正答率（全問．ゲート） |
+|---|---|---|---|---|---|
+| P4-1 | `p0006_p4_hybrid_probe_b1`（routing hybrid_probe・answer_mode snippet_return・merge score．2,940 行・重複なし・失敗 0．judgements あり） | 断片返却 | `selected_sources`（全問で 2 受信箱） | `top_doc_ids[0]` の受信箱（下記） | 0.6554421769（`metrics.json` の `all.accuracy.overall`．plans/p0007 §1.1 の P4-1 と同じ） |
+| A4 | `p0007_a4_p2p_bm25`（bm25_probe・owner_answer・m 3・aggregate abstain の実機の選択） | 候補の選択 | `owner_answer.candidate_sources` | `owner_answer.chosen_source` | 0.7153061224（`metrics.json`・`p0007_a4_verdict_c1rrf`） |
+| A5 | `p0007_a5_test`（save_candidates）に R3 を当てはめ（`apply_rule(..., "R3", ce)`．派生 `p0007_a5_test_R3` と同じ規則） | 候補の選択 | 候補の受信箱 | 採った候補の受信箱 | 0.7493197279（`p0007_a5_verdict`） |
+| A6 | `p0007_a6_test` に R3′（`ignore_unknown=True`．派生 `p0007_a6_test_R3p`） | 候補の選択 | 同上 | 同上 | 0.7738095238（全 2,940 問．verdict は 2,939 問で 0.7740728） |
+| F-7 | `p0007_f7_test`（m 4・aggregate cross_encoder の実機の選択．派生なし） | 候補の選択 | `candidate_sources`（4 受信箱） | `chosen_source` | 0.7714285714（`p0007_f7_verdict`） |
+| R3′（H） | `d0009_a3_p{1,2,3}` に R3′（派生 `_R3p`） | 候補の選択 | 候補の受信箱 | 採った候補の受信箱 | 上の `accuracy_by_run` |
+| V2（Q） | `d0009_b3ic_q_{base,new}_V2`・`d0009_b3ic42_q_{base,new}_V2`（Iteration 45 の `q_arm_outcomes` と同じ当てはめ） | 候補の選択 | 候補の受信箱 | V2 が採った候補の受信箱 | 0.733110・0.765391・0.732581・0.766273（`inbox_context.json` の `accuracy.V2.Q`） |
+
+  比べる相手：test は全て中央 C1-RRF-CE（`p0007_a5_c1_rrf_ce`．全 2,940 問．0.7976190476）．A4・P4-1 の元の verdict の相手（C1-RRF・C1）とは違うが，d0010 §2.1 の中央に揃える．H は `d0009_a3_c{1,2,3}`（3 回の平均の正誤），Q は Q ∩ H の問だけ中央と比べる（Iteration 45 と同じ）．
+- **P4-1 の「根拠」（B145 (a) への答え）**：results.jsonl に文書ごとの得点は**無い**（`top_doc_ids`・`contributing_sources`・`selected_sources`・`docs_exposed_by_source` だけ）．ただし `run_meta.json` の `config.retrieval.merge` は `score` で，`requester._merge` は `merge.merge_by_score`（検索得点の降順の上位 k 件．Python の安定な並べ替え）を使うので，**`top_doc_ids` は得点の降順であり，先頭が得点最大の文書である**（コードで確かめた事実）．同点は `top_per_source` の順（受信箱の名前の順）で先の方が先頭になる．文書 ID は `<受信箱>/<フォルダ>/<番号>.` の形で，受信箱は最初の `/` の前から取れる（例 `stclair-c/sent/484.`）．したがって代わりの定義は要らず，「`top_doc_ids[0]` の受信箱」を d0010 E2 の定義（得点が最大の文書の受信箱）そのものとして使う．
+- **重複した行の規則（B145 (3)）**：`p0007_f7_test/results.jsonl` は 3,635 行・qid は 2,940 種で，重複の 695 行は全て `error` のある行（再開の前の失敗）である．各 qid で成功の行はちょうど 1 つで，最後の行が成功の行である（確かめた）．`p0007_a6_test` も 4,596 行・重複 1,656 で同じ形（成功の行が 1 つ．1 問は全ての行が失敗）．`p0007_a4_p2p_bm25`・`p0007_a5_test` は重複 1 問で同じ形．→ 規則：**qid ごとに `analysis.read_results`（同じ qid は最後の行を採る）で 1 行にする**．これは「成功の行があればそれ，無ければ失敗の行（不正解・候補なしで (a)）」と，今の全ての対象の実行で同じ結果になる．スクリプトは qid ごとの成功の行の数が 2 以上なら止める（ゲート G-QID）．
+- phase 1 で構造を確かめたとき，P4-1 で持ち主が `selected_sources` に入る割合（0.8017）と `contributing_sources` に入る割合（0.7997）を見た．区分ごとの正答率・寄与は計算していない（事前登録の前に見た値として記録する）．
+
+**(2) 外部の情報（tavily の検索で確かめた．今回は許可された）**
+- 連合検索（federated search）は，問い合わせる集合の選択（resource selection）と，返った結果の統合（results merging）の 2 つの段に分けて評価するのが標準である（Shokouhi & Si, "Federated Search", Foundations and Trends in IR, 2011, https://www.microsoft.com/en-us/research/wp-content/uploads/2011/01/now.pdf ．TREC FedWeb 2014 も vertical selection・resource selection・results merging の 3 つの課題に分けた．"Query Transformations for Result Merging", TREC 2014 の参加報告，https://www.cs.cmu.edu/~callan/Papers/trec2014-spalakodet.pdf ．著者名は今回の検索の抜粋で確かめていない）．→ 分解の (a) は選択の段，(b)・(c) は統合（P2P では候補の選択，断片返却では得点による統合）の段に当たる．流れに依らない定義は，この 2 段の区別をどの流れにも当てはめる形にする．
+- RAG の誤りを検索と生成に分ける診断の枠組みとして RAGChecker がある（Ru et al., "RAGChecker: A Fine-grained Framework for Diagnosing Retrieval-Augmented Generation", arXiv:2408.08067, 2024．NeurIPS 2024 の Datasets and Benchmarks に載ったとされるが，今回は原典の頁で確かめていない）．主張の単位で検索器の指標（claim recall・context precision）と生成器の指標（context utilization・noise sensitivity など）を分ける．→ 本項目の (b)・(c) は「どの受信箱の文脈で答えたか」の粗い区別であり，主張の単位の帰属ではない．
+- 生成が文脈のどの部分に依ったかを直接に推定する方法として ContextCite がある（Cohen-Wang, Shah, Georgiev & Madry, "ContextCite: Attributing Model Generation to Context", arXiv:2409.00729, 2024）．文脈の一部を抜いた生成の変化から帰属を推定する．→ 断片返却の「得点最大の文書の受信箱」は，生成が実際にどの文書に依ったかではなく，検索の順位による**代わりの量（proxy）**である．断片返却では生成器が 2 受信箱の文書を同時に読むので，(b)・(c) の区別は owner_answer（1 受信箱の文脈だけで 1 つの回答を作る）より粗い．この限界を報告に書く．帰属を生成で確かめる（ContextCite 式）のは GPU を要するので本項目の範囲外とする．
+
+### 仮説（記述の見込み．判定に使わない）
+
+- owner_answer の m = 3 の構成（A4・A5・A6・H の R3′）は同じ bm25_probe の候補を使うので，(a) の割合は約 6.8%・寄与は約 −0.020〜−0.022 でほぼ同じになる．構成の違いは (b)・(c) に出る：A4（abstain）と A5（R3・UNKNOWN の除外あり）は (b) の寄与が負，A6・F-7 は正．
+- (a)+(c) の寄与の和が全体の差の大部分（比 R ≥ 0.5）を占めるのは，A6・F-7・H の R3′・V2 の各腕．A4・A5 は (b) も負なので R < 1 だが R ≥ 0.5 は保つ（見込み）．
+- P4-1 は全体の差が大きい（0.6554 − 0.7976 ＝ −0.1422．既知の正答率の差）．(a) の割合は約 20%（上で見た値）で寄与は大きいが，(b) も大きく負になり（古い流れで文脈が 2 受信箱の混合．RRF なし），R < 0.5 になる見込み（推測）．つまり「(a)+(c) が差の大部分」という主構成の読みは，流れによっては成り立たない，という結果を見込む．
+
+### 単一レバー
+
+**分解 (a)・(b)・(c) の定義** を **owner_answer の候補に固有の定義（`owner_in`・`chosen_owner`．今）** から **流れに依らない定義（値 `flow_agnostic`）** へ替え，P4-1・A4・A5・A6・F-7・R3′（H）・V2（Q の 4 腕）で出す．新しい実行・採点・判定の呼び出しは無い．
+
+流れに依らない定義（問 q，持ち主 o＝行の `bank`，参照した受信箱の集合 S，根拠の受信箱 g）：
+- (a) o ∉ S（失敗した問は S＝空で (a)・不正解）．
+- (b) o ∈ S かつ g ＝ o．
+- (c) o ∈ S かつ g ≠ o．
+- owner_answer：S＝候補の受信箱（`candidate_sources`．派生の当てはめでは `apply_rule` の候補），g＝採った候補の受信箱．→ 既存の `owner_in`・`chosen_owner` と同じになる（ゲート G-REP で確かめる）．
+- 断片返却（P4-1）：S＝`selected_sources`（検索を問い合わせた受信箱），g＝`top_doc_ids[0]` の受信箱．
+- 参考（主の数値にしない．各 1 つだけ）：P4-1 の S′＝`contributing_sources`（上位 5 通に 1 通以上を出した受信箱），g′＝上位 5 通で最も多くの文書を出した受信箱（同数なら `top_doc_ids` で先に出る方）．
+
+### 固定する構成（全て既存の results のまま．作り直さない）
+
+- 実行・派生・判定（judgements）・中央は上の表のとおり．`src/`・既存の results・`config.yaml` は変えない．必要な関数（`analysis.read_results`・`merge_judgements`，`select_eval.apply_rule`・`segment_table`，`rerun_variance.build_matrices`・`read_outcomes`，Iteration 45 の `scripts/d0010/e1_surname_split.py` の `r3p_outcomes`・`q_arm_outcomes` 等）は import して使う．
+- 寄与の式：`a6_report.segments` と同じ（割合 × （P2P − 相手）の正答率．全問．失敗・判定不能は不正解）．
+- H：`rerun_variance.build_matrices` の 2,860 問（全 6 回で成功し判定の付いた問．`read_outcomes` を使う．B145 (b)）．R3′ の 3 回の区分の値は実行ごとに出し，平均と幅を書く．
+- Q：区分の割合・正答率は全 5,669 問，中央との寄与は Q ∩ H（2,860 問）だけ．
+- 区間（全て記述）：test の各構成の寄与と全体の差に，問だけの対応ありのブートストラップの 95% 区間（10,000 回・種 12．問を復元抽出し，区分の所属も一緒に引き直す）．H は区分の 3 回の幅と，H の同じ設定の流し直しの揺れ（P 0.0010・C 0.0059．`rerun_variance.json` の `same_config_pairs`）を併記する．
+
+### 出す量（構成ごと．全て記述）
+
+1. S の大きさの分布（P4-1 は 2，A4〜A6・H・Q は 3，F-7 は 4．構成で (a) の意味が「候補 m 個に入らない」と揃わないことを表に書く）．
+2. 区分 (a)・(b)・(c) の問の数・割合・P2P の正答率・相手の正答率・寄与と区間．全体の差．
+3. 比 R ＝（(a) の寄与 ＋ (c) の寄与）／ 全体の差（全体の差が負のとき）．全体の差が 0 以上の構成（Q の ce50・bm25 腕の Q ∩ H がありうる）は R を出さず，寄与の符号を書く．
+4. P4-1 の参考の定義（S′・g′）での同じ表．
+5. 構成の間の表（行＝構成，列＝(a)・(b)・(c) の寄与・全体の差・R）を `analysis_report.md` の先頭に置く．
+
+### 成功条件（事前登録．記述の項目なので「完了・未完了」で判定する）
+
+**全ての区間は記述であり，判定ではない．非劣性・優越の判定は行わない．**
+
+完了の条件（全て満たして「完了」）：
+- (G-A6) A6 の 3 区分の n（201・2,545・194）と寄与（−0.022108843537414963・+0.013945578231292577・−0.015646258503401362）が `a6_report_vs_c1_rrf_ce.json` の `segments_rule` と 1e-9 以内で一致する．一致しなければ集計に進まず原因を記録する（B145 (b)）．
+- (G-REP) 新しい定義の関数で出した A5・F-7 の区分の n と寄与が上の既存の JSON（`segments_rule`・`segments_m4`）と，H の R3′ の平均の区分と Q の 4 腕の区分が `e1_groups.json` の `H.groups.all.segments`・`Q.arms.<腕>.groups.all.segments` と，1e-9 以内で一致する．
+- (G-ACC) 各構成の全体の P2P の正答率が上の表の既存の値と 1e-9 以内で一致する（P4-1 0.6554421769・A4 0.7153061224 は新しく分解する構成なので，ここが唯一の照合になる）．
+- (G-SUM) 全ての構成で 3 区分の寄与の和が全体の差と 1e-12 以内で一致する．
+- (G-QID) 全ての組（P2P と中央，P2P と派生，腕どうし）は qid で作り，組にした問の数を記録する（位置で組にしない．B143 の X5）．重複した行は `read_results` で 1 行にし，qid ごとの成功の行が 2 以上の実行があれば止める．
+- (G-FR) P4-1 の全ての成功の行で，`top_doc_ids` が 5 件，その受信箱が全て `selected_sources` に入り，受信箱の集合が `contributing_sources` と一致し，受信箱の名前が 150 受信箱の名前に入る．満たさない行があれば数と例の qid を記録して止める．
+- (1) 上の「出す量」1〜5 が全ての構成で埋まる．
+- (2) 出力：`scripts/d0010/e2_decomposition_flows.py`（新規．冒頭に責務と使い方）と `results/d0010_e2_decomposition_flows/`（`e2_decomposition.json`・`analysis_report.md`）．既存の results・`src/` は変えない．
+- (3) `analysis_report.md` と journal の「実行済み」に，構成ごとに「(a)+(c) が差の大部分（R ≥ 0.5）か」を書き，断片返却の根拠が検索の順位による代わりの量である限界（ContextCite の帰属とは違う），S の大きさが構成で違うこと，P4-1 は p0006 の古い流れ（RRF なし）であることを書く．
+- (4) `mise run check`（ruff・format・mypy・既存の試験）を通す．新しいスクリプトは個別に ruff・format・mypy を通す．
+- (5) commit の手順（上の 1〜3）が守られたことを，phase 2 の記録に commit のハッシュで書く．
+
+ノイズの見積もり（記述の読み方の目安．推測）：test の全体の差の問だけの区間の半幅は約 0.016（A6，2,939 問）．区分の寄与の半幅は，(a)・(c)（約 200 問）で約 0.006〜0.008，(b) で約 0.01 と見込む．構成の間の寄与の差がこの幅に収まるなら「流れで変わるとは言えない」と書く．H の同じ設定の流し直しの揺れは最大約 0.006．
+
+### 期待効果
+
+d0010 §J の主題 E の「回答の完成」の 1 つ（E2）が揃う．「代償の分解は特定の P2P の流れに依存するのでは」というコメントに，7 つの構成で同じ定義の分解を並べて答えられる．E3（oracle の分解）と E4（本質的な代償 (a) と設計の代償 (b)・(c) の書き分け）の前提になる．所要は 1 日．gpu4（または手元）の CPU だけで，GPU・実機の経路・制御点のデータディレクトリは使わない（質問の本文を要さない）．
+
 ## Iteration 45: 持ち主の姓を含む質問を除いたときの中央との差
 
 **位置づけ**：Iteration 44 の評価（backlog B144 [auto-decided]）が，config.yml の levers の d0010 節の順 2 `d0010.E1_surname_split`（値 `abc_groups`）を次のレバーに決めた（levers に登録済みを確かめた）．**既存の results の再集計**で，実機・GPU は使わない（運用ルール 13）．d0010 の E1 節と §G.1 の表に着手を書いた（運用ルール 16）．**この項目は記述であり，判定は無い**（d0010 E1「判定：なし」）．この節が事前登録である．rc-executor は集計の前に，この節と集計のスクリプトを同じ commit に入れる．

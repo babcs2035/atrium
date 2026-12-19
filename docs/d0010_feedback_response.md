@@ -218,6 +218,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 対象：p0007 の P4-1（hybrid_probe・B1），A4，A5，A6，F-7，d0009 の R3′（H），V2（Q の両腕）．
 - 報告：構成ごとの (a)・(b)・(c) の割合と寄与．どの構成でも (a)+(c) が差の大部分を占めるかを書く．
 - 費用：1 日．
+- 着手：Iteration 46（事前登録は journal の Iteration 46）．「根拠」は，断片返却（P4-1）では `top_doc_ids` の先頭（`merge_by_score` の降順の先頭＝得点が最大の文書）の受信箱，参照した受信箱の集合は `selected_sources` とする．
 
 ### d0010 E3. 公平な中央との差の取り直し（実機．優先度：最高）
 
@@ -280,7 +281,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 |---|---|---|---|---|
 | 1 | d0010 A1 | `d0010.A1_threat_model` | 文書 | 完了（Iteration 44．d0001 §8） |
 | 2 | d0010 E1 | `d0010.E1_surname_split` | 再集計 | 完了（Iteration 45．`results/d0010_e1_surname_split/`） |
-| 3 | d0010 E2 | `d0010.E2_decomposition_flows` | 再集計 | 未着手 |
+| 3 | d0010 E2 | `d0010.E2_decomposition_flows` | 再集計 | 着手：Iteration 46（事前登録は journal の Iteration 46） |
 | 4 | d0010 B1 | `d0010.B1_truthfulness_score` | 再採点 | 未着手 |
 | − | （d0009） | `d0009.B3_inbox_context_live` | 実機（H3） | d0009 の順のまま．E3 の前提 |
 | 5 | d0010 E3 | `d0010.E3_fair_central_gap` | 実機（H3） | 未着手 |
