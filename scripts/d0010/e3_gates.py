@@ -7,6 +7,10 @@
         中央の同じ設定の実行の間の top_doc_ids の一致（G0．>= 0.999）．
     uv run python scripts/d0010/e3_gates.py same-p <run_dir>... --out <json>
         P の実行の間の，候補の受信箱の集合と文脈の doc ID（`owner_answer.candidates`）の一致（G0．>= 0.999）．
+    uv run python scripts/d0010/e3_gates.py place <dev_ra_run> <smoke_dev_run> --out <json>
+        G-PLACE（記述）：同じ問（150 問）の最終回答の文字列の一致率と正誤の一致率（置き場所と時点の違いの両方を含む）．
+    uv run python scripts/d0010/e3_gates.py jt <old_run> <rejudged_run> --out <json>
+        G-JT（記述）：既存の r1 の候補の判定と最終回答の判定の，今回の採点し直しとの一致率（>= 0.97．食い違いの向きも）．
     uv run python scripts/d0010/e3_gates.py failures <run_dir>... --out <json>
         実行ごとの失敗（error が null でない最後の行）の数と割合（G3．<= 0.01）．
 規則：ra = RRF 上位 50 の cross-encoder 並べ替えの上位 5（表 <split>.jsonl），rb = BM25 上位 5，rc = RRF 上位 5，
@@ -18,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +40,7 @@ DATA_DIR = Path("artifacts")
 CTX_MIN_AGREEMENT = 0.98
 SAME_MIN_AGREEMENT = 0.999
 FAILURE_MAX_SHARE = 0.01
+JT_MIN_AGREEMENT = 0.97
 # 規則 → (fusion, merge, central_context)
 RULES = {
     "ra": ("rrf", "cross_encoder", "default"),
@@ -195,6 +201,58 @@ def failures(run_dirs: list[Path]) -> dict[str, Any]:
     return out
 
 
+def read_final_judgements(run_dir: Path) -> dict[str, bool | None]:
+    """judgements.jsonl の qid → 正誤（null は None）．"""
+    with (run_dir / "judgements.jsonl").open(encoding="utf-8") as f:
+        return {j["qid"]: j["correct"] for j in map(json.loads, f) if j}
+
+
+def place(run_dir: Path, smoke_dir: Path) -> dict[str, Any]:
+    """G-PLACE：dev の R_A の実行と smoke の実行（同じ 150 問）の，最終回答の文字列の一致率と正誤の一致率．"""
+    new, old = last_rows(run_dir), last_rows(smoke_dir)
+    shared = [
+        q for q in old if q in new and new[q].get("error") is None and old[q].get("error") is None
+    ]
+    same_text = sum(new[q].get("final_answer") == old[q].get("final_answer") for q in shared)
+    j_new, j_old = read_final_judgements(run_dir), read_final_judgements(smoke_dir)
+    judged = [q for q in shared if q in j_new and q in j_old]
+    same_correct = sum(j_new[q] == j_old[q] for q in judged)
+    return {
+        "n_shared": len(shared),
+        "answer_text_match": same_text / len(shared) if shared else None,
+        "n_judged_both": len(judged),
+        "correct_match": same_correct / len(judged) if judged else None,
+    }
+
+
+def jt(old_dir: Path, new_dir: Path) -> dict[str, Any]:
+    """G-JT：同じ (質問，候補の番号) の既存の判定と今回の判定の一致率と，食い違いの向き（既存 true → 今回 false など）．"""
+    from collections import Counter
+
+    from atrium.select_eval import read_candidate_judgements
+
+    out: dict[str, Any] = {}
+    pairs: tuple[tuple[str, Mapping[Any, bool | None], Mapping[Any, bool | None]], ...] = (
+        (
+            "candidates",
+            read_candidate_judgements(old_dir / "candidate_judgements.jsonl"),
+            read_candidate_judgements(new_dir / "candidate_judgements.jsonl"),
+        ),
+        ("final_answers", read_final_judgements(old_dir), read_final_judgements(new_dir)),
+    )
+    for name, old, new in pairs:
+        keys = [k for k in old if k in new]
+        flips = Counter(f"{old[k]}->{new[k]}" for k in keys if old[k] != new[k])
+        agree = sum(old[k] == new[k] for k in keys)
+        out[name] = {
+            "n": len(keys),
+            "agreement": agree / len(keys) if keys else None,
+            "pass": bool(keys) and agree / len(keys) >= JT_MIN_AGREEMENT,
+            "disagreements": dict(flips),
+        }
+    return out
+
+
 def main() -> None:
     """サブコマンドの結果を JSON で --out に書き，標準出力にも出す．"""
     parser = argparse.ArgumentParser()
@@ -203,6 +261,10 @@ def main() -> None:
     p.add_argument("run_dir")
     p.add_argument("rule", choices=sorted(RULES))
     p.add_argument("split", choices=["dev", "holdout3"])
+    for name in ("place", "jt"):
+        p = sub.add_parser(name)
+        p.add_argument("first_dir")
+        p.add_argument("second_dir")
     for name in ("same-top", "same-p", "failures"):
         p = sub.add_parser(name)
         p.add_argument("run_dir", nargs="+")
@@ -211,6 +273,10 @@ def main() -> None:
     args = parser.parse_args()
     if args.cmd == "gctx":
         result = gctx(Path(args.run_dir), args.rule, args.split)
+    elif args.cmd == "place":
+        result = place(Path(args.first_dir), Path(args.second_dir))
+    elif args.cmd == "jt":
+        result = jt(Path(args.first_dir), Path(args.second_dir))
     elif args.cmd == "same-top":
         result = same_top([Path(d) for d in args.run_dir])
     elif args.cmd == "same-p":
