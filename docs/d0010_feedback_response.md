@@ -79,6 +79,8 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 暗号技術についての記述：機密計算（C-FedRAG），秘密分散・準同型暗号を使った検索，差分プライバシーの合成データ（DP-SynRAG）などの文献を挙げ，精度・費用の兼ね合いを文献の範囲で述べる．実装は範囲外とする．
 - 判定：なし（文書）．journal に「文書の項目」として記録する．
 - 費用：半日．
+- 着手：Iteration 44（事前登録は journal の Iteration 44）．
+- 完了：Iteration 44（判定：完了．文書の項目）．結果の置き場所は `docs/d0001_architecture.md` §8（§8.1 表 A：上の 7 項目，§8.2 表 B：経路ごとの露出 6 行と測った値の results のパス，§8.3 暗号技術と防御の文献 4 方式，§8.4 限界）と，`docs/d0008_report_outline.md` の §8.2 の 1 文・付録 C.9・付録 D の 2 行．d0008 に §7.4 は無いので新設せず，付録 C.9 に置いた（本文の参考文献 34 件は不変）．表 B の probe と回答文は未測定のまま．DP-SynRAG・PRAG の数値は未確認．§K の「権限を考慮した RAG の実務の解説」を学術の文献に置き換える作業はこの Iteration では行っていない（d0010 F1 の着手時に探す）．
 
 ### d0010 A2. 公開情報への差分プライバシーのノイズとマスク（オフライン＋オフラインの再生．優先度：高）
 
@@ -274,7 +276,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 
 | 順 | ID | レバー | 種類 | 状態 |
 |---|---|---|---|---|
-| 1 | d0010 A1 | `d0010.A1_threat_model` | 文書 | 未着手 |
+| 1 | d0010 A1 | `d0010.A1_threat_model` | 文書 | 完了（Iteration 44．d0001 §8） |
 | 2 | d0010 E1 | `d0010.E1_surname_split` | 再集計 | 未着手 |
 | 3 | d0010 E2 | `d0010.E2_decomposition_flows` | 再集計 | 未着手 |
 | 4 | d0010 B1 | `d0010.B1_truthfulness_score` | 再採点 | 未着手 |
@@ -400,6 +402,6 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - Tang, Flemings, Wang & Annavaram, Differentially Private Retrieval-Augmented Generation（arXiv:2602.14374）．
 - Private-RAG: Answering Multiple Queries with LLMs while Keeping Your Data Private（arXiv:2511.07637）．
 - FD-RAG（arXiv:2605.27432）：共有する記憶への局所差分プライバシーと，復元の攻撃の成功率と正答率の兼ね合い．
-- 権限を考慮した RAG の実務の解説（OWASP Top 10 for LLM Applications 2025 の「機微な情報の開示」と「ベクトルと埋め込みの弱点」，検索の後・生成の前の権限の確認，権限の同期の遅れの問題）．学術の文献を探して置き換えることを，d0010 A1・F1 の作業に含める．
+- 権限を考慮した RAG の実務の解説（OWASP Top 10 for LLM Applications 2025 の「機微な情報の開示」と「ベクトルと埋め込みの弱点」，検索の後・生成の前の権限の確認，権限の同期の遅れの問題）．学術の文献を探して置き換えることを，d0010 A1・F1 の作業に含める（A1 の Iteration 44 では置き換えていない．F1 の着手時に探す）．
 - Jiang, Si & Li, Protecting Source Privacy in Federated Search（SIGIR 2007）．
 - Hu et al., Source Inference Attacks in Federated Learning（arXiv:2109.05659）．
