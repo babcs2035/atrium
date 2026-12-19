@@ -1,0 +1,7 @@
+[2026-11-16_15:11:41] BEGIN d0009_b3icl_h3_rrf
+[15:11:45] max GPU memory used on wafl500-509: 74 MiB
+[15:12:47] max GPU memory used on wafl500-509: 74 MiB
+[15:13:49] max GPU memory used on wafl500-509: 74 MiB
+[15:13:49] d0009_b3icl_h3_rrf confound=none
+[15:16:26] d0009_b3icl_h3_rrf deployed
+[15:19:09] d0009_b3icl_h3_rrf cool: max 60C after 150s

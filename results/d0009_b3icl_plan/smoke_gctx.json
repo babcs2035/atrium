@@ -1,0 +1,13 @@
+{
+ "arm": "bm25",
+ "split": "dev",
+ "n_candidates": 450,
+ "n_identical_order": 450,
+ "n_identical_set": 450,
+ "agreement": 1.0,
+ "threshold": 0.98,
+ "top_score_abs_diff_max": 5.960464477539063e-08,
+ "top_score_tolerance": 0.0001,
+ "passed": true,
+ "mismatched_examples": []
+}

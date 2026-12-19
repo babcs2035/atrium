@@ -1,0 +1,10 @@
+[2026-11-16_14:45:28] BEGIN d0009_b3icl_smoke_dev_bm25
+[14:45:32] max GPU memory used on wafl500-509: 74 MiB
+[14:46:34] max GPU memory used on wafl500-509: 74 MiB
+[14:47:37] max GPU memory used on wafl500-509: 74 MiB
+[14:47:37] d0009_b3icl_smoke_dev_bm25 confound=none
+[15:04:17] d0009_b3icl_smoke_dev_bm25 deployed
+[15:04:19] d0009_b3icl_smoke_dev_bm25 cool: max 58C after 0s
+[15:11:11] d0009_b3icl_smoke_dev_bm25 start=0 inner=0
+[15:11:13] d0009_b3icl_smoke_dev_bm25 analyze=0
+[2026-11-16_15:11:16] ALL DONE
