@@ -128,6 +128,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 判定：なし（記述）．構成を選ばない．
 - 注意：判定モデルは短い断定の答えを「わからない」にする誤りがある（d0009 A2）．人手での確かめの件数を事前登録で決める．
 - 費用：1 日．
+- 着手：Iteration 47（事前登録は journal の Iteration 47）．test は既存の 3 分類（A5・A6・C1-RRF-CE．2026-11-06 の採点）で比べ，H は P2P の R3′ 3 回と中央 3 回を同じ環境で新しく採点して比べる（判定の時点の違う組を差にしない）．Q・H3 は中央が無いので P2P の得点だけを並べる．人手での確かめは H の 100 件（4 層 × 25 件．agent が分類）．
 
 ### d0010 B2. 「答えが文脈にあるか」の判定を，選択と棄権に使う（オフラインの再生．優先度：中）
 
@@ -289,7 +290,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 1 | d0010 A1 | `d0010.A1_threat_model` | 文書 | 完了（Iteration 44．d0001 §8） |
 | 2 | d0010 E1 | `d0010.E1_surname_split` | 再集計 | 完了（Iteration 45．`results/d0010_e1_surname_split/`） |
 | 3 | d0010 E2 | `d0010.E2_decomposition_flows` | 再集計 | 完了（Iteration 46．`results/d0010_e2_decomposition_flows/`） |
-| 4 | d0010 B1 | `d0010.B1_truthfulness_score` | 再採点 | 未着手 |
+| 4 | d0010 B1 | `d0010.B1_truthfulness_score` | 再採点 | 着手：Iteration 47（事前登録は journal の Iteration 47） |
 | − | （d0009） | `d0009.B3_inbox_context_live` | 実機（H3） | d0009 の順のまま．E3 の前提 |
 | 5 | d0010 E3 | `d0010.E3_fair_central_gap` | 実機（H3） | 未着手 |
 | 6 | d0010 E4 | `d0010.E4_cost_taxonomy` | 文書 | 未着手 |

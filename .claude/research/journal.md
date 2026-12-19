@@ -3,6 +3,116 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 47: 作り話を罰する採点で P2P と中央を比べる
+
+**位置づけ**：Iteration 46 の評価（backlog B146 [auto-decided]）が，config.yml の levers の d0010 節の順 4 `d0010.B1_truthfulness_score`（値 `crag_style`）を次のレバーに決めた（levers に登録済みを確かめた）．**既存の実行の再採点**（判定モデルの呼び出しを足すが，生成・実機の経路は使わない．運用ルール 13）で，判定モデルは wafl500〜509 で動かす（運用ルール 14．gpu4 の GPU は使わない）．d0010 の B1 節と §G.1 の表に着手を書いた（運用ルール 16）．**この項目は記述であり，非劣性・優越の判定は無い**．test・H・Q・H3 を使うが，構成を選ばない記述なので運用ルール 19 の「新しい判定に H・H2・Q を使わない」には当たらない．この節が事前登録である．
+
+**commit の手順（B145 (c)・B146 (d)）**：
+1. phase 1（rc-researcher）の終わりに，この節（事前登録）と d0010 の着手の書き込みだけを commit した（ハッシュは phase 2 の記録に書く．`git log -- .claude/research/journal.md` で確かめられる）．
+2. phase 2（rc-executor）は，採点の駆動（`scripts/d0010/b1_judge.sh`）と集計のスクリプト（`scripts/d0010/b1_truthfulness.py`）を書き，ruff・format・mypy を通したら，**判定モデルを呼ぶ前に，スクリプトだけを別の commit にする**．
+3. その後に採点・集計を流し，`results/d0010_b1_truthfulness/` と journal の実装の記録を別の commit（または Iteration の commit）に入れる．2 の commit が 3 より前にあることを journal に書く．
+
+### 調査で分かったこと
+
+**(1) repo の記録（事実は全て手元のファイルで確かめた）**
+- **3 分類の仕組み**（`src/atrium/fabrication_eval.py`．d0009 A2＝Iteration 21 の事前登録は journal_archive の Iteration 21）：正解は既存の正誤の判定（`judgements.jsonl`・`candidate_judgements.jsonl`）をそのまま使い，不正解のうち UNKNOWN で始まる回答（字句）か，棄権の判定モデル（qwen3:8b．質問と回答だけを渡す．温度 0．文面は `ABSTAIN_PROMPT`，SHA-256 `71a75524164dab18f9baafa3cccd04c8cfe35f95ac823dcab7194f1216caf60b`）が NOT_ATTEMPTED とした回答を「わからない」，残りを「誤答」とする．`atrium abstain-judge` が `labels/<run>/{abstain.jsonl, candidate_abstain.jsonl}` を書く．
+- **既にある 3 分類**（判定の時点ごと）：
+  - test（2026-11-06．gpu4 の docker の Ollama と wafl の 8 台）：`results/d0009_a2_fabrication/labels/{p0007_a5_test, p0007_a6_test, p0007_a5_c1_rrf_ce}`．`fabrication.json` の `runs` に A5 の R3・A6 の R3′・中央 C1-RRF-CE の選んだ回答の割合がある（共通の 2,939 問）．**B146 の推定どおり，中央 C1-RRF-CE の test の 3 分類は存在する**．d0010 B1 の「中央の 3 分類はまだ無い」は H の `d0009_a3_c{1,2,3}` について正しい．
+  - Q（Iteration 41・42）：V2 の 4 腕 `results/d0009_b3_inbox_context{,_bm25}/labels/d0009_b3ic{,42}_q_{base,new}_V2/`．中央の Q の実行は無い．
+  - H3（Iteration 43．2026-12-19）：P2P の 2 腕 `results/d0009_b3_inbox_context_live/labels/d0009_b3icl_h3_{rrf,bm25}_V2/`．CRAG 式の得点は既に出ている（rrf +0.6183・bm25 +0.6323．journal_archive の Iteration 43）．中央の H3 の実行は無い．
+  - H：**P2P（`d0009_a3_p{1,2,3}`）も中央（`d0009_a3_c{1,2,3}`）も 3 分類が無い**．不正解の最終回答の数は c1 787・c2 773・c3 770，R3′ の p1 806・p2 807・p3 804，V2 の p1 774（各 `judgements.jsonl` で数えた）．
+- **H の派生の形**：`d0009_a3_p{i}_R3p`・`d0009_a3_p1_V2` の `results.jsonl` は `chosen_index`・`chosen_source` だけで `final_answer` が無い（Iteration 43 の派生には `final_answer` がある）．このため H は元の実行 `d0009_a3_p{i}` に `abstain-judge` をかけて全候補（各 2,862 問 × 3）の 3 分類を作り，選んだ回答の 3 分類は `chosen_index`（R3′ は `apply_rule(..., "R3", ce, ignore_unknown=True)` と同じ）で候補から引く（d0009 A2 で A5・A6 を扱った方法と同じ）．候補の正誤は `candidate_judgements.jsonl`（各 8,586 行）にある．
+- **人手での確かめの前例**（B146 (b)）：d0009 A2 のゲート G-A2 は test から層化抽出した 200 件（実行 × 持ち主・持ち主以外 × 判定モデルの分類 の 8 層 × 25 件．種 12）を，**人間ではなく実装の agent が**分類を隠した表で定義だけを見て分類した．一致率 0.93・κ 0.86 で通過（基準 ≥ 0.90・≥ 0.70）．最低の層は A5・持ち主・わからない の 17/25（判定モデルが短い断定を「わからない」にした誤りが集まる層）．道具は `fabrication_eval.build_manual_table`・`gate_report`，置き場所は `results/d0009_a2_fabrication/manual_check/{table,key,manual_labels}.jsonl`・`gate.json`．Iteration 28・41・42 では各 30 件（種 12）を agent が確かめた（記述）．**手順と基準は引き継げる**．
+- **判定の環境の同等性の前例**（B146 (a)・B143 (c)）：Iteration 21 は dev の 60 件（`results/d0009_a2_fabrication/dev_prompt_check/table.jsonl`）を各台で採点し，実装の agent の分類との一致 57/60 以上の台だけを使った（gpu4・wafl500・505〜507 は 59/60，501・503・508・509 は 60/60）．文面は同じでも，Ollama の版と GGUF の量子化・GPU が台で違いうる（Iteration 21 は Ollama 0.35.1・`Qwen/Qwen3-8B-GGUF` の Q4_K_M．Iteration 43 は wafl500〜509 の `atrium-ollama-1` の qwen3 で，両者が同じファイルかは記録が無く未確認）．
+- **事前登録の前に見た値**（記録する．判定に使わない）：test の `fabrication.json` から，正解の割合 − 誤答の割合は A5 R3 0.7520 − 0.1974 ＝ 0.5546，A6 R3′ 0.7743 − 0.1950 ＝ 0.5793，C1-RRF-CE 0.7976 − 0.1926 ＝ 0.6050（分母は判定不能を除く）．H の値は見ていない．
+
+**(2) 外部の情報（tavily の検索で確かめた）**
+- CRAG（Yang et al., "CRAG — Comprehensive RAG Benchmark", arXiv:2406.04744, 2024）は回答を perfect +1・acceptable +0.5・missing（「わからない」）0・incorrect（作り話を含む）−1 で採点し，その平均を truthfulness とする．自動の採点では perfect と acceptable をまとめて正解 +1・誤答 −1・欠落 0 の 3 値にし，accuracy・hallucination・missing の割合と truthfulness を並べて報告する（解説の要約．https://www.emergentmind.com/topics/comprehensive-rag-benchmark-crag ・ https://www.themoonlight.io/en/review/crag-comprehensive-rag-benchmark ．原典の表の数値は今回確かめていない）．→ 本研究の 3 分類は CRAG の自動の採点の 3 値と同じ形で，truthfulness ＝ 正解の割合 − 誤答の割合 になる．acceptable（+0.5）は d0010 B3 で扱う．
+- 正答率だけの採点は推測を得にし「わからない」を罰するので，誤答に罰を付けた採点を併記すべきだという議論がある（Kalai et al., "Why Language Models Hallucinate", OpenAI, 2025．確信度の閾値 t を示して，誤答に t/(1−t) 点の罰，「わからない」に 0 点を与える採点を提案．解説の要約 https://www.azcunadynamics.com/blog/llm-abstention ．arXiv の番号と原典の節は今回確かめていない）．多肢選択の評価でも，棄権を扱う採点の方式に替えると 31 のモデルの順位が動いた報告がある（Balepur et al., "Check The Scoreboard", EMNLP 2026, https://aclanthology.org/2026.emnlp-main.11.pdf ．抜粋だけを見た）．→ 罰の重さ λ を 1 つに決めず，λ を動かしたときに P2P と中央の順位が入れ替わる点 λ* を併記する．
+- 判定モデル 1 つの結果に順位が依存する危うさの指摘がある（AbstentionBench, arXiv:2506.09038 の書評の抜粋 https://pith.science/paper/2506.09038 ）．→ 判定モデルの誤りに頑健な下限（UNKNOWN の字句以外の不正解を全て誤答とする「字句だけの最大」）を併記する．
+
+### 仮説（記述の見込み．判定に使わない）
+
+- test：A6 R3′ と中央の誤答の割合はほぼ同じ（0.195 対 0.193）で，P2P の方が「わからない」が多い（0.031 対 0.010）．このため信頼性の得点の差（−0.026）は正答率の差（−0.023）とほぼ同じで，**順位は入れ替わらない**．A5（UNKNOWN を許す）は正答率でも得点でも A6 より下で，「わからない」を許したことによる誤答の減りは得点の上で正答率の減りを補わない．
+- H：R3′ の不正解（約 806）は中央（約 777）より多く，得点の差は正答率の差（−0.0098）と同じ符号で，大きさは同じ桁と見込む．順位は入れ替わらない．
+- 一般に，Δ得点(λ) ＝ Δ正解 − λ・Δ誤答 なので，P2P の方が誤答が少なくない限り λ を大きくしても入れ替わらない．入れ替わるのは P2P の誤答が中央より少ない構成（「わからない」を多く出す A5 など）だけで，λ* ＝ Δ正解 / Δ誤答 が 1 より大きいかを見る．
+
+### 単一レバー
+
+**P2P と中央の比べ方の採点** を **0/1 の正答率（今）** から **CRAG 式の信頼性の得点（正解 +1・わからない 0・誤答 −1 の平均．値 `crag_style`）** へ替える．構成・実行・既存の正誤の判定・既存の 3 分類は変えない．新しく判定モデルを呼ぶのは H の 6 回の実行の不正解の回答と，下の確かめの表だけである．
+
+### 比べる組と，判定の時点を揃える規則（B146 (a)）
+
+P2P と中央の差は，**同じ時点の 3 分類の組の中だけ**で出す．時点の違う組を差にしない．
+
+| 集合 | P2P | 中央 | 3 分類の時点 | 出す差 |
+|---|---|---|---|---|
+| test（2,939 問．主の記述 1） | A6 R3′（`p0007_a6_test`）・A5 R3（`p0007_a5_test`） | C1-RRF-CE（`p0007_a5_c1_rrf_ce`） | 既存（2026-11-06）．採点し直さない | P2P − 中央（問だけの対応ありの区間） |
+| H（2,860 問．主の記述 2） | R3′ 3 回（`d0009_a3_p{1,2,3}`）．参考に V2 の 1 回（`d0009_a3_p1_V2`） | C1-RRF-CE 3 回（`d0009_a3_c{1,2,3}`） | **今回，6 回を同じ台・同じ環境で新しく採点** | R3′ − 中央（2 段の区間）．V2 − 中央の 3 回の平均（問だけの区間．参考） |
+| Q（5,669 問） | V2 の 4 腕 | なし | 既存（Iteration 41・42） | 差は出さない．P2P の得点だけ並べる |
+| H3（2,684 問） | V2 の rrf・bm25 腕 | なし | 既存（Iteration 43） | 差は出さない．既存の得点を引く |
+
+- Q ∩ H の V2 と H の中央の差は，時点が混ざるので出さない（B143 (c) と同じ懸念）．
+- test と H の得点の水準を同じ尺度として並べて読むのは，下のゲート G-DRIFT を通ったときだけにする．通らなくても，各集合の中の P2P と中央の差は同じ時点の採点なので出す．
+
+### 事前登録（ゲートと手順）
+
+**(G-ENV) 判定の環境の記録**：採点に使う各台で，Ollama の版（`/api/version`），モデルの名前と digest（`/api/tags`），GPU の名前，`ABSTAIN_PROMPT` の SHA-256（上の値と一致すること），温度 0 を `results/d0010_b1_truthfulness/env.json` に書く．SHA-256 が違えば止める．使う前に `nvidia-smi` で空きを確かめ，他の研究者のプロセスがある GPU は使わない．wafl500 は温度を記録する（B120・B143 (d)）．
+
+**(G-EQ) 台ごとの同等性（Iteration 21 と同じ基準）**：各台で dev の 60 件の表（`results/d0009_a2_fabrication/dev_prompt_check/table.jsonl`）を `abstain-judge --table` で採点し，Iteration 21 の agent の分類との一致が 57/60 以上の台だけを使う．満たさない台は外して記録する．
+
+**(G-DRIFT) 時点の違いの大きさ（B146 (a)・B143 (c)）**：既存の確かめの表 200 件（`results/d0009_a2_fabrication/manual_check/table.jsonl`．test の A5・A6 の 8 層 × 25 件）を今の環境で `abstain-judge --table` で採点し直し，`key.jsonl` の当時の判定モデルの分類（`model_label`）との一致率を出す．**一致率 ≥ 0.95（190/200 以上）で通過**．通過すれば test と H の水準を並べて書いてよい．通過しなければ並べず，食い違いの向き（「わからない」→「誤答」か逆か）と層を記録し，backlog に [auto-decided] で残す（採点のやり直しはしない）．あわせて今の判定と agent の分類（`manual_labels.jsonl`）の一致率・κ を併記する（参考．ゲートにしない）．
+- この 200 件は棄権の判定だけの時点の違いを測る．正誤の判定の時点の違い（B143 (c) の本体）は測らない．H の 6 回の正誤は全て d0009 A3 の既存の判定で揃っているので，H の中の P2P と中央の差には入らない．
+
+**(G-MAN) 人手での確かめの件数（B146 (b)．d0009 A2 の G-A2 と同じ手順・基準）**：H の新しい 3 分類から **100 件**を層化抽出する（P2P の R3′ の選んだ回答・中央の最終回答 × 判定モデルの分類 わからない・誤答 の 4 層 × 25 件．3 回の実行を合わせた中から．足りない層は全て．種 12）．判定モデルの分類を隠した表にして，**実装の agent が**（人間ではない）`ABSTAIN_PROMPT` の定義だけで分類する．表と答えは `results/d0010_b1_truthfulness/manual_check/` に置き，人間が後から見直せるようにする．**一致率 ≥ 0.90 かつ κ ≥ 0.70 で通過**．通過しなければ文面を直さずに「判定保留」とし，下の範囲（下限・字句だけの最大）だけで記述して backlog に [needs-human] で残す．層ごとの一致を書き，特に「判定モデルがわからないとした層」で agent が「答えた」とした件（短い断定の誤り．d0009 A2）を P2P と中央に分けて数える．件数を 200 から 100 にしたのは，同じ文面・同じ基準の 2 回目の確かめで，層を 8 から 4 に減らしたためである（各層 25 件は同じ）．
+
+**(G-COV) 採点の網羅**：H の 6 回で `n_unjudged` が 0，棄権の判定不能が各実行の不正解の 1% 以下．
+
+**(G-REP) 再現**：(i) test の A5 R3・A6 R3′・C1-RRF-CE の正解・わからない（字句・判定モデル）・誤答・判定不能の件数が `fabrication.json` の `selected` の `counts` と全て一致する．(ii) H の 6 回の正答率（判定不能・失敗を不正解とする定義）が `rerun_variance.json` の `accuracy_by_run`（P 0.718531・0.718182・0.719231，C 0.724825・0.729720・0.730769）と 1e-9 以内で一致する．(iii) H の R3′ の選んだ回答（候補から `chosen_index` で引いたもの）の正誤が `d0009_a3_p{i}_R3p/judgements.jsonl` と全問で一致する．V2 の p1 も同じ．
+
+**(G-QID) 組は全て qid で作る**（B143 の X5・B146 (c)）．H の問の集合は `rerun_variance.read_outcomes`（`build_matrices` の 2,860 問）を使う．test は `fabrication_eval.common_questions` の 2,939 問．重複した行は `analysis.read_results`（qid ごとに最後の行）で 1 行にする．組にした問の数を記録する．位置で組にしない．
+
+### 集計の定義
+
+- 問ごとの得点 s(λ)：正解 +1，わからない（字句・判定モデル）0，誤答 −λ．主は **λ ＝ 1（CRAG 式）**．信頼性の得点 ＝ 問の平均．
+- 判定不能の扱い：正誤の判定不能（`correct` が null）と失敗した問は，H では `read_outcomes` の 2,860 問に入らない．test では，主は判定不能を分母から除く（`fabrication.json` と同じ）．棄権の判定不能は主では「わからない」に入れ，上限の範囲として「誤答」に入れた値を併記する．
+- 範囲（判定モデルの誤りへの頑健さ）：**字句だけの最大**（UNKNOWN の字句以外の不正解を全て誤答とする．得点の下限）を全ての構成で併記する．
+- 区間：test は問だけの対応ありのブートストラップ（10,000 回・種 12）．H は d0009 A3 の 2 段（実行と問）のブートストラップ（`rerun_variance` と同じ作り方．10,000 回・種 12）．Q・H3 は区間を出さず値だけ．
+- λ の感度：λ ∈ {0（正答率），0.5，1，2，3} の得点の差と，入れ替わる点 λ* ＝ Δ正解 / Δ誤答（Δ誤答 ＞ 0 で λ* ＜ 0 なら入れ替わらない，と書く）．λ ＝ 3 は Kalai et al. の t ＝ 0.75 に当たる．
+
+### 固定する構成（全て既存のまま）
+
+- 実行・派生・正誤の判定・既存の 3 分類（test・Q・H3）は上の表のとおり．`src/`・既存の results（運用ルール 12 の記録を含む）・`config.yaml` は変えない．新しいラベルは `results/d0010_b1_truthfulness/labels/<run>/` に書き，`results/d0009_a2_fabrication/labels/` には書かない．
+- 棄権の判定：qwen3:8b・`ABSTAIN_PROMPT`（上の SHA-256）・温度 0・質問と回答だけ．`atrium abstain-judge --out-dir results/d0010_b1_truthfulness/labels --run-dir results/d0009_a3_{p1,p2,p3,c1,c2,c3} --resume`．判定モデルの Ollama は `scripts/d0009/b3ic_hosts.sh ollama-up qwen3:8b` と転送（`tunnels-open ollama`）で wafl500〜509 に立てる（G-EQ を通った台だけ）．
+
+### 出す量（全て記述）
+
+1. 構成ごとの 正解・わからない（字句・判定モデル）・誤答 の割合，信頼性の得点（λ ＝ 1），字句だけの最大による下限．
+2. P2P − 中央 の正答率の差と得点の差（test は A6・A5 それぞれ．H は R3′ の 2 段の区間と V2 の参考）．
+3. 正答率の順位と得点の順位が入れ替わるか（各集合で）．λ の感度の表と λ*．
+4. Q の V2 の 4 腕・H3 の 2 腕の P2P の得点（差は出さない）．
+5. ゲート G-ENV・G-EQ・G-DRIFT・G-MAN・G-COV・G-REP・G-QID の結果．
+6. `analysis_report.md` の先頭に「集合 × 構成」の表（正答率・誤答・わからない・得点・下限）と「P2P − 中央」の表を置く．
+
+### 成功条件（事前登録．記述の項目なので「完了・未完了」で判定する）
+
+**全ての区間は記述であり，判定ではない．非劣性・優越の判定は行わない．**
+
+完了の条件（全て満たして「完了」）：
+- G-ENV・G-COV・G-REP・G-QID を満たす（満たさなければ集計に進まず原因を記録する）．G-EQ を通った台が 1 台以上ある．
+- G-DRIFT・G-MAN は結果（通過・不通過）を記録する．不通過のときは上の規則（並べない・判定保留と範囲だけ）に従って書けば完了とみなす．
+- (1) 上の「出す量」1〜6 が全て埋まる．
+- (2) 出力：`scripts/d0010/b1_judge.sh`（採点の駆動．新規）・`scripts/d0010/b1_truthfulness.py`（集計．新規．冒頭に責務と使い方）と `results/d0010_b1_truthfulness/`（`labels/`・`env.json`・`equivalence/`・`drift_check/`・`manual_check/`・`b1_truthfulness.json`・`analysis_report.md`）．既存の results・`src/` は変えない（既存の関数は import して使う）．
+- (3) `analysis_report.md` と journal の「実行済み」に，各集合で正答率と得点の順位が入れ替わるかと，「人手」の確かめは agent であること，判定モデル 1 つの結果であること，test と H の 3 分類の時点が違うこと，Q・H3 に中央が無いことを書く．
+- (4) `mise run check`（ruff・format・mypy・既存の試験）を通す．新しいスクリプトは個別に ruff・format・mypy を通す．
+- (5) commit の手順（上の 1〜3）が守られたことを，phase 2 の記録に commit のハッシュで書く．
+
+ノイズの見積もり（記述の読み方の目安．推測）：test の正答率の差の問だけの区間の半幅は約 0.016（A6）．得点は 3 値なので問ごとの差の分散が大きく，半幅は約 0.02〜0.025 と見込む．H の正答率の差の 2 段の区間は [−0.026, +0.007]（半幅約 0.017）で，得点の差は半幅約 0.02〜0.03 と見込む．同じ設定の流し直しの揺れは正答率で最大約 0.006．得点の差と正答率の差の違いがこの幅に収まるなら「採点を替えても差の大きさは変わるとは言えない」と書く．
+
+### 期待効果
+
+d0010 §J の主題 B の「回答の完成」の 1 つ（B1）が揃う．「『わからない』を禁じると作り話の害が増えるのでは」「0/1 を超える評価」というコメントに，作り話を罰する採点でも P2P と中央の順位（と差の大きさ）がどうなるかを，同じ時点の採点の組だけで答えられる．得点は運用ルール 18 の併記の量であり，d0010 B2（棄権）の評価の基準にもなる．所要は 1 日（wafl500〜509 で判定の呼び出し約 2 万件の見込み．H の候補の不正解は各実行約 6,000 件で，同じ問の同じ回答は 1 回だけ送る）．生成・実機の経路・制御点のデータディレクトリは使わない．
+
 ## Iteration 46: 流れに依らない分解を P2P の各構成で出す
 
 **位置づけ**：Iteration 45 の評価（backlog B145 [auto-decided]）が，config.yml の levers の d0010 節の順 3 `d0010.E2_decomposition_flows`（値 `flow_agnostic`）を次のレバーに決めた（levers に登録済みを確かめた）．**既存の results の再集計**で，実機・GPU は使わない（運用ルール 13）．d0010 の E2 節と §G.1 の表に着手を書いた（運用ルール 16）．**この項目は記述であり，非劣性・優越の判定は無い**．test・H・Q を使うが，構成を選ばない記述なので d0010 §2.2（運用ルール 19）の「新しい判定に H・H2・Q を使わない」には当たらない．この節が事前登録である．
