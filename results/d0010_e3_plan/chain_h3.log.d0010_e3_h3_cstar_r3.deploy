@@ -1,0 +1,82 @@
+[deploy] $ bash scripts/tasks/deploy.sh
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[09:49:16] building localhost:15000/atrium-node:latest (git 9dd29a7a2e2c-dirty)
+[09:49:17] building localhost:15000/atrium-full:latest (git 9dd29a7a2e2c-dirty)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[09:49:33] GPU experts: 192.168.15.100 192.168.15.101 192.168.15.102 192.168.15.103 192.168.15.104 192.168.15.105 192.168.15.106 192.168.15.107 192.168.15.108 192.168.15.109
+[09:49:37] placement: 30 expert nodes
+[09:49:37] deploying experts
+[09:50:32] ok: 192.168.15.101
+[09:50:44] ok: 192.168.15.100
+[09:50:44] ok: 192.168.15.103
+[09:51:21] ok: 192.168.15.102
+[09:51:21] ok: 192.168.15.105
+[09:51:21] ok: 192.168.15.104
+[09:51:21] ok: 192.168.15.107
+[09:51:21] ok: 192.168.15.106
+[09:51:21] ok: 192.168.15.109
+[09:51:21] ok: 192.168.15.108
+[09:51:21] ok: 192.168.13.109
+[09:51:21] ok: 192.168.13.108
+[09:51:21] ok: 192.168.13.107
+[09:51:21] ok: 192.168.13.106
+[09:51:21] ok: 192.168.13.105
+[09:51:21] ok: 192.168.13.104
+[09:51:21] ok: 192.168.13.103
+[09:51:21] ok: 192.168.13.102
+[09:51:21] ok: 192.168.13.101
+[09:51:21] ok: 192.168.13.100
+[09:51:21] ok: 192.168.14.104
+[09:51:21] ok: 192.168.14.105
+[09:51:21] ok: 192.168.14.106
+[09:51:21] ok: 192.168.14.107
+[09:51:21] ok: 192.168.14.100
+[09:51:21] ok: 192.168.14.101
+[09:51:21] ok: 192.168.14.102
+[09:51:21] ok: 192.168.14.103
+[09:51:21] ok: 192.168.14.108
+[09:51:21] ok: 192.168.14.109
+[09:51:21] deploying requester wafl-ctrl5
+[09:51:36] ok: wafl-ctrl5
+[09:51:36] waiting for experts to become healthy
+[09:51:36] ok: 192.168.15.101
+[09:51:36] ok: 192.168.15.100
+[09:51:36] ok: 192.168.15.103
+[09:51:36] ok: 192.168.15.102
+[09:51:36] ok: 192.168.15.105
+[09:51:36] ok: 192.168.15.104
+[09:51:36] ok: 192.168.15.107
+[09:51:36] ok: 192.168.15.106
+[09:51:36] ok: 192.168.15.109
+[09:51:36] ok: 192.168.15.108
+[09:51:36] ok: 192.168.13.109
+[09:51:36] ok: 192.168.13.108
+[09:51:36] ok: 192.168.13.107
+[09:51:36] ok: 192.168.13.106
+[09:51:36] ok: 192.168.13.105
+[09:51:36] ok: 192.168.13.104
+[09:51:36] ok: 192.168.13.103
+[09:51:36] ok: 192.168.13.102
+[09:51:36] ok: 192.168.13.101
+[09:51:36] ok: 192.168.13.100
+[09:51:36] ok: 192.168.14.104
+[09:51:36] ok: 192.168.14.105
+[09:51:36] ok: 192.168.14.106
+[09:51:36] ok: 192.168.14.107
+[09:51:36] ok: 192.168.14.100
+[09:51:36] ok: 192.168.14.101
+[09:51:36] ok: 192.168.14.102
+[09:51:36] ok: 192.168.14.103
+[09:51:36] ok: 192.168.14.108
+[09:51:36] ok: 192.168.14.109
+[09:51:36] deploy done

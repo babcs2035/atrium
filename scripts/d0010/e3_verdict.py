@@ -114,7 +114,12 @@ def derive() -> dict[str, int]:
                         item["chosen_source"] = str(cands[o.chosen_index]["source"])
                         item["final_answer"] = str(cands[o.chosen_index]["answer"])
                         judgements.append(
-                            {"qid": o.qid, "correct": judged.get((o.qid, o.chosen_index))}
+                            {
+                                "qid": o.qid,
+                                "correct": judged.get((o.qid, o.chosen_index)),
+                                # merge_judgements が必ず読む欄．派生の回答には LCS 比を計算しない（正誤の集計だけに使う）
+                                "answer_overlap_lcs": None,
+                            }
                         )
                     items.append(item)
                 out = derived_dir(run_dir, rule)
@@ -344,9 +349,14 @@ def report() -> None:
         descriptive["P_rrf_V2_minus_C1_RRF_CE_one_run"] = single_run_vs(
             y_all["P_rrf_V2"].mean(axis=0), ref
         )
-    if ORACLE.exists():
+    # oracle は holdout3 の質問が labels.json に無く，持ち主の受信箱が選ばれないまま回答が空だった（判定 n=0）．無効な実行は使わない
+    oracle_judged = ORACLE / "judgements.jsonl"
+    if oracle_judged.exists() and oracle_judged.stat().st_size > 0:
         oracle = outcome_vector(ORACLE, qids_all)
         descriptive["oracle_accuracy"] = float(oracle.mean())
+    else:
+        descriptive["oracle_accuracy"] = None
+        descriptive["oracle_invalid_reason"] = "labels.json に holdout3 の qid が無く，回答が空（n=0）"
     accuracy_runs = {name: [float(v) for v in y_all[name].mean(axis=1)] for name in y_all}
     result: dict[str, Any] = {
         "chosen_central_rule": selection["chosen"],

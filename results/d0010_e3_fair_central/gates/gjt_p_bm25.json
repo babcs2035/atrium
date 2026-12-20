@@ -1,0 +1,22 @@
+{
+ "candidates": {
+  "n": 8052,
+  "agreement": 0.9853452558370591,
+  "pass": true,
+  "disagreements": {
+   "True->False": 56,
+   "False->True": 58,
+   "None->False": 3,
+   "False->None": 1
+  }
+ },
+ "final_answers": {
+  "n": 2684,
+  "agreement": 0.9817436661698957,
+  "pass": true,
+  "disagreements": {
+   "False->True": 26,
+   "True->False": 23
+  }
+ }
+}

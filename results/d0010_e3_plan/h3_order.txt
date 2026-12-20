@@ -1,0 +1,1 @@
+p_rrf:holdout3:d0010_e3_h3_p_rrf_r2 rb:holdout3:d0010_e3_h3_cstar_r1 p_bm25:holdout3:d0010_e3_h3_p_bm25_r2 rb:holdout3:d0010_e3_h3_cstar_r2 p_rrf:holdout3:d0010_e3_h3_p_rrf_r3 rb:holdout3:d0010_e3_h3_cstar_r3 p_bm25:holdout3:d0010_e3_h3_p_bm25_r3 ra:holdout3:d0010_e3_h3_c1rrfce_r1 oracle:holdout3:d0010_e3_h3_oracle_r1

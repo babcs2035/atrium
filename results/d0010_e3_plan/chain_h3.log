@@ -1,0 +1,83 @@
+[2026-12-20_06:26:37] BEGIN d0010_e3_h3_p_rrf_r2
+[06:26:40] max GPU memory used on wafl500-509: 32 MiB
+[06:27:42] max GPU memory used on wafl500-509: 32 MiB
+[06:28:44] max GPU memory used on wafl500-509: 32 MiB
+[06:28:44] d0010_e3_h3_p_rrf_r2 confound=none
+[06:31:12] d0010_e3_h3_p_rrf_r2 deployed
+[06:31:14] d0010_e3_h3_p_rrf_r2 cool: max 49C after 0s
+[07:18:16] d0010_e3_h3_p_rrf_r2 start=0 inner=0
+[07:18:18] d0010_e3_h3_p_rrf_r2 analyze=0
+[2026-12-20_07:18:18] BEGIN d0010_e3_h3_cstar_r1
+[07:18:22] max GPU memory used on wafl500-509: 32 MiB
+[07:19:24] max GPU memory used on wafl500-509: 32 MiB
+[07:20:26] max GPU memory used on wafl500-509: 32 MiB
+[07:20:26] d0010_e3_h3_cstar_r1 confound=none
+[07:22:51] d0010_e3_h3_cstar_r1 deployed
+[07:22:53] d0010_e3_h3_cstar_r1 cool: max 48C after 0s
+[07:36:41] d0010_e3_h3_cstar_r1 start=0 inner=0
+[07:36:43] d0010_e3_h3_cstar_r1 analyze=0
+[2026-12-20_07:36:43] BEGIN d0010_e3_h3_p_bm25_r2
+[07:36:47] max GPU memory used on wafl500-509: 32 MiB
+[07:37:50] max GPU memory used on wafl500-509: 32 MiB
+[07:38:52] max GPU memory used on wafl500-509: 32 MiB
+[07:38:52] d0010_e3_h3_p_bm25_r2 confound=none
+[07:41:19] d0010_e3_h3_p_bm25_r2 deployed
+[07:41:21] d0010_e3_h3_p_bm25_r2 cool: max 48C after 0s
+[08:35:25] d0010_e3_h3_p_bm25_r2 start=0 inner=0
+[08:35:27] d0010_e3_h3_p_bm25_r2 analyze=0
+[2026-12-20_08:35:27] BEGIN d0010_e3_h3_cstar_r2
+[08:35:32] max GPU memory used on wafl500-509: 32 MiB
+[08:36:34] max GPU memory used on wafl500-509: 32 MiB
+[08:37:36] max GPU memory used on wafl500-509: 32 MiB
+[08:37:36] d0010_e3_h3_cstar_r2 confound=none
+[08:39:58] d0010_e3_h3_cstar_r2 deployed
+[08:40:00] d0010_e3_h3_cstar_r2 cool: max 49C after 0s
+[08:53:48] d0010_e3_h3_cstar_r2 start=0 inner=0
+[08:53:49] d0010_e3_h3_cstar_r2 analyze=0
+[2026-12-20_08:53:49] BEGIN d0010_e3_h3_p_rrf_r3
+[08:53:54] max GPU memory used on wafl500-509: 32 MiB
+[08:54:56] max GPU memory used on wafl500-509: 32 MiB
+[08:55:58] max GPU memory used on wafl500-509: 32 MiB
+[08:55:58] d0010_e3_h3_p_rrf_r3 confound=none
+[08:58:28] d0010_e3_h3_p_rrf_r3 deployed
+[08:58:30] d0010_e3_h3_p_rrf_r3 cool: max 48C after 0s
+[09:45:32] d0010_e3_h3_p_rrf_r3 start=2 inner=2
+[09:47:02] d0010_e3_h3_p_rrf_r3 resume start=0 inner=0
+[09:47:04] d0010_e3_h3_p_rrf_r3 analyze=0
+[2026-12-20_09:47:04] BEGIN d0010_e3_h3_cstar_r3
+[09:47:08] max GPU memory used on wafl500-509: 32 MiB
+[09:48:11] max GPU memory used on wafl500-509: 32 MiB
+[09:49:13] max GPU memory used on wafl500-509: 32 MiB
+[09:49:13] d0010_e3_h3_cstar_r3 confound=none
+[09:51:36] d0010_e3_h3_cstar_r3 deployed
+[09:51:38] d0010_e3_h3_cstar_r3 cool: max 49C after 0s
+[10:05:26] d0010_e3_h3_cstar_r3 start=0 inner=0
+[10:05:27] d0010_e3_h3_cstar_r3 analyze=0
+[2026-12-20_10:05:27] BEGIN d0010_e3_h3_p_bm25_r3
+[10:05:32] max GPU memory used on wafl500-509: 32 MiB
+[10:06:34] max GPU memory used on wafl500-509: 32 MiB
+[10:07:36] max GPU memory used on wafl500-509: 32 MiB
+[10:07:36] d0010_e3_h3_p_bm25_r3 confound=none
+[10:10:01] d0010_e3_h3_p_bm25_r3 deployed
+[10:10:03] d0010_e3_h3_p_bm25_r3 cool: max 48C after 0s
+[11:04:08] d0010_e3_h3_p_bm25_r3 start=0 inner=0
+[11:04:10] d0010_e3_h3_p_bm25_r3 analyze=0
+[2026-12-20_11:04:10] BEGIN d0010_e3_h3_c1rrfce_r1
+[11:04:16] max GPU memory used on wafl500-509: 32 MiB
+[11:05:18] max GPU memory used on wafl500-509: 32 MiB
+[11:06:20] max GPU memory used on wafl500-509: 32 MiB
+[11:06:20] d0010_e3_h3_c1rrfce_r1 confound=none
+[11:08:47] d0010_e3_h3_c1rrfce_r1 deployed
+[11:08:49] d0010_e3_h3_c1rrfce_r1 cool: max 50C after 0s
+[11:25:39] d0010_e3_h3_c1rrfce_r1 start=0 inner=0
+[11:25:40] d0010_e3_h3_c1rrfce_r1 analyze=0
+[2026-12-20_11:25:40] BEGIN d0010_e3_h3_oracle_r1
+[11:25:45] max GPU memory used on wafl500-509: 32 MiB
+[11:26:47] max GPU memory used on wafl500-509: 32 MiB
+[11:27:49] max GPU memory used on wafl500-509: 32 MiB
+[11:27:49] d0010_e3_h3_oracle_r1 confound=none
+[11:30:21] d0010_e3_h3_oracle_r1 deployed
+[11:30:23] d0010_e3_h3_oracle_r1 cool: max 50C after 0s
+[11:32:05] d0010_e3_h3_oracle_r1 start=0 inner=0
+[11:32:07] d0010_e3_h3_oracle_r1 analyze=0
+[2026-12-20_11:32:09] ALL DONE

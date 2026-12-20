@@ -1,0 +1,9 @@
+[2026-12-20_02:59:11] BEGIN d0010_e3_dev_ra
+[02:59:15] max GPU memory used on wafl500-509: 32 MiB
+[03:00:17] max GPU memory used on wafl500-509: 32 MiB
+[03:01:19] max GPU memory used on wafl500-509: 32 MiB
+[03:01:19] d0010_e3_dev_ra confound=none
+[03:03:45] d0010_e3_dev_ra deployed
+[03:03:47] d0010_e3_dev_ra cool: max 49C after 0s
+[03:05:30] d0010_e3_dev_ra start=1 inner=1
+[03:05:30] d0010_e3_dev_ra START FAILED (nodes are left running; inspect results/d0010_e3_plan/chain_dev.log.d0010_e3_dev_ra.start)

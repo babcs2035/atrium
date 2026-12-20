@@ -1,0 +1,14 @@
+{
+ "d0010_e3_h3_c1rrfce_r1": {
+  "n": 2684,
+  "n_failed": 0,
+  "share": 0.0,
+  "pass": true
+ },
+ "d0010_e3_h3_oracle_r1": {
+  "n": 2684,
+  "n_failed": 0,
+  "share": 0.0,
+  "pass": true
+ }
+}

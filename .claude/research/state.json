@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 47,
-  "iteration_name": "作り話を罰する採点で P2P と中央を比べる",
+  "iteration": 48,
+  "iteration_name": "同じ改良を入れた中央と H3 で比べ直す",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.B1_truthfulness_score=crag_style",
-  "experiment_dir": "results/d0010_b1_truthfulness",
-  "experiment_deadline": 1797701944,
-  "updated_at": 1797689019,
+  "current_lever": "d0010.E3_fair_central_gap=central_star_h3",
+  "experiment_dir": "results/d0010_e3_fair_central",
+  "experiment_deadline": null,
+  "updated_at": 1797733993,
   "last_slack_ts": "1794339317.159299",
-  "iteration_thread_ts": "1797689983.155059",
+  "iteration_thread_ts": "1797693814.806189",
   "notion_toggle_created": true,
-  "last_commit": "770b25c"
+  "last_commit": "8ebb8e2"
 }

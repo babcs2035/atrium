@@ -1,0 +1,38 @@
+{
+ "d0009_b3icl_h3_rrf": {
+  "n": 2684,
+  "n_failed": 0,
+  "share": 0.0,
+  "pass": true
+ },
+ "d0010_e3_h3_p_rrf_r2": {
+  "n": 2684,
+  "n_failed": 0,
+  "share": 0.0,
+  "pass": true
+ },
+ "d0010_e3_h3_p_rrf_r3": {
+  "n": 2684,
+  "n_failed": 0,
+  "share": 0.0,
+  "pass": true
+ },
+ "d0009_b3icl_h3_bm25": {
+  "n": 2684,
+  "n_failed": 0,
+  "share": 0.0,
+  "pass": true
+ },
+ "d0010_e3_h3_p_bm25_r2": {
+  "n": 2684,
+  "n_failed": 0,
+  "share": 0.0,
+  "pass": true
+ },
+ "d0010_e3_h3_p_bm25_r3": {
+  "n": 2684,
+  "n_failed": 0,
+  "share": 0.0,
+  "pass": true
+ }
+}

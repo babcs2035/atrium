@@ -1,0 +1,1 @@
+cool: max 49C after 0s

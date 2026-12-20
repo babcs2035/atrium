@@ -1,0 +1,17 @@
+{
+ "base": "d0010_e3_h3_cstar_r1",
+ "pairs": [
+  {
+   "run": "d0010_e3_h3_cstar_r2",
+   "n_compared": 2684,
+   "order_match": 1.0,
+   "pass": true
+  },
+  {
+   "run": "d0010_e3_h3_cstar_r3",
+   "n_compared": 2684,
+   "order_match": 1.0,
+   "pass": true
+  }
+ ]
+}

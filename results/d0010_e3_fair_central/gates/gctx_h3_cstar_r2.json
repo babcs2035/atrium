@@ -1,0 +1,11 @@
+{
+ "run": "d0010_e3_h3_cstar_r2",
+ "rule": "rb",
+ "split": "holdout3",
+ "n_compared": 2684,
+ "n_missing_offline": 0,
+ "order_match": 1.0,
+ "set_match": 1.0,
+ "pass": true,
+ "mismatched_qids": []
+}

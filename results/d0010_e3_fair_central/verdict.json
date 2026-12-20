@@ -1,0 +1,31 @@
+{
+ "hypothesis": "H-E3",
+ "delta": -0.012548142626413128,
+ "bootstrap_ci95": [
+  -0.028078022114548396,
+  0.0028574978258168707
+ ],
+ "analytic_ci95": [
+  -0.027707402849466913,
+  0.0026111175966404693
+ ],
+ "decision": {
+  "non_inferiority": {
+   "margin": 0.02,
+   "bootstrap_low_above": false,
+   "analytic_low_above": false,
+   "verdict": "not_non_inferior"
+  },
+  "superior": false,
+  "inferior_descriptive": false,
+  "margin": 0.02
+ },
+ "majority_mcnemar": {
+  "b_only_p": 200,
+  "c_only_central": 232,
+  "p": 0.13574099247561683,
+  "acc_p": 0.7979873276183377,
+  "acc_c": 0.8099142750652255
+ },
+ "central_rule": "rb"
+}

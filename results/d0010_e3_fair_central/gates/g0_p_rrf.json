@@ -1,0 +1,19 @@
+{
+ "base": "d0009_b3icl_h3_rrf",
+ "pairs": [
+  {
+   "run": "d0010_e3_h3_p_rrf_r2",
+   "n_compared": 2684,
+   "inbox_set_match": 1.0,
+   "context_match": 1.0,
+   "pass": true
+  },
+  {
+   "run": "d0010_e3_h3_p_rrf_r3",
+   "n_compared": 2684,
+   "inbox_set_match": 1.0,
+   "context_match": 1.0,
+   "pass": true
+  }
+ ]
+}

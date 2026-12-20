@@ -577,7 +577,10 @@ levers:
   - {name: d0010.E3_fair_central_gap, values: [central_star_h3],
      note: "d0010 E3（最高．実機）．P2P の改良に対応する中央 C* を dev で選び（文脈の選び方の 4 規則．検証で答え直す手順を入れるかは事前登録），
             d0009.B3_inbox_context_live の H3 で P2P 主構成・C*・oracle を実機で流す（中央の腕が既にあれば使う）．
-            差を 2 段のブートストラップの区間で非劣性 δ = 0.02 と優越（McNemar）で判定し，分解（E2 の定義）を出す．運用ルール 10・11・17"}
+            差を 2 段のブートストラップの区間で非劣性 δ = 0.02 と優越（McNemar）で判定し，分解（E2 の定義）を出す．運用ルール 10・11・17．
+            完了（central_star_h3）：Iteration 48（2026-12-20．完了）．results/d0010_e3_fair_central/．C* ＝ BM25 の上位 5 通（dev で R_A を +0.0020 上回る僅差）．
+            H3 の P-rrf V2 − C* ＝ −0.0125 [−0.0281, +0.0029]（分解の区間 [−0.0277, +0.0026]）で非劣性を満たさない．優越・劣後もなし．C* − C1-RRF-CE ＝ +0.0094（区間は 0 を含む）．
+            oracle は holdout3 の持ち主が labels.json に無く無効（記述だけ．流し直さない）．このレバーの値は全て閉じた．次は d0010.E4_cost_taxonomy（backlog B148）"}
   - {name: d0010.E4_cost_taxonomy, values: [document],
      note: "d0010 E4（中．文書）．E1〜E3 の結果で「本質的な代償（持ち主の特定）」と「設計の代償（選択・文脈・委託）」を docs/d0008 §15 に書き分ける"}
   - {name: d0010.A2_dp_adverts, values: [laplace_df, gaussian_centroid, mask_rare_terms],
