@@ -1536,7 +1536,11 @@ async def run_questions(
         async def one(q: Question) -> None:
             nonlocal failures
             async with semaphore:
+                # 1 秒ごとの負荷の記録（load_log.sh）と突き合わせて同時の質問の数の窓を決めるため，壁時計の始まりと終わりを残す（d0010 D3）
+                t_start = time.time()
                 record = await requester.process(q)
+                record["t_start"] = t_start
+                record["t_end"] = time.time()
             if row_fields:
                 record = {**record, **row_fields}
             async with lock:

@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 55,
-  "iteration_name": "受け取った文書の語で次の質問を作り，集められる文書の割合を測る",
-  "phase": "evaluate",
+  "iteration": 56,
+  "iteration_name": "同時の質問の数を変えて，PC ごとの負荷と通信量を測る",
+  "phase": "execute",
   "status": "running",
-  "current_lever": "d0010.A3_extraction_attack=query_sampling",
-  "experiment_dir": "results/d0010_a3_live_qs",
-  "experiment_deadline": 1797863817,
+  "current_lever": "d0010.D3_per_node_load=parallel_1_8_30_60（experiment.parallel を {1, 8, 30, 60}．P〔A6 の P の形〕と C*〔E3 の rb〕を H4 の 524 問で 3 ラウンド交互に流し，31 台の CPU・GPU・NIC・要求を 1 秒ごとに記録）",
+  "experiment_dir": null,
+  "experiment_deadline": null,
   "updated_at": 1797792635,
-  "last_slack_ts": "1797788627.961079",
-  "iteration_thread_ts": "1797789012.161269",
+  "last_slack_ts": "1797792879.378719",
+  "iteration_thread_ts": "1797793382.558199",
   "notion_toggle_created": true,
-  "last_commit": "04757e4"
+  "last_commit": "481b4fa"
 }

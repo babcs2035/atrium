@@ -219,6 +219,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 方法：主構成と中央で，同時の質問の数 {1, 8, 30, 60} を交互に流し（d0009 A6 の手順），各ホストの CPU・GPU の使用率，送受信のバイト数（`/proc/net/dev`），要求の数を 1 秒ごとに記録する．
 - 測るもの：PC ごとの負荷の偏り（最大と中央値の比），組織全体の通信量（1 問あたり），回答時間の分布．
 - 費用：2 日．
+- 着手：Iteration 56（事前登録は journal の Iteration 56）．P（主構成．文脈 15 通を質問者へ返す A6 の P の形で，選択は表を引く R3′）と中央 C*（E3 の BM25 の上位 5 通・生成は wafl500〜509 に分ける）を，H4 の受信箱ごとの先頭 4 問（524 問）で p ∈ {1, 8, 30, 60} × 3 ラウンド，`random.Random(56)` で固定した順で交互に流す．各ホストの CPU・GPU・NIC の送受信・要求の数を 1 秒ごとに記録し，直前の 60 秒の空きを基準に引く．偏りは最大 ÷ 中央値（分母の下限あり）と最大の台の割合，通信量は全ホストの tx の合計 ÷ 問の数．正答率は判定しない．
 
 ---
 
@@ -341,7 +342,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 8 | d0010 F1 | `d0010.F1_permission_exposure` | オフライン＋実機 | 完了（Iteration 51．`results/d0010_f1_permission/`．H-F0 成立） |
 | 9 | d0010 B2 | `d0010.B2_answerability_check` | オフラインの再生 | 完了．abstain（Iteration 52．`results/d0010_b2_answerability/`．不採用：δ を超えて正答を失う），feature（Iteration 53．`results/d0010_b2_feature/`．不採用：dev のゲートを通らない） |
 | 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 完了．random_train（Iteration 54．`results/d0010_a3_extraction/`．E(5,925) P2P 0.554・中央 C* 0.270，M ＝ 50 で 0.084），query_sampling（Iteration 55．`results/d0010_a3_qs/`．E(5,925) P2P 0.487・中央 C* 0.200，M ＝ 50 で上界 0.102・中央 0.070） |
-| 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 未着手 |
+| 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 着手（Iteration 56．事前登録は journal の Iteration 56） |
 | 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | 未着手 |
 | 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | 未着手 |
 | 14 | d0010 D1 | `d0010.D1_scale_emulation` | 実機 | 未着手 |

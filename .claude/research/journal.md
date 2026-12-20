@@ -3,6 +3,137 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 56: 同時の質問の数を変えて，PC ごとの負荷と通信量を測る
+
+**位置づけ**：Iteration 55 の評価（backlog B162 [auto-decided]）が，levers の d0010 節の順 11 `d0010.D3_per_node_load`（値 `parallel_1_8_30_60`）を次に決めた．d0010 D3「同時の質問が増えたときの PC ごとの負荷と通信量」に当たる実機の測定で，構成を選ばない記述の項目である．d0010 の D3 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B163 [auto-decided]．B162 の要レビュー (a)(b) は下の「GPU・runner・記録の置き場所」と「定義」「実行の順序」に反映した．この節が事前登録である．rc-executor は，本番の実機の実行（smoke と表の作成を除く）より前に，実装とこの節を同じ commit に入れて push する．
+
+### 調査で分かったこと
+
+**(0) 外部の検索について**：tavily-search skill の `tvly search` で調べた．下の (2) は検索の結果の抄録・頁の抜粋で確かめた範囲で，原典の本文は確かめていない．
+
+**(1) repo の記録と実装の確認（事実．手元のファイルと制御点の読み取りで確かめた）**
+- d0009 A6 の負荷（Iteration 29．`results/d0009_a6_load/`）：P（P2P．`answer.aggregate: cross_encoder`・`retrieval.ce_scores: table`）・C（中央．生成 1 枚）・S（中央の生成を 10 枚）を H の 288 問・parallel 30 で 4 ラウンド，ラウンドごとに無作為な順で交互に流した．同じ条件のラウンドの揺れは P 0.19%・C 0.8%・S 4.0%．P の質問者へ 1 問 15 通（`bytes_received` 約 40 KB），1 問の要求 27．全体の処理量と待ち時間だけで，ホストごとの内訳は無い．
+- d0010 の中央 C* は E3（Iteration 48．`scripts/d0010/e3_config.py` の `rb`）で決まった「全メールの BM25 の上位 5 通・生成は wafl500〜509 に分ける（`central_generation: gpu_nodes`）」．E3 の H3 の実機（parallel 30）は C* 2,684 問を 714 秒（約 3.8 問/秒．e2e p50 5.6 秒・p95 21 秒．質問者の CPU 3.3 コア），P の rrf の腕（`aggregate` は既定の `max_score`）は 2,764 秒（約 0.97 問/秒．p50 23 秒・p95 76 秒）．E3 の P は質問者へ文書を返さない形で `bytes_received` の中央値は 2.3 KB．主構成（d0010 §2.1．選択 V2 は候補の文脈を使う．F1 の「1 問 15 通が質問者へ渡る」）の通信量を測るには，A6 の P と同じ「文脈を質問者へ返す」形が要る．
+- 制御点の cross-encoder の表は `holdout{,3,_owner,_join,_owner_join}.jsonl`・`dev{,_dense}.jsonl` で，**H4 の P の表（`holdout4_owner.jsonl`）は無い**（2026-12-21 に `ls` で確かめた）．A6 の手順（`scripts/d0009/a6_owner_table.py`）で追加だけで作る．
+- H4（`artifacts/enronqa/benchmark/holdout4_questions.jsonl`）は 131 受信箱・2,586 問．受信箱ごとの先頭 4 問（`question_limit: 4`）で **524 問**，先頭 2 問で 262 問．
+- 1 秒ごとの記録の雛形：`scripts/remote/energy_log.sh`（各ホストの `$REMOTE_DIR/energy/<out>/` に `setsid` で切り離した記録を置き，stop で `results/<out>/` へ取り戻す）．`src/atrium/cpu_stat.py` は `/proc/stat` の読み方を持つ．ノードは uvicorn（`uvicorn.run` の既定でアクセスの記録あり）で，`/healthz` は CPU の累計だけを返し要求の数を持たない．結果の行には `t_start`・`t_end`・`node_answers[].node_id`・`delegated_to`・`probe_recipients`（数だけ）がある．
+- `scripts/remote/sync_config.sh` は，ノードが読まない値（`experiment.parallel`・`question_limit`）だけを替えるとき deploy を省いて config.yaml を配り直せる（運用ルール 7 の確かめは `mise run start` が行う）．
+
+**(2) 外部の情報（tavily で確かめた範囲）**
+- 負荷の偏りの尺度：Saino, Psaras & Pavlou, "Understanding Sharded Caching Systems"（IEEE INFOCOM 2016．https://lorenzosaino.github.io/publications/sharding-infocom16.pdf ）は，偏りを各断片の負荷の変動係数で表し，他の研究は「最も負荷の大きい断片の負荷と平均の比」を使うと書く．Pearce ら（LLNL．"Quantifying the Effectiveness of Load Balance Algorithms"，ICS 2012．https://www.osti.gov/servlets/purl/1104504 の抄録）は，広く使われる最大と平均の比は負荷の分布を正しく表さない場合があると指摘する．→ d0010 D3 の文言（最大と中央値の比）を主にし，最大の台の割合（最大 ÷ 合計）と変動係数を併記する．中央の構成では使わない台が多く中央値が 0 に近くなるので，分母の下限を決めておく．
+- 通信量の尺度：RAGRoute（Guerraoui ら．EuroMLSys 2025．https://2025.euromlsys.eu/pdf/euromlsys25-14.pdf ）は問い合わせの数と通信量（communication volume）の削減を報告する．本研究の p0006・p0007 もこの 2 つを使ってきた．今回はアプリの記録ではなく NIC の送受信のバイト数で，全ホストの合計を 1 問あたりにする．
+- 閉じた負荷の生成：同時の質問の数 p で流す形は，前の問が終わってから次を送る「閉じたループ」で考える時間は 0 である．Little の法則で X ≈ p ÷ 平均の待ち時間 が成り立ち，止まった間の待ちは少数の遅い問として記録される（coordinated omission．Gil Tene の命名．https://pepitedata.com/benchmark-best-practices-littles-law ・ https://gpusmith.com/articles/en/llm-load-testing-methodology-open-vs-closed-loop の解説）．→ 回答時間の分布は「閉じたループの p 本」の値として書き，到着の速さを決めた開いたループの待ちとは書かない．Little の法則との一致を測定の確かめ（ゲート）に使う．
+- 交互の無作為な順序（Abedi & Brecht，ICPE 2017）は Iteration 29 で採ったものをそのまま使う．
+
+### 仮説
+
+1 問あたりの組織全体の通信量は流れの性質で決まり，同時の質問の数 p に依らない．P2P は probe 24 台・3 受信箱の文脈 15 通の返送・CPU の専門家から GPU の PC への生成の委託があるので，中央 C*（質問者から GPU の PC へ文脈 5 通を 1 回）の 3〜10 倍になる．負荷の偏りは，中央 C* では質問者（wafl-ctrl5．全メールの BM25）に CPU が集まり p とともに強まる．P2P の CPU は 30 台に広く散り（最大と中央値の比は C* より小さい），GPU は受信箱の選ばれ方と委託先の対応で偏る．両方とも生成が律速で，p ＝ 30 で処理量はほぼ飽和し，p ＝ 60 では回答時間が延びるだけになる（推測）．
+
+### 単一レバー
+
+**同時の質問の数**（`experiment.parallel`）を {1, 8, 30, 60} で変える．比べる 2 つの構成（主構成 P と中央 C*）は固定し，同じ時間帯に交互に流す（d0009 A6 の手順）．各ホストの CPU・GPU・送受信のバイト数・要求の数を 1 秒ごとに記録する．`config.yaml` の既定は変えない．
+
+| 記号 | 構成 | 生成 | 質問者へ渡る文書 |
+|---|---|---|---|
+| **P** | 主構成の取得と生成（`scripts/d0009/a3_config.py` の `P_SETTINGS`：`bm25_probe` D = 24・`owner_answer`・`owner_m` 3・`save_candidates`．`retrieval.inbox_context: rrf`）＋ `answer.aggregate: cross_encoder`・`retrieval.ce_scores: table`（A6 の P と同じ形．選択は表を引く R3′） | 受信箱ごと 3 回．wafl500〜509（CPU の専門家は委託） | 1 問 15 通 |
+| **C** | 中央 C*（`scripts/d0010/e3_config.py` の `rb`：`central_local`・`snippet_return`・`merge: score`・`central_context: bm25`・`central_generation: gpu_nodes`） | 1 回．wafl500〜509 に分ける | 1 問 5 通（中央の内） |
+
+- **P の選択を R3′（表）にする理由**：主構成の選択 V2 は実機の経路に無い（A6 と同じ．運用ルール 11 の併記）．選択の計算は表を引く 1 ms 以下で負荷に効かないが，V2 が候補の文脈を使う以上，文脈 15 通が質問者へ届く流れでないと通信量が主構成を表さない．V2 の計算を経路に入れた場合の上限（1 枚の RTX 5090 で約 0.42 問/秒．Iteration 29 の H-A6V）は記述で引くだけにする．
+- **中央を C*（生成を 10 枚）にする理由**：d0010 §2.1 の比べる中央は C* で，E3 で生成の置き場所まで含めて決まった（運用ルール 17 の公平性）．A6 の「生成 1 枚の中央」は流さない（1 か所に集まる上の端の参考は A6 の C の値を記述で引く）．
+
+### 固定する構成
+
+EnronQA・**H4 の受信箱ごとの先頭 4 問（`question_split: holdout4`・`question_limit: 4`．524 問）**．運用ルール 19 に従い H・H2・Q は使わない．H4 は d0010 A2・B2・F1 の判定に使ったが，今回は正答率を判定しないので，集合の大きさだけを決める（正答率を見て選んだ集合ではない）．`http_pool: per_node`・`retrieval.fusion: rrf`・質問者 1 台（wafl-ctrl5．`extra_requesters` は空．`requester_procs` は既定）・専門家 30 台（192.168.13.100〜109・14.100〜109・15.100〜109）・llama3.1:8b（wafl500〜509．Ollama の設定は今のまま．`OLLAMA_NUM_PARALLEL` などの値は実行の前に記録する）・温度 0・`experiment.seed` 12・`acl_filter: none`・公開情報の防御なし．C* は E3 と同じ（wafl509 を外す A6 の C の形ではない）．`config.yaml` は `scripts/d0010/d3_config.py` で書き換え，実行の後に `git checkout -- config.yaml` で戻す．
+
+### 実行の順序（事前に固定．Abedi & Brecht の無作為な交互の試行）
+
+3 ラウンド × 2 構成 × 4 つの p ＝ **24 実行**．構成を替えるときは `mise run deploy`，p だけを替えるときは `sync_config`（運用ルール 7）．deploy の回数を抑えるため，各ラウンドの中で構成の順を決め，構成ごとに p の順を決める．`random.Random(56)` で，各ラウンドに `['P', 'C']` を shuffle し，続けて各構成について `[1, 8, 30, 60]` を shuffle した結果（結果を見る前に固定）：
+
+| ラウンド | 順序 |
+|---|---|
+| r1 | C: 1 → 8 → 30 → 60，P: 8 → 1 → 30 → 60 |
+| r2 | C: 8 → 1 → 60 → 30，P: 1 → 8 → 60 → 30 |
+| r3 | C: 8 → 60 → 30 → 1，P: 8 → 60 → 30 → 1 |
+
+- 実行名は `results/d0010_d3_{p,c}{1,8,30,60}_r{1,2,3}/`．各実行の直前に **60 秒の空き**（問を流さない）を置き，その間の記録を各ホストの空きの基準にする．
+- 各ラウンドの前に wafl500〜509 の `nvidia-smi` を記録し，他の研究者のプロセスがあれば最大 2 時間待つ（A6 と同じ）．待っても空かなければ流し，その旨を記録する（落とさない）．他の研究者のプロセスには触れない．
+- 失敗率 > 1% の実行は，そのラウンドの最後に 1 回だけ流し直す．流し直しても > 1% なら，そのセル（構成 × p）のそのラウンドを無効にして記録する．それ以外の理由で流し直さず，ラウンドを足さない．
+- 所要の見込み（推測）：P は p ＝ 1 で 1 問 約 5 秒 × 524 ＝ 約 45 分，p ≥ 8 で各 7〜10 分．C は p ＝ 1 で約 20〜25 分，p ≥ 8 で各 2〜5 分．deploy 2 回・空き 8 回・取り戻しを足して 1 ラウンド 2〜2.5 時間，全体で 6〜7.5 時間（smoke と表の作成を除く）．
+
+### GPU・runner・記録の置き場所（B162 (a)）
+
+- **GPU**：生成だけに wafl500〜509 を使う（判定モデルは使わない．正答率を判定しないため）．H4 の P の cross-encoder の表は wafl500〜509 のどれか 1 台の GPU で作る（運用ルール 14．gpu4・wafl-ctrl5 の GPU は使わない）．使う前に `nvidia-smi` で空きを確かめ，使用状況を記録する．
+- **熱**：記録の中で GPU の温度・`clocks_event_reasons.sw_thermal_slowdown`・`hw_slowdown` を 1 秒ごとに取る．83 度以上の台があればその実行を止め（`scripts/d0009/b3ic_monitor.sh` と同じ閾値），そのラウンドの最後に 1 回だけ流し直す（失敗と同じ扱い）．減速が窓の 10% 超に及んだ実行は印を付け，印のある実行を除いた感度の記述を足す（判定の規則は替えない）．
+- **runner（運用ルール 21）**：専門家の CPU 使用率は測る量そのもので，runner の約 3 コアは直接の干渉になる．各ラウンドの前と各実行の直前に wafl30x・wafl40x の load と `runner` の有無を記録し，動いていれば `sudo -n pkill -x runner` で止める（対象はこの 20 台の `runner` だけ）．止めた台・時刻・前後の load を journal に書く．止められなかった台があれば，その台の空きの基準を引いた値を使い，その旨を印にする．
+- **記録の置き場所（運用ルール 15）**：各ホストの 1 秒ごとの記録は `$REMOTE_DIR/load/<run>/`（wafl の各機では `~/workspace/ktakahashi/atrium/load/<run>/`，制御点では既存の `REMOTE_DIR`）の下だけに置き，stop で `results/<run>/load/<host>.csv` へ取り戻す．`/tmp` は使い捨ての一時ファイルに限る．
+
+### 定義（事前に固定．B162 (b)）
+
+- **ホストの集合 𝓗**：31 台（wafl-ctrl5 と専門家 30 台）．役ごと（質問者・CPU の専門家 20・GPU の専門家 10）にも分けて出す．
+- **窓 W**：実行の問を `t_start` の順に並べ，p 番目の問の `t_start` から N − p + 1 番目の問の `t_start` まで（全ての枠が埋まっている区間．p ＝ 1 では最初から最後の問の始まりまで）．N は成功した問の数．
+- **CPU**：ホスト h の `/proc/stat` の差から，窓の平均の使用コア数 c_h ＝（busy の差 ÷ total の差）× 論理 CPU の数．直前の 60 秒の空きの平均 b_h を引いた **c̃_h ＝ max(c_h − b_h, 0)** を使う．
+- **GPU**：`nvidia-smi` の `utilization.gpu` の窓の平均 g_h（％）と `memory.used`・`power.draw`・温度．GPU の 10 台について出す．
+- **送受信のバイト**：`/proc/net/dev` の物理の NIC（`/sys/class/net/<if>/device` があるもの．`lo`・`docker*`・`veth*`・`br-*` を除く）の rx・tx の差．空きの 60 秒の平均の速さ × 長さを引く．NIC の名前は実行の前にホストごとに記録する．
+- **要求の数**：ノードの container の uvicorn のアクセスの記録（`docker logs -t`．道と状態の番号と時刻だけを取り，本文は取らない）と，GPU の PC の Ollama の記録から，ホスト × 道（`/v1/probe`・`/v1/answer`・`/v1/retrieve`・`/v1/generate`・Ollama の生成）× 秒の数を作る．記録が無ければ smoke で分かるので，そのときは追加だけの数え方（ノードの middleware の計数を `/healthz` に足す）に替え，偏差として書く．
+- **負荷の偏り**：資源 x（CPU・GPU・送受信・要求）について，**I_x ＝ max_h x_h ÷ median_h x_h**（CPU・送受信は 𝓗 の 31 台，GPU は 10 台，要求は専門家 30 台）．分母の下限を CPU 0.05 コア・GPU 1%・送受信 1 KB/秒・要求 0.01 件/秒とし，下限に当たったら「≥」を付けて書く．併記：最大の台の割合 **s_x ＝ max ÷ 合計**，変動係数，最大の台の名前と役．
+- **1 問あたりの通信量**：**B_q ＝ Σ_{h∈𝓗} tx_h ÷ N**（実行の全区間＝最初の `t_start` から最後の `t_end` まで．空きの基準を引く．組織の中の 1 バイトは送り手の tx で 1 回だけ数える）．役ごとの tx・rx と，質問者（wafl-ctrl5）の rx＋tx を併記する．アプリの記録の値（`bytes_received`・`probe_bytes`）も並べる．
+- **処理量と回答時間**：X ＝ N ÷（最後の `t_end` − 最初の `t_start`），窓の X_W，`timings.e2e_s` の p50・p95・p99・最大，段ごとの時間（`probe_s`・`route_s`・`generate_s`）の中央値．
+
+### 成功条件（判定の規則．事前に固定）
+
+**ゲート**（実行ごと．落ちた実行は無効．全ての実行で落ちる種類のものは判定の前に止まり，原因を直して同じ規則で流し直す）：
+- G-T（互換）：`mise run check` が通る（既知の不安定な試験は B78 (c) のとおり記録）．追加だけの変更で，既定の挙動の既存の試験が変わらない．
+- G-CT（表の網羅）：P の smoke で表に無い組による失敗が 0．
+- G-SAMP（記録の欠け）：各実行の空きと実行の区間で，31 台の全てで 1 秒ごとの行が秒の 99% 以上あり，5 秒を超える欠けが無い．
+- G-F（失敗）：上の「失敗率 > 1%」の規則．
+- G-SAME（同じ仕事）：P の全実行で，問ごとの `selected_sources`・候補の文脈の ID・選んだ候補の番号が 524 問の 99% 以上で一致（`ce_max` の差 ≤ 1e−6 の同点は一致とみなす）．C の全実行で上位 5 通の ID が 99.9% 以上で一致．p で仕事が変わらないことの確かめ．
+- G-REQ（要求の数）：アクセスの記録から数えた道ごとの合計が，結果の行からの見込み（probe ＝ Σ `probe_recipients`，answer ＝ Σ `owner_answer.n_requests`，委託の生成 ＝ `delegated_to` のある `node_answers` の数，C の生成 ＝ N）と ±1% 以内．
+- G-NET（通信の捉え）：全区間の Σ_h tx と Σ_h rx の差が 10% 以内で，B_q が質問者のアプリの記録の 1 問の受け取り（`bytes_received` ＋ `probe_bytes`）以上．
+- G-LITTLE（p ≥ 8）：窓で |X_W × 平均の e2e ÷ p − 1| ≤ 0.10．
+
+**完了の条件**：8 つのセル（構成 × p）の全てで有効なラウンドが 2 以上あり，下の数値を `results/d0010_d3_load/verdict.json`（と `load.json`・`per_host.json`）に書けたら，値 `parallel_1_8_30_60` を**完了（記述の項目）**とする．セルが欠けたら完了にせず，欠けたセルと原因を記録する．
+
+**主の数値（記述）**：セルごとに，3 ラウンドの中央値と範囲で，X・X_W・e2e の分布，役ごとの c̃・g・tx・rx・要求の速さ，I_x・s_x（CPU・GPU・送受信・要求），B_q とその内訳．p に対する曲線を P と C で並べる．
+
+**予測の確かめ（判定ではなく，事前の見込みとの照合．外れたら理由を書き，規則は替えない）**．「全ての有効なラウンドで」成り立つときだけ一致とする：
+- P1（通信量の比）：全ての p で B_q(P) ÷ B_q(C) ∈ [3, 10]．
+- P2（通信量は p に依らない）：構成ごとに，4 つの p のラウンドの中央値の B_q の最大 ÷ 最小 ≤ 1.10．
+- P3（中央への集中）：p ∈ {8, 30, 60} で，C の CPU の最大の台は wafl-ctrl5 で，s_cpu(C) > s_cpu(P) かつ I_cpu(C) > I_cpu(P)．
+- P4（飽和）：両方の構成で X(30) ÷ X(8) > 1.10，P で X(60) ÷ X(30) ≤ 1.10．C の X(60) ÷ X(30) は書くだけ（見込みは 1.0〜1.3）．
+- P5（待ちの延び）：両方の構成で e2e の p50 の p ＝ 60 ÷ p ＝ 30 ≥ 1.6．
+- P6（GPU の偏り）：p ∈ {30, 60} で I_gpu(P) > I_gpu(C)（P の生成は選ばれた受信箱と委託先の対応で決まり，C は均して分ける）．
+
+**ノイズ幅**：d0009 A6 の同じ時間帯のラウンドの揺れは 0.19〜4.0%．構成どうしの比と p どうしの比の閾値 1.10 はその揺れの 2.5 倍以上．各セルのラウンドの範囲（（最大 − 最小）÷ 中央値）を書き，10% を超えるセルは「揺れが大きい」と印を付ける．1 秒ごとの記録の量（使用率・バイト）には区間を作らず，ラウンドの範囲で示す．
+
+**併記（運用ルール 18 など）**：正答率は判定しない（回答は記録する）．構成の採否は無いので露出と信頼性の得点の併記は要らないが，P は 1 問 15 通・C* は中央の運用者が全 73,772 通を持つことを書く．P の選択は R3′ で V2 は経路に無い．閉じたループの測定であることを回答時間の表に添える．
+
+### 実装の要点（phase 2 への申し送り．全て追加だけ）
+
+- `scripts/remote/load_log.sh`（新規．`energy_log.sh` の形）：`start|stop <out> <host>...`．各ホストで 1 秒ごとに `ts, cpu_busy, cpu_total, n_cpu, loadavg1, <if>_rx, <if>_tx, gpu_util, gpu_mem_mib, gpu_power_w, gpu_temp_c, sw_thermal, hw_slowdown` を CSV に書く（GPU の無い台は空欄）．stop で取り戻す．
+- `scripts/d0010/d3_config.py`（新規）：`p|c` と `--parallel`・`--limit-per-inbox`（既定 4）・`--split`（既定 holdout4）．`a3_config.P_SETTINGS`・`e3_config` の `rb` を使う．
+- H4 の P の表：P を `aggregate: max_score`・`save_candidates` で 524 問流して候補の文脈の ID を得て（smoke．判定に使わない），`scripts/d0009/a6_owner_table.py` の形で `<data_dir>/enronqa/ce_table/holdout4_owner.jsonl` を wafl500〜509 の 1 台の GPU で作り，制御点に置く（既存の表は変えない）．続けて表を引く P の smoke で G-CT を確かめる．
+- `scripts/d0010/d3_chain.sh`（新規．`a6_chain.sh` の形）：上の順序の 24 実行，GPU の待ち・runner の確かめ・60 秒の空き・`load_log.sh` の start/stop・アクセスの記録の取り戻し・`nvidia-smi`・`ollama ps` の前後の記録．
+- `scripts/d0010/d3_verdict.py`（新規）：上の定義でゲート・数値・予測を出す．
+- 集計の前に `sanitize_results.py` を通す．既存の results（運用ルール 12 の記録を含む）は変えない．最後に `mise run stop`．
+
+### 実装時の偏差（phase 2．測り方の規則・判定・順序は替えない．実行の前に記録）
+
+- **D1（結果の行の `t_start`・`t_end`）**：調査の (1) は「結果の行に `t_start`・`t_end` がある」と書いたが，E1 の実験の行（`results.jsonl`）には無かった（あるのは抽出攻撃の行だけ．`timings` は `perf_counter` の相対値）．窓 W と記録の突き合わせに壁時計が要るので，`Requester` の `run_questions`（`src/atrium/requester.py`）が 1 問ごとに `time.time()` の `t_start`・`t_end` を行に足す追加だけの変更を入れた（既定の挙動・他の欄は変えない．試験は `tests/test_requester.py`）．
+- **D2（NIC の列）**：`load_log.sh` の CSV は NIC ごとの列ではなく，物理 NIC（`/sys/class/net/<if>/device` があるもの．`lo`・`docker*`・`veth*`・`br-*` を除く）の rx・tx の合計の 2 列にし，合計した NIC の名前は CSV の先頭行 `# nics=` に残す（専門家の PC は有線の `enp0s31f6` と無線の `wlp5s0` の 2 つが物理 NIC に当たる）．定義（物理 NIC の差の合計）は同じ．
+- **D3（`sync_to_control` の除外）**：制御点自身の記録の置き場 `$REMOTE_DIR/load/` が次の mise タスクの同期（`rsync --delete`）で消えないよう，`scripts/tasks/lib.sh` の除外に `/load/` を足した（`/energy/` と同じ理由）．
+- **D4（要求の数）**：アクセスの記録（`docker logs -t`）で数えられた（smoke で確認）ので，ノードの `/healthz` の計数は足さない．Ollama の生成は GIN の記録の `POST /api/chat`．
+- **D5（H4 の P の表）**：`scripts/d0010/d3_owner_table.py` は `a6_owner_table.py` の P の部分と同じ手順で，採点を wafl500 の score-server（fp32．`atrium score-server`）へ送る（運用ルール 14 の GPU の PC．`a6_owner_table.py` は gpu4 のローカルの GPU 用で，C の再採点の費用の測定を含むため使わない）．入力の候補の文脈は `d3_config.py --collect`（P の `aggregate: max_score`・`save_candidates`）の 524 問の実行 `results/d0010_d3_collect_p`．
+- **D6（実行の運用）**：`d3_chain.sh` は熱の確かめを，実行の前（83 度以上の台があれば最大 30 分冷えるのを待つ）と実行中（15 秒ごと．83 度以上で質問者の container を止める）に置く．`G-SAME` の基準は，種類ごとに G-F を満たす実行のうち p が最小・ラウンドが最小のもの．P の「選んだ候補の番号」は `ce_max` の差 ≤ 1e−6 の同点なら一致とみなす．`I_net` の x_h は窓の（rx + tx）の速さ，`I_req` の x_h はノードの `/v1/*` の要求の速さ（Ollama は別に数える）．
+- **D7（smoke．判定に使わない．2026-12-21）**：H4 の P の表は `results/d0010_d3_collect_p`（524 問・失敗 0）の候補の文脈から，wafl500 の score-server で 524 問 × 3 候補 = 1,572 回・7,860 組を採点して作った（1 回の中央値 0.41 秒．`results/d0010_d3_load/table/table_check.json`）．表は制御点の `atrium-data/enronqa/ce_table/` にも置く必要があった（最初の smoke は質問者が表を開けず失敗．`results/d0010_d3_load/smoke_p8_table_not_on_control/`）．受信箱ごとの先頭 1 問（131 問・p ＝ 8）の smoke `d0010_d3_smoke_p8`（表を引く P）は失敗 0・G-CT 通過・G-REQ は道ごとに見込みと一致（probe 3,144・answer 393・委託の生成 262）．`d0010_d3_smoke_c8` も失敗 0・G-REQ 一致（生成 131）．記録の間隔は単純な sleep だと 1.03 秒に伸びて G-SAMP（秒の 99%）を満たさなかったので，`load_log.sh` は目標の時刻に合わせて 1.000 秒に保つ．`runner` は 2026-12-21 04:10 JST（確かめの試運転）に専門家 20 台の全てで動いており（load 約 3.0），`sudo -n pkill -x runner` で止めた．止めた後に再び動き出した台は無かった．
+
+### 期待効果
+
+d0010 D3 の問い「複数の質問が同時に発生した場合の，各 PC への負荷や通信量，回答時間」に，P2P の主構成と公平な中央 C* を同じ時間帯に交互に流した値で答える．d0009 A6（全体の処理量だけ）に，ホストごとの内訳・負荷の偏り・1 問あたりの通信量・p ごとの回答時間を足し，「P2P は通信量を払って負荷を散らす」かどうかを数で示す．
+
+**実機・GPU の使用**：実機（質問者 1 台・専門家 30 台）を smoke 2 回と本番 24 実行．GPU は wafl500〜509 の生成（両方の構成）と表の作成（1 台．数分の見込み）だけ．gpu4・wafl-ctrl5 の GPU は使わない．
+
+**要人間判断**：無し（全て可逆．`config.yaml` の既定・データ・シャードは変えない．runner の停止は運用ルール 21 の範囲）．
+
 ## Iteration 55: 受け取った文書の語で次の質問を作り，集められる文書の割合を測る
 
 **位置づけ**：Iteration 54 の評価（backlog B160 [auto-decided]）が，同じレバー `d0010.A3_extraction_attack` の残りの値 `query_sampling` を次に決めた．d0010 A3 の (ii)「query-based sampling：受け取った文書から語を取り出して次の質問を作る」に当たる実機の retrieval_only である．d0010 の A3 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．攻撃は自分たちのクラスタと公開データ（EnronQA）の中に限る（運用ルール 20）．設計の自動の決定は backlog B161 [auto-decided]．この節が事前登録である．rc-executor は，本番の実機の実行（smoke を除く）より前に，実装とこの節を同じ commit に入れて push する．

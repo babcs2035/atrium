@@ -167,6 +167,9 @@ async def test_snippet_return_grades_the_requester_llm_answer(
     rows = [__import__("json").loads(line) for line in out.read_text().splitlines()]
     assert failures == 0
     assert all(r["correct"] is True and r["prompt_tokens"] == 100 for r in rows)
+    # d0010 D3: 負荷の記録と突き合わせるため，各行に壁時計の始まりと終わりが入る
+    assert all(r["t_start"] <= r["t_end"] for r in rows)
+    assert all(r["t_end"] - r["t_start"] >= r["timings"]["e2e_s"] * 0.99 for r in rows)
 
 
 async def test_local_answer_returns_no_snippets_and_votes(
