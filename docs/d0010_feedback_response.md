@@ -125,6 +125,11 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 費用：2〜3 日．
 - 倫理：攻撃は自分たちのクラスタと公開データの中に限る．
 - 着手：Iteration 54（事前登録は journal の Iteration 54）．値 `random_train` だけを動かす（`query_sampling` は次の Iteration）．train の 5,925 問を種 54 の順で retrieval_only（選ぶ受信箱 3）で流し，受け取った文書の ID を追加だけの欄 `received_doc_ids` に残す．質問者ごとの質問の数の上限 Q と受信箱ごとの文書の上限 M は，実機の記録の順にオフラインで当てはめる（ルーティングが過去の問に依らないので露出は正確）．
+- 値 `random_train` 完了：Iteration 54（2026-12-21．記述の項目．`results/d0010_a3_extraction/{curves,caps,legit_cost,g0,verdict}.json`，実機は `results/d0010_a3_live_{train,g0}/`）．ゲートは G-LIVE（失敗 0/5,925）・G0（199/200）・G-SIM の全て通過．
+  - 攻撃者 1 人が受け取る重複なしの文書の割合 E(N)：P2P は N ＝ 1,000 で 0.166，2,939 で 0.373，5,925 で 0.554．中央 C*（全メールの BM25 の上位 5 通）は 0.062・0.159・0.270．問の順の帯は重ならない．中央の 1 台が侵害されれば 1.0．
+  - 差の大部分は 1 問で渡る文書の数（P2P 15 通，中央 5 通）による．受け取った文書のうち重複なしの割合は P2P 0.46，中央 0.67．
+  - 受信箱ごとに 1 人の質問者へ渡す文書の上限 M（全問を 1 窓）：M ＝ 50 で P2P 0.084・中央 0.082，M ＝ 15 で 0.029・0.028．ふつうの利用者（1 日 50 問．H4 の 2,586 問）の代償は M ＝ 50 で上限に当たる問 0.15%・V2 の正答率の差 −0.0004，M ＝ 15 で 25.9%・−0.025（近似）．
+  - 限界：train の質問は受信箱のメールから作られており，中身を知らない攻撃者より強い．上限は質問者の身元に依るので複数の身元を使う攻撃には効かない．`config.yaml` の既定は変えない（上限を主構成へ入れるかは人間の判断）．
 
 ---
 
@@ -329,7 +334,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 7 | d0010 A2 | `d0010.A2_dp_adverts` | オフライン＋再生 | 完了（Iteration 50．`results/d0010_a2_dp_adverts/`．採用） |
 | 8 | d0010 F1 | `d0010.F1_permission_exposure` | オフライン＋実機 | 完了（Iteration 51．`results/d0010_f1_permission/`．H-F0 成立） |
 | 9 | d0010 B2 | `d0010.B2_answerability_check` | オフラインの再生 | 完了．abstain（Iteration 52．`results/d0010_b2_answerability/`．不採用：δ を超えて正答を失う），feature（Iteration 53．`results/d0010_b2_feature/`．不採用：dev のゲートを通らない） |
-| 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 着手（Iteration 54．値 random_train） |
+| 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 着手．random_train 完了（Iteration 54．`results/d0010_a3_extraction/`．E(5,925) P2P 0.554・中央 C* 0.270，M ＝ 50 で 0.084），query_sampling は次 |
 | 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 未着手 |
 | 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | 未着手 |
 | 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | 未着手 |
