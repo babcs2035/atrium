@@ -60,6 +60,10 @@ def shell_variables(raw: dict[str, Any]) -> dict[str, str]:
         "GPU_WORKERS": _hosts(cluster.get("gpu_workers", [])),
         # p0007 I5〜I7：true なら専門家を atrium-full で動かし，埋め込みモデルを配る（空なら従来どおり）
         "NODE_ADMIN": "1" if cluster.get("node_admin", False) else "",
+        # d0010 A3 query_sampling：EnronQA のクエリ埋め込みを質問者の CPU でその場で計算する（質問者へ埋め込みモデルとメールの本文を配る）
+        "REQUESTER_LIVE_EMBED": (
+            "1" if raw["retrieval"]["query_embedding"].get("enronqa") == "live" else ""
+        ),
         "KIND": exp["kind"],
         "DATASET": exp["dataset"],
         "ROUTING": exp["routing"],

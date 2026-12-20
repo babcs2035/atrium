@@ -193,6 +193,9 @@ deploy_requester() {
   # cluster.node_admin（p0007 I5〜I7）の質問者も，中央の索引（freshness-run・failure-run・join-run の中央側）を作るので同じものを配る
   if [ "$ROUTING" = central_local ] || [ -n "$NODE_ADMIN" ]; then
     nrsync -a --include='*/' --include='chunk/***' --include='emb/***' --exclude='*' "$DS_DIR/corpus/" "$(ssh_dest "$host"):$REMOTE_DIR/data/$DATASET/corpus/"
+  elif [ -n "$REQUESTER_LIVE_EMBED" ]; then
+    # retrieval.query_embedding.enronqa: live（d0010 A3 query_sampling）：攻撃の中断からの再開が受け取った文書の本文を引くので chunk だけを配る
+    nrsync -a --include='*/' --include='chunk/***' --exclude='*' "$DS_DIR/corpus/" "$(ssh_dest "$host"):$REMOTE_DIR/data/$DATASET/corpus/"
   fi
   nrsync -az config.yaml "$(ssh_dest "$host"):$REMOTE_DIR/config.yaml"
   nrsync -az "artifacts/$DATASET/placement.json" "$(ssh_dest "$host"):$REMOTE_DIR/placement.json"
@@ -214,7 +217,8 @@ deploy_requester() {
     [ -d "$m" ] && hf_models+=("$m")
   done
   # cluster.node_admin：central_local の追加・参加の測定で，質問者もメールを埋め込む（arctic-embed-m-v1.5）
-  if [ -n "$NODE_ADMIN" ]; then send_embed_model "$host"; fi
+  # retrieval.query_embedding.enronqa: live（d0010 A3）の質問者も，その場で質問を埋め込む
+  if [ -n "$NODE_ADMIN" ] || [ -n "$REQUESTER_LIVE_EMBED" ]; then send_embed_model "$host"; fi
   if [ "${#hf_models[@]}" -gt 0 ]; then
     nrsync -a "${hf_models[@]}" "$(ssh_dest "$host"):$REMOTE_DIR/hf-cache/hub/"
   fi

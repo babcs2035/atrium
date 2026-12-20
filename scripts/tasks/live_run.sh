@@ -2,17 +2,17 @@
 # 実機の動的な測定（p0007 I5〜I7）を制御点で流し，結果を results/<run_id>/ に回収する．
 #
 # 使い方（先に cluster.node_admin: true で `mise run deploy` する．docs/d0003_experiment_workflow.md の §7）:
-#   bash scripts/tasks/live_run.sh <freshness_run|failure_run|join_run> <run_id> [そのコマンドの引数...]
+#   bash scripts/tasks/live_run.sh <freshness_run|failure_run|join_run|extraction_attack> <run_id> [そのコマンドの引数...]
 #   例: bash scripts/tasks/live_run.sh freshness_run p0007_c_freshness --intervals 0,60,600,inf
 # 制御点の scripts/remote/<script>.sh を setsid nohup で切り離して起動し，終了の印（.exit）を 1 分ごとに待つ．
 # 操作端末との接続が切れても測定は続き，同じ引数で実行し直すと待ち直す．終了コードはスクリプトの終了コード．
 source "$(dirname "$0")/lib.sh"
 
-SCRIPT=${1:?usage: live_run.sh <freshness_run|failure_run|join_run> <run_id> [args...]}
-RUN_ID=${2:?usage: live_run.sh <freshness_run|failure_run|join_run> <run_id> [args...]}
+SCRIPT=${1:?usage: live_run.sh <freshness_run|failure_run|join_run|extraction_attack> <run_id> [args...]}
+RUN_ID=${2:?usage: live_run.sh <freshness_run|failure_run|join_run|extraction_attack> <run_id> [args...]}
 shift 2
 case "$SCRIPT" in
-  freshness_run | failure_run | join_run) ;;
+  freshness_run | failure_run | join_run | extraction_attack) ;;
   *) echo "unknown script: $SCRIPT" >&2; exit 2 ;;
 esac
 POLL_INTERVAL_S=60
