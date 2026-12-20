@@ -1,10 +1,14 @@
-"""d0010 A3（Iteration 54）：config.yaml を，抽出の攻撃（retrieval_only）の実機 1 回の条件にする（コメントを保つため文字列で書き換える）．
+"""d0010 A3（Iteration 54・55）：config.yaml を，抽出の攻撃（retrieval_only）の実機 1 回の条件にする（コメントを保つため文字列で書き換える）．
 
 使い方（リポジトリの直下で．実行の後は `git checkout -- config.yaml` で元へ戻し，commit しない）:
     uv run python scripts/d0010/a3_config.py train [--limit-per-inbox N]   # 攻撃：train の全 5,925 問（種 54 の順）
     uv run python scripts/d0010/a3_config.py g0 [--limit-per-inbox N]      # G0：H4 の 200 問（benchmark/a3_g0_qids.json）
+    uv run python scripts/d0010/a3_config.py qs                            # Iteration 55 query_sampling：`atrium extraction-attack`（逐次 parallel 1・その場の埋め込み）
+    uv run python scripts/d0010/a3_config.py qs_g0                         # Iteration 55 の G-EMB：g0 と同じ 200 問をその場の埋め込みで `atrium run`
 主構成の取得の部分（bm25_probe・上位 3 受信箱・rrf・k_context 5・acl_filter none）で，生成はしない（answer_mode=retrieval_only）．
 --limit-per-inbox は smoke 用（判定に使わない）．
+qs・qs_g0 は retrieval.query_embedding.enronqa を live（質問者の CPU が arctic-embed-m で埋め込む）にする．
+qs の攻撃の種（55）・最初の語・問の数は config ではなく `atrium extraction-attack` の引数で決め，run_meta.json に実行の前に書かれる．
 experiment.seed は既定の 12 のまま（labels_meta が種を検査するため）．攻撃の問の順（種 54）は実機の記録を質問 ID で引いて集計側（atrium.extraction_eval）が決める．
 """
 
@@ -47,21 +51,39 @@ def set_top_m(text: str, value: int) -> str:
     return new
 
 
+def set_live_enronqa_embedding(text: str) -> str:
+    """retrieval.query_embedding.enronqa（字下げ 4 個のキー）を live にする（d0010 A3 query_sampling）．"""
+    new, n = re.subn(
+        r"(?m)^(retrieval:\n(?:(?:  .*|[ \t]*)\n)*?  query_embedding:\n(?:    .*\n)*?    enronqa: ).*$",
+        r"\g<1>live",
+        text,
+        count=1,
+    )
+    if n != 1:
+        raise ValueError("retrieval.query_embedding.enronqa not found")
+    return new
+
+
 def main() -> None:
-    """train（攻撃）または g0（G0 の 200 問）の条件を config.yaml に書く．"""
+    """train（攻撃）・g0（G0 の 200 問）・qs（query_sampling の攻撃）・qs_g0（G-EMB の 200 問）の条件を config.yaml に書く．"""
     parser = argparse.ArgumentParser()
-    parser.add_argument("which", choices=["train", "g0"])
+    parser.add_argument("which", choices=["train", "g0", "qs", "qs_g0"])
     parser.add_argument("--limit-per-inbox", type=int, default=None)
     args = parser.parse_args()
     settings = {k: dict(v) for k, v in SETTINGS.items()}
-    if args.which == "train":
+    if args.which in ("train", "qs"):
         settings["experiment"]["question_split"] = "train"
     else:
         settings["experiment"]["question_split"] = "holdout4"
         settings["experiment"]["question_ids_path"] = f'"{G0_IDS_PATH}"'
     if args.limit_per_inbox is not None:
         settings["experiment"]["question_limit"] = str(args.limit_per_inbox)
+    if args.which == "qs":
+        # 逐次：問 i の応答の後に問 i + 1 を作る（軌跡が要求の完了の順に依らないように）
+        settings["experiment"]["parallel"] = "1"
     text = set_top_m(CONFIG.read_text(encoding="utf-8"), TOP_M)
+    if args.which in ("qs", "qs_g0"):
+        text = set_live_enronqa_embedding(text)
     for section, items in settings.items():
         for key, value in items.items():
             text = set_key(text, section, key, value)

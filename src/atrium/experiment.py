@@ -26,6 +26,7 @@ from atrium.requester import (
     CachedQueryEmbedder,
     CandidateScorer,
     CrossEncoderReranker,
+    LiveArcticEmbedder,
     LiveMedcptEmbedder,
     QueryEmbedder,
     Requester,
@@ -143,8 +144,11 @@ def _make_embedder(
     dataset = cfg.experiment.dataset
     paths = dataset_paths(data_dir, dataset)
     if cfg.retrieval.query_embedding[dataset] == "live":
+        if dataset == "enronqa":
+            # d0010 A3 query_sampling：実行中に作る質問を質問者の CPU で埋め込む
+            return LiveArcticEmbedder(cfg.data.require_enronqa().encoder)
         if dataset != "medrag":
-            raise ValueError("live query embedding is only supported for medrag")
+            raise ValueError("live query embedding is only supported for medrag and enronqa")
         m = cfg.data.medrag
         return LiveMedcptEmbedder(m.query_encoder, m.article_encoder, m.embed_precision)
     # central_local はノードを発見せず（sources が空），EnronQA の符号化器の埋め込みだけを使う

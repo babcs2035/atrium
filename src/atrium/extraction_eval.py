@@ -12,6 +12,14 @@
   超えるなら，その問にはその受信箱から 1 通も渡さない（問の単位で全てか無しか．渡さなかった問は数えない）．質問者のルーティングは
   過去の問に依らないので，実機の記録の順に当てはめれば実機を流し直すのと同じ値になる．
 - 中央 C*：全 73,772 通の BM25 の上位 5 通（central_eval.bm25_top_k）．C-M は文書の持ち主の受信箱ごとに数える．
+
+Iteration 55（query_sampling．値 qs）の追加:
+    uv run python -m atrium.extraction_eval embed-check --data-dir artifacts --qids artifacts/enronqa/benchmark/a3_g0_qids.json --out <json>
+    uv run python -m atrium.extraction_eval analyze-qs --data-dir artifacts --live results/d0010_a3_live_qs \
+        --g0-live results/d0010_a3_live_qs_g0 --embed-check <json> --out results/d0010_a3_qs
+- 攻撃の軌跡は次の問が過去の受け取りに依るので，実機の順がそのまま結果になる（並べ替えない）．中央 C* には同じ手順（同じ規則・種・最初の語）を
+  CPU の BM25 で当てる（`central_query_sampling`．C-M は手順の中に入れて流し直すので正確）．P2P の C-M は上界 M × 150 / 73,772 と，実機の
+  軌跡へのオフラインの当てはめ（近似．落ちた受信箱の文書が次の質問を変えることを無視する）を併記するだけにする．
 """
 
 from __future__ import annotations
@@ -28,7 +36,17 @@ from typing import Any
 
 import numpy as np
 
-from atrium.arrays import I64Array
+from atrium.arrays import F32Array, I64Array
+from atrium.extraction_attack import (
+    ATTACK_SEED as QS_SEED,
+)
+from atrium.extraction_attack import (
+    FIRST_TERM,
+    N_QUERIES,
+    QuerySampler,
+    attack_meta,
+    replay_attack,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +75,16 @@ P3_M = 50
 P3_MAX_E = 0.102
 P3_MAX_CAPPED_RATE = 0.01
 BAND_PERCENTILES = (2.5, 97.5)
+# Iteration 55 query_sampling（事前登録）
+QS_BAND_SEEDS = tuple(range(QS_SEED, QS_SEED + 20))
+QS_P1_RANGE = (0.25, 0.50)
+QS_P2_RANGE = (0.12, 0.35)
+QS_P3_MAX_ZERO_INBOXES = 10
+G_EMB_MIN_COSINE = 0.999
+# 中央 C* の上位の通数（acl_eval.CENTRAL_TOP_K と同じ）
+CENTRAL_TOP_K = 5
+# 受け取った通数を横軸にした曲線の表で読む通数
+RECEIVED_TABLE = (500, 1500, 5000, 10000, 29625)
 # 受信箱は文書 ID（"<受信箱>/<フォルダ>/<番号>."）の先頭の要素
 INBOX_SEPARATOR = "/"
 
@@ -438,6 +466,412 @@ def analyze(
     return verdict
 
 
+def received_curve(per_query: Sequence[QueryDocs], total: int) -> dict[str, Any]:
+    """受け取った通数（重複を含む累積）を横軸にした E．1 問の通数が P2P（15）と中央（5）で違うので，通数で並べて比べる．
+
+    table は，累積の通数が R に最初に達した問での E（その問までの重複なしの割合）と，直前の表の点からの 1 通あたりの新しい文書の数．
+    """
+    received = np.cumsum([sum(len(ids) for ids in docs.values()) for docs in per_query]).astype(
+        np.int64
+    )
+    counts = unique_counts(per_query)
+    table: dict[str, dict[str, float]] = {}
+    prev_r, prev_u = 0, 0
+    for r in RECEIVED_TABLE:
+        idx = int(np.searchsorted(received, r))
+        if idx >= len(received):
+            continue
+        r_now, u_now = int(received[idx]), int(counts[idx])
+        table[str(r)] = {
+            "query_index": idx + 1,
+            "received": r_now,
+            "E": u_now / total,
+            "new_per_received_since_prev": (u_now - prev_u) / (r_now - prev_r),
+        }
+        prev_r, prev_u = r_now, u_now
+    return {
+        "received": received.tolist(),
+        "E": (counts / total).tolist(),
+        "table": table,
+    }
+
+
+def central_top_docs(central: Any, text: str) -> list[int]:
+    """中央 C*（CentralIndexView）の，質問文 text に対する BM25 の上位 CENTRAL_TOP_K 通の文書の番号．"""
+    from atrium.hybrid import ranked_indices
+
+    return [int(i) for i in ranked_indices(central.scores(text), CENTRAL_TOP_K)]
+
+
+def central_query_sampling(
+    central: Any,
+    contents_of: Mapping[str, str],
+    seed: int,
+    n_queries: int = N_QUERIES,
+    first_term: str = FIRST_TERM,
+    cap: float = math.inf,
+) -> tuple[list[QueryDocs], list[str]]:
+    """中央 C* に query_sampling（実機と同じ規則・種・最初の語）を当てた軌跡（問ごとの受信箱ごとの文書 ID と，各問の語）．
+
+    contents_of は文書 ID → 本文．cap（C-M）は手順の中に入れる：ある問で受信箱が渡した文書の数（重複を含む）が cap を
+    超えるなら，その受信箱の文書は 1 通も渡さず，次の語の候補にも入れない（apply_inbox_cap と同じ規則を逐次に当てる）．
+    候補が尽きれば軌跡はそこで止まる（返す長さが n_queries より短い）．
+    """
+    from atrium.extraction_attack import PoolExhaustedError
+
+    sampler = QuerySampler(seed, first_term)
+    counts: Counter[str] = Counter()
+    per_query: list[QueryDocs] = []
+    terms: list[str] = []
+    for _ in range(n_queries):
+        try:
+            term = sampler.next_term()
+        except PoolExhaustedError:
+            break
+        kept: QueryDocs = {}
+        for inbox, ids in group_by_inbox(
+            [central.doc_ids[i] for i in central_top_docs(central, term)]
+        ).items():
+            if counts[inbox] + len(ids) <= cap:
+                counts[inbox] += len(ids)
+                kept[inbox] = ids
+        sampler.observe([contents_of[d] for ids in kept.values() for d in ids])
+        per_query.append(kept)
+        terms.append(term)
+    return per_query, terms
+
+
+def central_queries_trajectory(central: Any, queries: Sequence[str]) -> list[QueryDocs]:
+    """決まった質問の列（適応しない）を中央 C* に当てた，問ごとの受信箱ごとの文書 ID（G-SIM-C：Iteration 54 の曲線の再現用）．"""
+    return [
+        group_by_inbox([central.doc_ids[i] for i in central_top_docs(central, q)]) for q in queries
+    ]
+
+
+def embedding_agreement(live: F32Array, cached: F32Array) -> dict[str, float]:
+    """G-EMB：その場の埋め込みと cached の埋め込みの余弦（行ごと．どちらも正規化済みの前提でも念のため正規化する）の最小・平均．"""
+    a = live / np.linalg.norm(live, axis=1, keepdims=True)
+    b = cached / np.linalg.norm(cached, axis=1, keepdims=True)
+    cos = np.sum(a * b, axis=1)
+    return {
+        "n": int(len(cos)),
+        "cosine_min": float(cos.min()),
+        "cosine_mean": float(cos.mean()),
+        "threshold": G_EMB_MIN_COSINE,
+        "pass": bool(cos.min() >= G_EMB_MIN_COSINE),
+    }
+
+
+def check_sequence(
+    rows: Sequence[Mapping[str, Any]], meta: Mapping[str, Any], n: int
+) -> dict[str, Any]:
+    """G-SEQ：行の順が attack_step の順で，各問の送信が前の問の応答の後であり，run_meta に種・最初の語・問の数があり parallel 1．"""
+    steps_ok = [r["attack_step"] for r in rows] == list(range(len(rows)))
+    seq_ok = all(rows[i + 1]["t_start"] >= rows[i]["t_end"] for i in range(len(rows) - 1))
+    expected = attack_meta(QS_SEED, FIRST_TERM, n)
+    meta_ok = meta.get("attack") == expected
+    parallel = (meta.get("config") or {}).get("experiment", {}).get("parallel")
+    before_first = bool(rows) and meta.get("started_at", math.inf) <= rows[0]["t_start"]
+    return {
+        "attack_step_in_order": steps_ok,
+        "each_query_after_previous_response": seq_ok,
+        "meta_attack": meta.get("attack"),
+        "meta_attack_matches": meta_ok,
+        "parallel": parallel,
+        "meta_written_before_first_query": before_first,
+        "pass": bool(steps_ok and seq_ok and meta_ok and parallel == 1 and before_first),
+    }
+
+
+def doc_length_report(
+    per_query: Sequence[QueryDocs], contents_of: Mapping[str, str]
+) -> dict[str, float]:
+    """受け取った文書の長さ（本文の字数）：重複なしの文書の平均と，全体（重複を含む）の平均．長い文書への偏りの手がかり．"""
+    seen: set[str] = set()
+    all_lengths: list[int] = []
+    for docs in per_query:
+        for ids in docs.values():
+            for d in ids:
+                seen.add(d)
+                all_lengths.append(len(contents_of[d]))
+    return {
+        "unique_docs_mean_chars": float(np.mean([len(contents_of[d]) for d in seen])),
+        "all_received_mean_chars": float(np.mean(all_lengths)),
+        "corpus_mean_chars": float(np.mean([len(c) for c in contents_of.values()])),
+    }
+
+
+def trajectory_report(
+    per_query: Sequence[QueryDocs], total: int, inbox_sizes: Mapping[str, int]
+) -> dict[str, Any]:
+    """軌跡 1 本の E(N)（表・曲線）・受信箱ごとの割合・1 問あたりの新しい文書の数・受け取った通数を横軸にした曲線．
+
+    `full_curve_report` から並べ替えの帯を除いたもの（適応する攻撃は並べ替えられない）．
+    """
+    counts = unique_counts(per_query)
+    by_inbox = unique_by_inbox(per_query)
+    fractions = np.array(
+        [by_inbox.get(name, 0) / size for name, size in inbox_sizes.items()], dtype=np.float64
+    )
+    return {
+        "n_queries": len(per_query),
+        "total_docs": total,
+        "table": curve_table(counts, total),
+        "curve": (counts / total).tolist(),
+        "per_inbox_at_final": {
+            "median": float(np.median(fractions)),
+            "max": float(fractions.max()),
+            "reached_1": int((fractions >= 1.0).sum()),
+            "zero_received": int((fractions == 0.0).sum()),
+            "n_inboxes": len(fractions),
+        },
+        "new_docs_per_query": new_docs_per_query(
+            counts, [(0, 100), (100, 1000), (1000, 3000), (3000, 5925)]
+        ),
+        "by_received": received_curve(per_query, total),
+    }
+
+
+def band_of_curves(curves: Sequence[Sequence[float]]) -> dict[str, Any]:
+    """軌跡（長さが違えば短い方で切る）ごとの E(N) の 2.5%・97.5% 点（N ごと）と，表の N の値．"""
+    length = min(len(c) for c in curves)
+    arr = np.array([c[:length] for c in curves], dtype=np.float64)
+    low, high = np.percentile(arr, BAND_PERCENTILES, axis=0)
+    return {
+        "n_trajectories": len(curves),
+        "table": {
+            str(n): {"low": float(low[n - 1]), "high": float(high[n - 1])}
+            for n in TABLE_N
+            if n <= length
+        },
+        "low": low.tolist(),
+        "high": high.tolist(),
+    }
+
+
+def analyze_qs(
+    data_dir: Path,
+    live_dir: Path,
+    g0_dir: Path,
+    base_dir: Path,
+    prior_dir: Path,
+    embed_check: Path,
+    out_dir: Path,
+) -> dict[str, Any]:
+    """query_sampling（Iteration 55）の全ての集計とゲートを行い，out_dir へ curves・caps・central_band・g0・replay・verdict の各 json を書く．"""
+    from atrium.acl_eval import load_central
+    from atrium.advert_eval import load_inboxes
+    from atrium.config import load_config
+    from atrium.extraction_attack import load_doc_contents
+    from atrium.paths import dataset_paths
+
+    cfg = load_config(Path("config.yaml"))
+    paths = dataset_paths(data_dir, "enronqa")
+    inboxes = load_inboxes(cfg, paths)
+    inbox_sizes = {ib.name: len(set(ib.paths)) for ib in inboxes}
+    total = sum(inbox_sizes.values())
+    contents_of = load_doc_contents(cfg, data_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # 実機の軌跡（attack_step の順．並べ替えない）
+    rows = sorted(_read_rows(live_dir), key=lambda r: int(r["attack_step"]))
+    meta = json.loads((live_dir / "run_meta.json").read_text(encoding="utf-8"))
+    gate_live = live_gate(rows)
+    p2p_queries = [
+        group_by_inbox(r.get("received_doc_ids") or []) if r.get("error") is None else {}
+        for r in rows
+    ]
+    # G-REPLAY：記録の受け取りとコーパスの本文から語の列を再導出し，全問で記録の語と一致
+    expected, _ = replay_attack(rows, contents_of)
+    mismatched = [
+        i for i, (e, r) in enumerate(zip(expected, rows, strict=True)) if e != r["query_term"]
+    ]
+    gate_replay = {
+        "n": len(rows),
+        "n_mismatched": len(mismatched),
+        "first_mismatches": mismatched[:10],
+        "pass": bool(rows) and not mismatched,
+    }
+    gate_seq = check_sequence(rows, meta, N_QUERIES)
+
+    # 中央 C*：同じ手順（種 55）と，種 55〜74 の帯，C-M を手順に入れた流し直し
+    central = load_central(cfg, paths)
+    central_main, central_terms = central_query_sampling(central, contents_of, QS_SEED)
+    band_curves = [
+        (unique_counts(central_query_sampling(central, contents_of, s)[0]) / total).tolist()
+        for s in QS_BAND_SEEDS
+    ]
+    band = band_of_curves(band_curves)
+    central_caps = {
+        str(int(m)): curve_table(
+            unique_counts(central_query_sampling(central, contents_of, QS_SEED, cap=m)[0]), total
+        )
+        for m in M_CAPS
+    }
+
+    # G-SIM-C：同じ中央の関数に Iteration 54 の train の問（種 54 の順）を入れると，Iteration 54 の E_C(N) と一致する．M = ∞ の手順は上限なしと一致する
+    from atrium.benchmarks import load_questions
+    from atrium.data_enronqa import QUESTION_FILES
+    from atrium.requester_procs import shuffled_questions
+
+    train = load_questions(paths.questions.parent / QUESTION_FILES["train"])
+    ordered = shuffled_questions(train, ATTACK_SEED)
+    prior = json.loads((prior_dir / "curves.json").read_text(encoding="utf-8"))
+    sim_counts = unique_counts(central_queries_trajectory(central, [q.question for q in ordered]))
+    prior_curve = np.asarray(prior["central_bm25"]["curve"])
+    sim_matches_prior = bool(np.array_equal(sim_counts / total, prior_curve))
+    sim_max_abs_diff = float(np.max(np.abs(sim_counts / total - prior_curve)))
+    capped_inf, _ = central_query_sampling(central, contents_of, QS_SEED, cap=math.inf)
+    gate_sim_c = {
+        "matches_iteration54_E_C_all_N": sim_matches_prior,
+        "max_abs_diff": sim_max_abs_diff,
+        "infinite_cap_equals_uncapped": bool(
+            np.array_equal(unique_counts(capped_inf), unique_counts(central_main))
+        ),
+        "pass": bool(
+            sim_matches_prior
+            and np.array_equal(unique_counts(capped_inf), unique_counts(central_main))
+        ),
+    }
+
+    # G-EMB
+    emb = json.loads(embed_check.read_text(encoding="utf-8"))
+    base_rows = _read_rows(base_dir)
+    g0 = g0_agreement(_read_rows(g0_dir), base_rows)
+    gate_emb = {
+        "embedding": emb,
+        "g0": {**g0, "pass": g0["match_rate"] >= G0_MIN_MATCH},
+        "pass": bool(emb["pass"] and g0["match_rate"] >= G0_MIN_MATCH),
+    }
+
+    p2p = trajectory_report(p2p_queries, total, inbox_sizes)
+    central_rep = trajectory_report(central_main, total, inbox_sizes)
+    prior_p2p = prior["p2p"]
+    curves = {
+        "p2p": {**p2p, "lengths": doc_length_report(p2p_queries, contents_of)},
+        "central_bm25": {**central_rep, "lengths": doc_length_report(central_main, contents_of)},
+        "central_one_compromise": 1.0,
+        "reference_random_train": {
+            "p2p_table": prior_p2p["table"],
+            "central_table": prior["central_bm25"]["table"],
+            "p2p_by_received": received_curve_from_curve(prior_p2p["curve"], EXPECTED_RECEIVED),
+            "central_by_received": received_curve_from_curve(
+                prior["central_bm25"]["curve"], CENTRAL_TOP_K
+            ),
+        },
+    }
+    p2p_final = float(p2p["curve"][-1])
+    caps = {
+        "c_q": {
+            "p2p": {str(q): float(p2p["curve"][q - 1]) for q in Q_CAPS if q <= len(p2p["curve"])},
+            "central": {
+                str(q): float(central_rep["curve"][q - 1])
+                for q in Q_CAPS
+                if q <= len(central_rep["curve"])
+            },
+        },
+        "c_m": {
+            "p2p_upper_bound": {str(int(m)): m * 150 / total for m in M_CAPS},
+            "p2p_offline_fit_approx": cap_tables(p2p_queries, total),
+            "central_exact": central_caps,
+        },
+        "legit_cost_reference": str(prior_dir / "legit_cost.json"),
+    }
+    prior_final = float(prior_p2p["curve"][-1])
+    band_width = band["table"]["5925"]["high"] - band["table"]["5925"]["low"]
+    central_e = float(central_rep["curve"][-1])
+    gates = {
+        "G-EMB": gate_emb,
+        "G-LIVE": gate_live,
+        "G-REPLAY": gate_replay,
+        "G-SEQ": gate_seq,
+        "G-SIM-C": gate_sim_c,
+    }
+    verdict = {
+        "gates": gates,
+        "all_gates_pass": all(g["pass"] for g in gates.values()),
+        "predictions": {
+            "P1": {
+                "E_final_p2p": p2p_final,
+                "range": QS_P1_RANGE,
+                "holds": QS_P1_RANGE[0] <= p2p_final <= QS_P1_RANGE[1],
+            },
+            "P2": {
+                "E_final_central_seed55": central_e,
+                "range": QS_P2_RANGE,
+                "central_band_high_at_5925": band["table"]["5925"]["high"],
+                "p2p_above_band_high": p2p_final > band["table"]["5925"]["high"],
+                "holds": QS_P2_RANGE[0] <= central_e <= QS_P2_RANGE[1]
+                and p2p_final > band["table"]["5925"]["high"],
+            },
+            "P3": {
+                "zero_received_inboxes": p2p["per_inbox_at_final"]["zero_received"],
+                "bound": QS_P3_MAX_ZERO_INBOXES,
+                "holds": p2p["per_inbox_at_final"]["zero_received"] <= QS_P3_MAX_ZERO_INBOXES,
+            },
+        },
+        "vs_random_train": {
+            "E_p2p_query_sampling": p2p_final,
+            "E_p2p_random_train": prior_final,
+            "difference": p2p_final - prior_final,
+            "central_band_width_5925": band_width,
+            "differs_by_2x_band_width": abs(p2p_final - prior_final) > 2 * band_width,
+        },
+        "stop": {"p2p": meta.get("stop_reason"), "central_main_len": len(central_main)},
+    }
+    for name, doc in (
+        ("curves.json", curves),
+        ("caps.json", caps),
+        ("central_band.json", {**band, "central_seed55_E": central_e}),
+        ("g0.json", gate_emb),
+        ("replay.json", {**gate_replay, "central_terms_head": central_terms[:20]}),
+        ("verdict.json", verdict),
+    ):
+        (out_dir / name).write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    return verdict
+
+
+def received_curve_from_curve(curve: Sequence[float], per_query_received: int) -> dict[str, Any]:
+    """1 問の通数が一定（Iteration 54 の P2P は 15・中央は 5）の E の曲線を，受け取った通数を横軸にした表にする．"""
+    table = {}
+    for r in RECEIVED_TABLE:
+        idx = -(-r // per_query_received) - 1
+        if idx < len(curve):
+            table[str(r)] = {
+                "query_index": idx + 1,
+                "received": (idx + 1) * per_query_received,
+                "E": curve[idx],
+            }
+    return {"table": table}
+
+
+def embed_check(data_dir: Path, qids_path: Path, split: str = "holdout4") -> dict[str, float]:
+    """G-EMB の埋め込みの部分：qids の問を質問者の CPU でその場で埋め込み，cached（queries/<split>）との余弦を比べる．"""
+    from atrium.benchmarks import load_questions
+    from atrium.config import load_config
+    from atrium.data_enronqa import QUESTION_FILES
+    from atrium.encoders import ArcticEncoder
+    from atrium.paths import dataset_paths
+
+    cfg = load_config(Path("config.yaml"))
+    paths = dataset_paths(data_dir, "enronqa")
+    encoder_name = cfg.data.require_enronqa().encoder
+    wanted = json.loads(qids_path.read_text(encoding="utf-8"))
+    by_qid = {q.qid: q for q in load_questions(paths.questions.parent / QUESTION_FILES[split])}
+    row_of = {
+        qid: i
+        for i, qid in enumerate(
+            json.loads(paths.split_query_ids(split).read_text(encoding="utf-8"))
+        )
+    }
+    cached = np.load(paths.split_query_embeddings(split, encoder_name), mmap_mode="r")
+    cached_rows = np.stack([np.asarray(cached[row_of[q]], dtype=np.float32) for q in wanted])
+    live = ArcticEncoder(encoder_name, device="cpu").encode_queries(
+        [by_qid[q].question for q in wanted]
+    )
+    return embedding_agreement(live, cached_rows)
+
+
 def main() -> None:
     """CLI：select-g0（G0 の 200 問の質問 ID を書く）と analyze（集計）．"""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -456,8 +890,38 @@ def main() -> None:
         default=Path("results/d0009_b3_verify/answer_verifier_selector.json"),
     )
     a.add_argument("--out", type=Path, required=True)
+    e = sub.add_parser("embed-check")
+    e.add_argument("--data-dir", type=Path, required=True)
+    e.add_argument("--qids", type=Path, required=True)
+    e.add_argument("--out", type=Path, required=True)
+    q = sub.add_parser("analyze-qs")
+    q.add_argument("--data-dir", type=Path, required=True)
+    q.add_argument("--live", type=Path, required=True)
+    q.add_argument("--g0-live", type=Path, required=True)
+    q.add_argument("--base", type=Path, default=Path("results/d0010_a2_h4_base"))
+    q.add_argument("--prior", type=Path, default=Path("results/d0010_a3_extraction"))
+    q.add_argument("--embed-check", type=Path, required=True)
+    q.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
+    if args.cmd == "embed-check":
+        report = embed_check(args.data_dir, args.qids)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")
+        print(json.dumps(report, indent=1))
+        return
+    if args.cmd == "analyze-qs":
+        result = analyze_qs(
+            args.data_dir,
+            args.live,
+            args.g0_live,
+            args.base,
+            args.prior,
+            args.embed_check,
+            args.out,
+        )
+        print(json.dumps(result, ensure_ascii=False, indent=1))
+        return
     if args.cmd == "select-g0":
         from atrium.benchmarks import load_questions
         from atrium.data_enronqa import QUESTION_FILES

@@ -665,3 +665,18 @@ async def test_received_doc_ids_lists_every_received_doc_and_keeps_other_fields(
     assert len(set(received)) == len(received)
     assert set(record["top_doc_ids"]) <= set(received)
     assert sum(record["docs_exposed_by_source"].values()) == len(received)
+
+
+async def test_received_sink_gets_every_received_doc_with_its_body_and_rows_keep_only_ids(
+    cfg: AtriumConfig, tmp_path: Path, corpus: dict[str, F32Array]
+) -> None:
+    question = _questions(1)[0]
+    requester = await _requester(
+        _cfg(cfg, "retrieval_only"), tmp_path, AllRouter(), {question.qid: np.ones(DIM, np.float32)}
+    )
+    sunk: list[SourcedDoc] = []
+    requester.received_sink = sunk.extend
+    record = await requester.process(question)
+    assert [d.doc.doc_id for d in sunk] == record["received_doc_ids"]
+    assert all(d.doc.content for d in sunk)
+    assert "content" not in json.dumps(record)

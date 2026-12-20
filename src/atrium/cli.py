@@ -9,6 +9,7 @@
     freshness-run             新しいメールが答えに使えるようになるまでの時間を実機で測る（EnronQA．p0007 I5．質問者のコンテナ）
     join-run                  途中で加わるデバイスが答えに加わるまでの時間を P2P と中央で比べる（EnronQA．p0007 I7．質問者のコンテナ）
     failure-run               k 台の停止・コンテナの停止と再開・中央の再起動で，答えられる割合の時間積分を比べる（EnronQA．p0007 I6．質問者のコンテナ）
+    extraction-attack         受け取った文書の語から 1 語の質問を作る抽出の攻撃を逐次に流す（EnronQA．d0010 A3 query_sampling．質問者のコンテナ）
     freshness-accuracy        freshness-run の新しいメールについての質問の正答率を条件ごとに出す（採点の後．p0007 I5．操作端末）
     data {medrag,feb4rag} STEP   データ中継点での準備（コンテナ内）
     embed-plan                MedRAG の埋め込みを複数の GPU で分担する表を作る（コンテナ内）
@@ -243,6 +244,26 @@ def cmd_run(args: argparse.Namespace, cfg: AtriumConfig) -> int:
             requester_count=args.requester_count,
             requester_host=args.requester_host,
             start_at=args.start_at,
+        )
+    )
+    return 2 if failures else 0
+
+
+def cmd_extraction_attack(args: argparse.Namespace, cfg: AtriumConfig) -> int:
+    """query_sampling の攻撃（d0010 A3）．1 問でも失敗すれば終了コード 2 を返す（結果は残す）．"""
+    reject_peer_health(cfg, "extraction-attack")
+    from atrium.extraction_attack import ATTACK_SEED, FIRST_TERM, N_QUERIES, run_attack
+
+    failures = asyncio.run(
+        run_attack(
+            cfg,
+            Path(args.data_dir),
+            Path(args.placement),
+            Path(args.out_dir),
+            args.ollama_url,
+            n_queries=N_QUERIES if args.n_queries is None else args.n_queries,
+            seed=ATTACK_SEED if args.seed is None else args.seed,
+            first_term=FIRST_TERM if args.first_term is None else args.first_term,
         )
     )
     return 2 if failures else 0
@@ -1888,6 +1909,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="全ての問の行に qid（答えた行は選んだ受信箱も）を残す（既定は残さない）",
     )
     p.set_defaults(func=cmd_failure_run)
+
+    p = sub.add_parser(
+        "extraction-attack",
+        help="受け取った文書の語から 1 語の質問を作る抽出の攻撃を逐次に流す（d0010 A3 query_sampling）",
+    )
+    p.add_argument("--data-dir", required=True)
+    p.add_argument("--placement", required=True)
+    p.add_argument("--out-dir", required=True, help="同じ場所を指定すると中断した攻撃を再開する")
+    p.add_argument("--ollama-url", default="http://localhost:11434")
+    p.add_argument("--n-queries", type=int, help="質問の数（既定 5925．smoke は 20）")
+    p.add_argument("--seed", type=int, help="語の選択の乱数の種（既定 55）")
+    p.add_argument("--first-term", help="最初の質問の語（既定 meeting）")
+    p.set_defaults(func=cmd_extraction_attack)
 
     p = sub.add_parser(
         "freshness-accuracy", help="freshness-run の新しいメールについての質問の正答率（採点の後）"

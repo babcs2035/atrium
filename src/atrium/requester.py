@@ -26,7 +26,7 @@ import sys
 import threading
 import time
 from collections import Counter, defaultdict
-from collections.abc import Coroutine, Sequence
+from collections.abc import Callable, Coroutine, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -305,6 +305,22 @@ class LiveMedcptEmbedder:
         return {self._name: self._encoder.encode_queries([question.question])[0]}
 
 
+class LiveArcticEmbedder:
+    """arctic-embed-m のクエリ側で，質問者の CPU がその場で埋め込む（d0010 A3 query_sampling．実行中に作る質問には事前計算の埋め込みが無い）．"""
+
+    def __init__(self, encoder_name: str) -> None:
+        """モデルを CPU に読み込む（GPU は使わない．運用ルール 8．revision は hf_revisions の固定と同じ）．"""
+        from atrium.encoders import ArcticEncoder
+
+        self._encoder = ArcticEncoder(encoder_name, device="cpu")
+        self._name = encoder_name
+
+    def embed(self, question: Question) -> dict[str, F32Array]:
+        """質問文を同梱のプロンプト "query" 付きで埋め込む（cached の作りと同じ．正規化済み）．"""
+        # 同時に呼ばれないことは Requester._embed のロックが保証する
+        return {self._name: self._encoder.encode_queries([question.question])[0]}
+
+
 def sigmoid_scores(logits: Sequence[float] | F32Array) -> list[float]:
     """logits を float64 で Sigmoid にかけた得点の列（CrossEncoder の num_labels 1 の既定の活性化と同じ式）．"""
     x = np.asarray(logits, dtype=np.float64).reshape(-1)
@@ -553,6 +569,8 @@ class Requester:
     tolerate_node_failures: bool = False
     # d0010 F1（experiment.acl_filter=sender_recipient）：質問 ID → 質問者の権限．None なら権限で絞らない（従来どおり．要求にも載せない）
     acl_viewers: dict[str, Viewer] | None = None
+    # d0010 A3 query_sampling：受け取った全文書（統合前．本文つき）を攻撃の駆動の側へ渡す．結果の行には本文を書かない．None なら何もしない
+    received_sink: Callable[[Sequence[SourcedDoc]], None] | None = None
     _embed_lock: threading.Lock = field(default_factory=threading.Lock)
     # experiment.central_generation=gpu_nodes：次に生成を頼む GPU のノードの番号（ラウンドロビン．イベントループの中だけで進める）
     _next_generator: int = 0
@@ -758,6 +776,8 @@ class Requester:
         record["snippets_exposed"] = len(received)
         # d0010 A3：受け取った全文書の ID（統合前．受信箱の順）．抽出の攻撃で質問者が集める重複なしの文書を数える
         record["received_doc_ids"] = [d.doc.doc_id for d in received]
+        if self.received_sink is not None:
+            self.received_sink(received)
         # p0004 §8.4：持ち主のデバイスの外に出た本文の数（データ源ごと）と，クエリを受け取ったデバイスの数
         record["docs_exposed_by_source"] = dict(Counter(d.source for d in received))
         record["query_recipients"] = len({self._url_of_shard[s["shard_id"]] for _, s in results})

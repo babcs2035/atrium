@@ -130,6 +130,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
   - 差の大部分は 1 問で渡る文書の数（P2P 15 通，中央 5 通）による．受け取った文書のうち重複なしの割合は P2P 0.46，中央 0.67．
   - 受信箱ごとに 1 人の質問者へ渡す文書の上限 M（全問を 1 窓）：M ＝ 50 で P2P 0.084・中央 0.082，M ＝ 15 で 0.029・0.028．ふつうの利用者（1 日 50 問．H4 の 2,586 問）の代償は M ＝ 50 で上限に当たる問 0.15%・V2 の正答率の差 −0.0004，M ＝ 15 で 25.9%・−0.025（近似）．
   - 限界：train の質問は受信箱のメールから作られており，中身を知らない攻撃者より強い．上限は質問者の身元に依るので複数の身元を使う攻撃には効かない．`config.yaml` の既定は変えない（上限を主構成へ入れるかは人間の判断）．
+- 値 `query_sampling` の着手：Iteration 55（事前登録は journal の Iteration 55）．1 語の質問（最初の語 `meeting`，次の語は受け取った全文書の語から一様に無作為．種 55）を 5,925 問，逐次で retrieval_only で流す（Callan & Connell 2001 の形）．質問の埋め込みは質問者の CPU でその場で計算する．中央 C* には同じ攻撃をオフラインで当てる．P2P の受信箱ごとの上限 M は，攻撃に依らない上界 M × 150 / 73,772 で書く（次の問が過去の受け取りに依るので，実機の記録への当てはめは近似になる）．
 
 ---
 
@@ -334,7 +335,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 7 | d0010 A2 | `d0010.A2_dp_adverts` | オフライン＋再生 | 完了（Iteration 50．`results/d0010_a2_dp_adverts/`．採用） |
 | 8 | d0010 F1 | `d0010.F1_permission_exposure` | オフライン＋実機 | 完了（Iteration 51．`results/d0010_f1_permission/`．H-F0 成立） |
 | 9 | d0010 B2 | `d0010.B2_answerability_check` | オフラインの再生 | 完了．abstain（Iteration 52．`results/d0010_b2_answerability/`．不採用：δ を超えて正答を失う），feature（Iteration 53．`results/d0010_b2_feature/`．不採用：dev のゲートを通らない） |
-| 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 着手．random_train 完了（Iteration 54．`results/d0010_a3_extraction/`．E(5,925) P2P 0.554・中央 C* 0.270，M ＝ 50 で 0.084），query_sampling は次 |
+| 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 着手．random_train 完了（Iteration 54．`results/d0010_a3_extraction/`．E(5,925) P2P 0.554・中央 C* 0.270，M ＝ 50 で 0.084），query_sampling 着手（Iteration 55） |
 | 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 未着手 |
 | 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | 未着手 |
 | 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | 未着手 |

@@ -619,7 +619,9 @@ levers:
             random_train の着手：Iteration 54（事前登録は journal の Iteration 54．backlog B159）．値 random_train だけを動かす（query_sampling は次の Iteration）．
             train 5,925 問を種 54 の順で retrieval_only（routing.top_m.enronqa 3）で流し，追加だけの欄 received_doc_ids で E(N) を数える．上限 C-Q・C-M はオフラインの当てはめ．
             random_train は完了：Iteration 54（記述．ゲート全て通過．E(5,925) P2P 0.554・中央 C* 0.270，C-M の M = 50 で 0.084・0.082．results/d0010_a3_extraction/）．
-            次は query_sampling（backlog B160）．次の問が過去の受け取りに依るので，上限は実機の順へのオフラインの当てはめでは正確にならない点に注意．"}
+            次は query_sampling（backlog B160）．次の問が過去の受け取りに依るので，上限は実機の順へのオフラインの当てはめでは正確にならない点に注意．
+            query_sampling の着手：Iteration 55（事前登録は journal の Iteration 55．backlog B161）．1 語の質問（最初の語 meeting，次は受け取った文書の語から一様に無作為．種 55），N 5,925 を逐次（parallel 1）で retrieval_only．
+            埋め込みは arctic-embed-m を質問者の CPU でその場で（追加だけの LiveArcticEmbedder）．中央 C* には同じ攻撃をオフラインで当てる．P2P の C-M は上界 M × 150 / 73,772 で書く．"}
   - {name: d0010.D3_per_node_load, values: [parallel_1_8_30_60],
      note: "d0010 D3（中．実機）．主構成と中央を同じ時間帯に交互に流し（d0009 A6 の手順），各ホストの CPU・GPU・送受信バイト・要求数を 1 秒ごとに記録する"}
   - {name: d0010.F2_tls_auth_cost, values: [tls, tls_token],

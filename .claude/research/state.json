@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 54,
-  "iteration_name": "質問を繰り返して受け取れる文書の割合を測り，質問者ごとの上限で抑える",
-  "phase": "evaluate",
+  "iteration": 55,
+  "iteration_name": "受け取った文書の語で次の質問を作り，集められる文書の割合を測る",
+  "phase": "execute",
   "status": "running",
-  "current_lever": "d0010.A3_extraction_attack=random_train",
-  "experiment_dir": "results/d0010_a3_live_train",
-  "experiment_deadline": 1797802657,
+  "current_lever": "d0010.A3_extraction_attack=query_sampling",
+  "experiment_dir": null,
+  "experiment_deadline": null,
   "updated_at": 1797788583,
-  "last_slack_ts": "1797785541.136859",
-  "iteration_thread_ts": "1797785919.682069",
+  "last_slack_ts": "1797788627.961079",
+  "iteration_thread_ts": "1797789012.161269",
   "notion_toggle_created": true,
-  "last_commit": "a40a4bd"
+  "last_commit": "04757e4"
 }
