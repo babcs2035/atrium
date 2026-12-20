@@ -324,8 +324,11 @@ def analyze_run(run_dir: Path, kind: str, par: int, hosts: list[str]) -> dict[st
     }
 
     e2e = [r["timings"]["e2e_s"] for r in ok]
-    in_win = [r for r in ok if w0 <= r["t_end"] <= w1]
+    # 窓の処理量 X_W は，窓の中で始まった問（t_start が [w0, w1)）の数 ÷ 窓の長さ．Little の法則の確かめ（G-LITTLE）も同じ問の集合の平均の e2e を使う
+    # （窓の中で終わった問で数えると，窓の終わりをまたぐ遅い問が除かれて平均の e2e が短く出る．X_W_end は参考に併記する）
+    in_win = [r for r in ok if w0 <= r["t_start"] < w1]
     x_w = len(in_win) / max(w1 - w0, 1e-9)
+    x_w_end = sum(1 for r in ok if w0 <= r["t_end"] <= w1) / max(w1 - w0, 1e-9)
     stages = {
         k: statistics.median([r["timings"][k] for r in ok if k in r["timings"]])
         for k in ("probe_s", "route_s", "retrieve_s", "generate_s")
@@ -394,6 +397,7 @@ def analyze_run(run_dir: Path, kind: str, par: int, hosts: list[str]) -> dict[st
         "wall_s": t_last - t_first,
         "X": n_ok / (t_last - t_first),
         "X_W": x_w,
+        "X_W_end": x_w_end,
         "e2e_s": {
             "p50": percentile(e2e, 0.5),
             "p95": percentile(e2e, 0.95),
