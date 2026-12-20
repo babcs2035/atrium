@@ -124,6 +124,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 実機：retrieval_only で生成は流さない（運用ルール 13 の「新しい測定は実機」に合わせる）．文書の受け渡しだけを数える．
 - 費用：2〜3 日．
 - 倫理：攻撃は自分たちのクラスタと公開データの中に限る．
+- 着手：Iteration 54（事前登録は journal の Iteration 54）．値 `random_train` だけを動かす（`query_sampling` は次の Iteration）．train の 5,925 問を種 54 の順で retrieval_only（選ぶ受信箱 3）で流し，受け取った文書の ID を追加だけの欄 `received_doc_ids` に残す．質問者ごとの質問の数の上限 Q と受信箱ごとの文書の上限 M は，実機の記録の順にオフラインで当てはめる（ルーティングが過去の問に依らないので露出は正確）．
 
 ---
 
@@ -328,7 +329,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 7 | d0010 A2 | `d0010.A2_dp_adverts` | オフライン＋再生 | 完了（Iteration 50．`results/d0010_a2_dp_adverts/`．採用） |
 | 8 | d0010 F1 | `d0010.F1_permission_exposure` | オフライン＋実機 | 完了（Iteration 51．`results/d0010_f1_permission/`．H-F0 成立） |
 | 9 | d0010 B2 | `d0010.B2_answerability_check` | オフラインの再生 | 完了．abstain（Iteration 52．`results/d0010_b2_answerability/`．不採用：δ を超えて正答を失う），feature（Iteration 53．`results/d0010_b2_feature/`．不採用：dev のゲートを通らない） |
-| 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 未着手 |
+| 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 着手（Iteration 54．値 random_train） |
 | 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 未着手 |
 | 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | 未着手 |
 | 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | 未着手 |

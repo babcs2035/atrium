@@ -756,6 +756,8 @@ class Requester:
         received = [d for docs, _ in results for d in docs]
         record["bytes_received"] = sum(s["bytes"] for _, s in results)
         record["snippets_exposed"] = len(received)
+        # d0010 A3：受け取った全文書の ID（統合前．受信箱の順）．抽出の攻撃で質問者が集める重複なしの文書を数える
+        record["received_doc_ids"] = [d.doc.doc_id for d in received]
         # p0004 §8.4：持ち主のデバイスの外に出た本文の数（データ源ごと）と，クエリを受け取ったデバイスの数
         record["docs_exposed_by_source"] = dict(Counter(d.source for d in received))
         record["query_recipients"] = len({self._url_of_shard[s["shard_id"]] for _, s in results})

@@ -650,3 +650,18 @@ async def test_gold_context_answers_from_the_gold_email_alone(cfg: AtriumConfig)
     assert record["n_shards_queried"] == 0
     assert record["final_answer"] == "ok"
     assert len(seen) == 1 and "GOLD-BODY" in seen[0]
+
+
+async def test_received_doc_ids_lists_every_received_doc_and_keeps_other_fields(
+    cfg: AtriumConfig, tmp_path: Path, corpus: dict[str, F32Array]
+) -> None:
+    """received_doc_ids は統合前に受け取った全文書の ID（snippets_exposed と同じ数）で，top_doc_ids はその部分集合（d0010 A3）．"""
+    question = _questions(1)[0]
+    vectors = {question.qid: np.ones(DIM, dtype=np.float32)}
+    requester = await _requester(_cfg(cfg, "retrieval_only"), tmp_path, AllRouter(), vectors)
+    record = await requester.process(question)
+    received = record["received_doc_ids"]
+    assert len(received) == record["snippets_exposed"] == 3 * K_RET
+    assert len(set(received)) == len(received)
+    assert set(record["top_doc_ids"]) <= set(received)
+    assert sum(record["docs_exposed_by_source"].values()) == len(received)

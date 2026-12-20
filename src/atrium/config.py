@@ -116,9 +116,13 @@ class ExperimentConfig(_Strict):
     # holdout3：holdout3_questions.jsonl（同じ並べ替えの 61〜80 番目．判定専用．EnronQA のみ．d0009 B3_inbox_context_live）／
     # holdout4：holdout4_questions.jsonl（同じ並べ替えの 81〜100 番目．判定専用．EnronQA のみ．d0010 A2・F1）．
     # question_limit は選んだ分割の中で各問題集（EnronQA は受信箱）の先頭からの数
+    # train：train_questions.jsonl（攻撃者が流す質問．d0010 A3．クエリ埋め込みは既存の queries/ にある．EnronQA のみ）
     question_split: Literal[
-        "test", "dev", "holdout", "holdout2", "holdout_q", "holdout3", "holdout4"
+        "test", "dev", "train", "holdout", "holdout2", "holdout_q", "holdout3", "holdout4"
     ] = "test"
+    # 流す質問を，この JSON（質問 ID の配列．データセットのディレクトリからの相対パス）にある質問だけにする（d0010 A3 の G0 の 200 問）．
+    # null は絞らない（従来）
+    question_ids_path: str | None = None
     parallel: int = Field(default=4, ge=1)
     seed: int = 12
     # 質問者の HTTP 接続の持ち方（Iteration 5）．shared：全ノードで 1 つの池（上限 512．従来の挙動）／

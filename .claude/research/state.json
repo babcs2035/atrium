@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 53,
-  "iteration_name": "答えの有無の得点を V2 の特徴量に足して回答の選択に使う",
-  "phase": "evaluate",
+  "iteration": 54,
+  "iteration_name": "質問を繰り返して受け取れる文書の割合を測り，質問者ごとの上限で抑える",
+  "phase": "execute",
   "status": "running",
-  "current_lever": "d0010.B2_answerability_check=feature",
+  "current_lever": "d0010.A3_extraction_attack=random_train",
   "experiment_dir": null,
   "experiment_deadline": null,
   "updated_at": 1797784296,
-  "last_slack_ts": "1797784554.664839",
-  "iteration_thread_ts": "1797784935.929899",
+  "last_slack_ts": "1797785541.136859",
+  "iteration_thread_ts": "1797785919.682069",
   "notion_toggle_created": true,
-  "last_commit": "22a499b"
+  "last_commit": "a40a4bd"
 }

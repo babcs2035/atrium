@@ -17,6 +17,19 @@
 
 ---
 
+## B159 [auto-decided 2026-12-21] Iteration 54（d0010 A3）の事前登録で，動かす値を `random_train` だけにし，上限の対策を実機の記録へのオフラインの当てはめで数えると決めた
+- 状況: Iteration 54 の phase 1．B158 (b) が，A3 の 2 つの値のうち 1 Iteration で動かす値と，運用ルール 20・14 の扱いを事前登録で決めるよう求めた．
+- 自動選択:
+  (1) **値は `random_train` だけ**．train の 5,925 問（埋め込み済み）を種 54 の順で，主構成の取得の部分のまま `retrieval_only`（`routing.top_m.enronqa: 3`）で 1 回流す．`query_sampling` は次の Iteration．
+  (2) **受け取った 15 通の ID を残す追加だけの欄** `received_doc_ids`（`requester.py` の `_snippets`）．今の記録は統合後の上位 5 通しか残さない．
+  (3) **対策 C-Q（質問の数の上限）・C-M（受信箱ごとに 1 人の質問者へ渡す文書の上限．問の単位で全てか無しか）はオフラインの当てはめ**．ふつうの利用者の代償は H4 の既存の記録（`d0010_a2_h4_base`・`_V2`）の近似で出し，GPU の新しい呼び出しはしない．
+  (4) ゲートは G-LIVE・G0（H4 の 200 問で主構成の選択と文脈の ID が 98% 以上一致）・G-SIM．通れば値 `random_train` を完了（記述）．
+- 根拠: `query_sampling` は質問を実行中に作って埋め込む経路が要り，1 Iteration の変更を 2 つにする．質問者のルーティングは過去の問に依らないので，上限を当てはめた露出は実機を流し直した値と同じになり，上限の値ごとに実機を流す必要が無い．攻撃は自分たちのクラスタと公開データ（EnronQA）の中で，生成をしないので GPU を使わない（運用ルール 14・20）．
+- 要レビュー（可逆）:
+  (a) 上限の代償の正答率は近似（落ちた候補を除いて V2 の確率が最大の候補を選ぶ．1 問の中の標準化は 3 候補のまま）．上限を主構成へ入れるかを決めるなら，再生で測り直す必要がある．
+  (b) ふつうの利用者の 1 日の問の数 r ∈ {10, 50} と，攻撃者が全問を 1 つの窓で流す想定は仮定で，実データの根拠は無い．
+  (c) tavily の検索は auto mode の分類器に拒否された（[Undermining Oversight]）．journal の (2) の文献（Callan & Connell 2001，Zeng ら 2024，Qi ら 2024，RAG-Thief，Pirates of the RAG，Tramèr ら 2016）は記憶に基づき，原典で確かめていない．報告書に引く前に確かめる．
+
 ## B158 [auto-decided 2026-12-21] Iteration 53（d0010 B2・値 feature）は「不採用（dev のゲートを通らない）」．G0 の H4 の 1 問のずれは sanitize が原因で結論に影響しない．次は `d0010.A3_extraction_attack` とし，Iteration 54 とする
 - 状況: Iteration 53 の phase 3．rc-evaluator が `b2f_verdict.py` を使わない使い捨てのスクリプト（標準化・`GroupKFold(5)`・ロジスティック回帰・選択・McNemar・ブートストラップを自前で書いた）で dev を数え直し，V2 2,153・V2a 2,154・V2a_raw 2,152，b : c ＝ 4 : 3，選択が替わった問 64，差の区間 [−0.0014, +0.0020] が `dev.json` と一致した．a の列は `answerability_features.jsonl` と 8,844 候補で一致．候補の AUROC と a の係数は `dev.json` の値のまま（数え直していない）．
 - 自動選択:

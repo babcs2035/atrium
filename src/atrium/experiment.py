@@ -297,6 +297,10 @@ async def run_experiment(
         # d0010 F1：質問者の表（acl_roles_path）にある質問だけを流す（表の質問者の権限で絞るため）
         acl_roles = load_roles(paths.root / cfg.experiment.acl_roles_path)
         all_questions = [q for q in all_questions if q.qid in acl_roles]
+    if cfg.experiment.question_ids_path is not None:
+        # d0010 A3：質問 ID の表（question_ids_path）にある質問だけを流す
+        wanted = set(json.loads((paths.root / cfg.experiment.question_ids_path).read_text("utf-8")))
+        all_questions = [q for q in all_questions if q.qid in wanted]
     out_dir.mkdir(parents=True, exist_ok=True)
     # 複数のプロセスで流した前回の実行が途中で落ちていれば，プロセスごとの結果を先にまとめる
     merge_part_files(out_dir / RESULTS)
