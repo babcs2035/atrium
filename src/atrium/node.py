@@ -43,10 +43,12 @@ from fastapi import Depends, FastAPI, Request, params
 from fastapi.responses import JSONResponse
 
 from atrium import llm, prompts
-from atrium.arrays import F32Array
+from atrium.acl import Viewer
+from atrium.arrays import BoolArray, F32Array
 from atrium.config import AtriumConfig, DatasetName, load_config
 from atrium.cpu_stat import read_cgroup_cpu_s, read_device_cpu
 from atrium.protocol import (
+    AclRetrieveRequest,
     AddDocsRequest,
     AddDocsResponse,
     AnswerFeatures,
@@ -68,7 +70,6 @@ from atrium.protocol import (
     ProbeResponse,
     Problem,
     ProfileResponse,
-    RetrieveRequest,
     RetrieveResponse,
     ShardProfile,
     SummaryRequest,
@@ -344,15 +345,48 @@ def create_app(
             raise NodeError(404, "Unknown shard", f"this node does not hold shard {shard_id!r}")
         return stores[shard_id]
 
+    def allowed_of(
+        store: ShardStore, viewer_inbox: str | None, viewer_addresses: list[str] | None
+    ) -> BoolArray | None:
+        """d0010 F1：要求の質問者の権限で，このシャードの見てよい行を求める．acl_filter=none では viewer の欄を拒否し，
+        sender_recipient では viewer の欄の無い要求を拒否する（権限の確認を黙って飛ばさない）．"""
+        if cfg.experiment.acl_filter == "none":
+            if viewer_inbox is not None or viewer_addresses is not None:
+                raise NodeError(
+                    400, "Invalid request", "viewer fields require experiment.acl_filter"
+                )
+            return None
+        if viewer_inbox is None or viewer_addresses is None:
+            raise NodeError(
+                400,
+                "Invalid request",
+                "experiment.acl_filter requires viewer_inbox and viewer_addresses",
+            )
+        if not isinstance(store, FaissShardStore):
+            raise NodeError(400, "Unsupported shard", "only faiss shards support the viewer ACL")
+        viewer = Viewer(viewer_inbox, frozenset(viewer_addresses))
+        return store.allowed_rows(viewer)
+
     def search(
         store: ShardStore,
         k: int,
         embedding: list[float] | None,
         query_id: str | None,
         query_text: str | None,
+        allowed: BoolArray | None = None,
     ) -> list[RetrievedDoc]:
         try:
-            return store.search(k=k, embedding=embedding, query_id=query_id, query_text=query_text)
+            if allowed is None:
+                return store.search(
+                    k=k, embedding=embedding, query_id=query_id, query_text=query_text
+                )
+            return store.search(
+                k=k,
+                embedding=embedding,
+                query_id=query_id,
+                query_text=query_text,
+                allowed=allowed,
+            )
         except (ValueError, KeyError) as exc:
             # 入力の不整合（次元違い・未知の要求 ID）は呼び出し元の誤りとして 400 で返す
             raise NodeError(400, "Invalid retrieval request", str(exc)) from exc
@@ -414,12 +448,14 @@ def create_app(
 
     # FAISS の検索は CPU を使う同期処理なので，def のまま FastAPI のスレッドプールで動かす
     @app.post("/v1/retrieve", dependencies=up_only)
-    def retrieve(req: RetrieveRequest) -> RetrieveResponse:
+    def retrieve(req: AclRetrieveRequest) -> RetrieveResponse:
         start = time.perf_counter()
         if cfg.retrieval.fusion == "rrf" and req.query_text is None:
             # 質問者が query_text を付け忘れると，黙って密ベクトルのみの検索になるので拒否する
             raise NodeError(400, "Invalid retrieval request", "fusion=rrf requires query_text")
-        docs = search(store_of(req.shard_id), req.k, req.embedding, req.query_id, req.query_text)
+        store = store_of(req.shard_id)
+        allowed = allowed_of(store, req.viewer_inbox, req.viewer_addresses)
+        docs = search(store, req.k, req.embedding, req.query_id, req.query_text, allowed)
         return RetrieveResponse(
             shard_id=req.shard_id,
             docs=[
@@ -441,8 +477,12 @@ def create_app(
             raise NodeError(400, "Invalid probe request", "topk needs bm25")
         for shard_id in req.shard_ids:
             store = store_of(shard_id)
+            allowed = allowed_of(store, req.viewer_inbox, req.viewer_addresses)
+            if allowed is not None and not allowed.any():
+                # d0010 F1：質問者が見てよい文書が 1 通も無い受信箱は，probe に答えない（候補にならない）
+                continue
             # topk（d0009 B3）の応答の先頭は従来の最高の内積と同じ値（検索の結果の先頭）
-            docs = search(store, req.topk or 1, req.embedding, None, None)
+            docs = search(store, req.topk or 1, req.embedding, None, None, allowed)
             scores[shard_id] = docs[0].score if docs else float("-inf")
             if req.topk is not None:
                 dense_topk[shard_id] = [d.score for d in docs]
@@ -451,7 +491,11 @@ def create_app(
                 if not isinstance(store, FaissShardStore):
                     raise NodeError(400, "Invalid probe request", "bm25 needs a faiss shard")
                 try:
-                    bm25[shard_id] = store.probe_bm25(req.bm25.idf, req.bm25.avg_doc_len)
+                    bm25[shard_id] = (
+                        store.probe_bm25(req.bm25.idf, req.bm25.avg_doc_len)
+                        if allowed is None
+                        else store.probe_bm25(req.bm25.idf, req.bm25.avg_doc_len, allowed)
+                    )
                     if req.topk is not None:
                         bm25_topk[shard_id] = store.probe_bm25_topk(
                             req.bm25.idf, req.bm25.avg_doc_len, req.topk
@@ -479,7 +523,11 @@ def create_app(
         ):
             return None, None
         maxima = [
-            s.fusion_maxima(req.embedding, req.question)
+            s.fusion_maxima(
+                req.embedding,
+                req.question,
+                allowed_of(s, req.viewer_inbox, req.viewer_addresses),
+            )
             for s in stores
             if isinstance(s, FaissShardStore)
         ]
@@ -491,15 +539,18 @@ def create_app(
         start = time.perf_counter()
         docs: list[RetrievedDoc] = []
         for shard_id in req.shard_ids:
+            answer_store = store_of(shard_id)
+            answer_allowed = allowed_of(answer_store, req.viewer_inbox, req.viewer_addresses)
             # FAISS の検索とディスクの読み出しは同期処理なので，イベントループを塞がないようスレッドで動かす
             docs.extend(
                 await asyncio.to_thread(
                     search,
-                    store_of(shard_id),
+                    answer_store,
                     req.k,
                     req.embedding,
                     req.query_id,
                     req.question,
+                    answer_allowed,
                 )
             )
         if cfg.retrieval.inbox_context == "bm25":
@@ -654,6 +705,7 @@ def main(
             cfg.retrieval.fusion_depth,
             cfg.experiment.routing == "bm25_probe",
             cfg.retrieval.inbox_context,
+            cfg.experiment.acl_filter != "none",
         )
         for sid in shard_ids
     }
@@ -719,6 +771,7 @@ def serve_one_worker(args: WorkerArgs) -> None:
             cfg.retrieval.fusion_depth,
             cfg.experiment.routing == "bm25_probe",
             cfg.retrieval.inbox_context,
+            cfg.experiment.acl_filter != "none",
         )
         for sid in args.shard_ids
     }

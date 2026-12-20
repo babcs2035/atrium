@@ -1,0 +1,478 @@
+{
+ "allen-p": [
+  "k..allen@enron.com",
+  "phillip.allen@enron.com"
+ ],
+ "arnold-j": [
+  "john.arnold@enron.com"
+ ],
+ "arora-h": [
+  "harry.arora@enron.com"
+ ],
+ "badeer-r": [
+  "robert.badeer@enron.com"
+ ],
+ "bailey-s": [
+  "susan.bailey@enron.com"
+ ],
+ "bass-e": [
+  "eric.bass@enron.com"
+ ],
+ "baughman-d": [
+  "don.baughman@enron.com"
+ ],
+ "beck-s": [
+  "sally.beck@enron.com"
+ ],
+ "benson-r": [
+  "robert.benson@enron.com"
+ ],
+ "blair-l": [
+  "lynn.blair@enron.com"
+ ],
+ "brawner-s": [
+  "f..brawner@enron.com",
+  "sandra.brawner@enron.com",
+  "sandra.f.brawner@enron.com"
+ ],
+ "buy-r": [
+  "rick.buy@enron.com"
+ ],
+ "campbell-l": [
+  "larry.campbell@enron.com"
+ ],
+ "carson-m": [
+  "mike.carson@enron.com"
+ ],
+ "cash-m": [
+  "michelle.cash@enron.com"
+ ],
+ "causholli-m": [
+  "monika.causholli@enron.com"
+ ],
+ "corman-s": [
+  "shelley.corman@enron.com"
+ ],
+ "crandell-s": [],
+ "cuilla-m": [
+  "martin.cuilla@enron.com"
+ ],
+ "dasovich-j": [
+  "jeff.dasovich@enron.com"
+ ],
+ "davis-d": [
+  "dana.davis@enron.com"
+ ],
+ "dean-c": [
+  "clint.dean@enron.com",
+  "craig.dean@enron.com"
+ ],
+ "delainey-d": [
+  "david.delainey@enron.com",
+  "w..delainey@enron.com"
+ ],
+ "derrick-j": [
+  "james.derrick@enron.com"
+ ],
+ "dickson-s": [
+  "stacy.dickson@enron.com"
+ ],
+ "donoho-l": [
+  "lindy.donoho@enron.com"
+ ],
+ "donohoe-t": [
+  "tom.donohoe@enron.com"
+ ],
+ "dorland-c": [
+  "chris.dorland@enron.com",
+  "dan.dorland@enron.com"
+ ],
+ "ermis-f": [
+  "frank.ermis@enron.com"
+ ],
+ "farmer-d": [
+  "daren.farmer@enron.com",
+  "j..farmer@enron.com"
+ ],
+ "fischer-m": [
+  "mary.fischer@enron.com"
+ ],
+ "forney-j": [
+  "john.forney@enron.com",
+  "m..forney@enron.com"
+ ],
+ "fossum-d": [
+  "drew.fossum@enron.com"
+ ],
+ "gang-l": [
+  "lisa.gang@enron.com"
+ ],
+ "gay-r": [
+  "randall.gay@enron.com",
+  "rob.gay@enron.com"
+ ],
+ "geaccone-t": [
+  "tracy.geaccone@enron.com"
+ ],
+ "germany-c": [
+  "chris.germany@enron.com"
+ ],
+ "gilbertsmith-d": [],
+ "giron-d": [
+  "c..giron@enron.com",
+  "darron.giron@enron.com"
+ ],
+ "griffith-j": [
+  "john.griffith@enron.com"
+ ],
+ "grigsby-m": [
+  "mike.grigsby@enron.com"
+ ],
+ "guzman-m": [
+  "mark.guzman@enron.com"
+ ],
+ "haedicke-m": [
+  "e..haedicke@enron.com",
+  "mark.e.haedicke@enron.com",
+  "mark.haedicke@enron.com"
+ ],
+ "hain-m": [
+  "mary.hain@enron.com"
+ ],
+ "harris-s": [
+  "steven.harris@enron.com"
+ ],
+ "hayslett-r": [
+  "rod.hayslett@enron.com"
+ ],
+ "heard-m": [
+  "marie.heard@enron.com"
+ ],
+ "hendrickson-s": [
+  "scott.hendrickson@enron.com"
+ ],
+ "hernandez-j": [
+  "juan.hernandez@enron.com",
+  "judy.hernandez@enron.com"
+ ],
+ "hodge-j": [
+  "jeffrey.hodge@enron.com",
+  "john.hodge@enron.com",
+  "t..hodge@enron.com"
+ ],
+ "holst-k": [
+  "keith.holst@enron.com"
+ ],
+ "horton-s": [
+  "stanley.horton@enron.com"
+ ],
+ "hyatt-k": [
+  "kevin.hyatt@enron.com"
+ ],
+ "hyvl-d": [
+  "dan.hyvl@enron.com",
+  "dan.j.hyvl@enron.com"
+ ],
+ "jones-t": [
+  "tana.jones@enron.com"
+ ],
+ "kaminski-v": [
+  "j.kaminski@enron.com",
+  "vince.kaminski@enron.com"
+ ],
+ "kean-s": [
+  "j..kean@enron.com",
+  "steven.kean@enron.com"
+ ],
+ "keavey-p": [
+  "f..keavey@enron.com",
+  "peter.keavey@enron.com"
+ ],
+ "keiser-k": [
+  "kam.keiser@enron.com"
+ ],
+ "king-j": [
+  "jeff.king@enron.com"
+ ],
+ "kitchen-l": [
+  "louise.kitchen@enron.com"
+ ],
+ "kuykendall-t": [
+  "tori.kuykendall@enron.com"
+ ],
+ "lavorato-j": [
+  "john.lavorato@enron.com",
+  "lavorato@enron.com"
+ ],
+ "lay-k": [
+  "kenneth.lay@enron.com"
+ ],
+ "lenhart-m": [
+  "matthew.lenhart@enron.com"
+ ],
+ "lewis-a": [
+  "h..lewis@enron.com"
+ ],
+ "linder-e": [
+  "eric.linder@enron.com"
+ ],
+ "lokay-m": [
+  "michelle.lokay@enron.com"
+ ],
+ "lokey-t": [
+  "teb.lokey@enron.com"
+ ],
+ "love-p": [
+  "m..love@enron.com",
+  "phillip.love@enron.com"
+ ],
+ "lucci-p": [
+  "t..lucci@enron.com"
+ ],
+ "maggi-m": [
+  "mike.maggi@enron.com"
+ ],
+ "mann-k": [
+  "kay.mann@enron.com"
+ ],
+ "martin-t": [
+  "a..martin@enron.com",
+  "thomas.martin@enron.com"
+ ],
+ "may-l": [
+  "larry.may@enron.com"
+ ],
+ "mccarty-d": [
+  "danny.mccarty@enron.com"
+ ],
+ "mcconnell-m": [
+  "mark.mcconnell@enron.com",
+  "mike.mcconnell@enron.com"
+ ],
+ "mckay-b": [
+  "brad.mckay@enron.com"
+ ],
+ "mckay-j": [
+  "jonathan.mckay@enron.com"
+ ],
+ "mclaughlin-e": [
+  "errol.mclaughlin@enron.com"
+ ],
+ "merriss-s": [],
+ "meyers-a": [
+  "albert.meyers@enron.com",
+  "bert.meyers@enron.com"
+ ],
+ "mims-thurston-p": [
+  "l..mims@enron.com",
+  "patrice.mims@enron.com"
+ ],
+ "motley-m": [
+  "matt.motley@enron.com"
+ ],
+ "neal-s": [
+  "scott.neal@enron.com"
+ ],
+ "nemec-g": [
+  "gerald.nemec@enron.com"
+ ],
+ "panus-s": [
+  "stephanie.panus@enron.com"
+ ],
+ "parks-j": [
+  "joe.parks@enron.com"
+ ],
+ "pereira-s": [
+  "susan.pereira@enron.com",
+  "w..pereira@enron.com"
+ ],
+ "perlingiere-d": [
+  "debra.perlingiere@enron.com"
+ ],
+ "phanis-s": [],
+ "pimenov-v": [
+  "vladi.pimenov@enron.com"
+ ],
+ "platter-p": [
+  "phillip.platter@enron.com"
+ ],
+ "presto-k": [
+  "m..presto@enron.com"
+ ],
+ "quenet-j": [
+  "joe.quenet@enron.com"
+ ],
+ "quigley-d": [
+  "dutch.quigley@enron.com",
+  "kay.quigley@enron.com"
+ ],
+ "rapp-b": [
+  "bill.rapp@enron.com"
+ ],
+ "reitmeyer-j": [
+  "jay.reitmeyer@enron.com"
+ ],
+ "richey-c": [
+  "cooper.richey@enron.com"
+ ],
+ "ring-a": [
+  "andrea.ring@enron.com"
+ ],
+ "ring-r": [],
+ "rodrique-r": [],
+ "rogers-b": [
+  "benjamin.rogers@enron.com"
+ ],
+ "ruscitti-k": [
+  "kevin.ruscitti@enron.com"
+ ],
+ "sager-e": [
+  "elizabeth.sager@enron.com"
+ ],
+ "saibi-e": [
+  "eric.saibi@enron.com"
+ ],
+ "salisbury-h": [
+  "holden.salisbury@enron.com"
+ ],
+ "sanchez-m": [
+  "monique.sanchez@enron.com",
+  "sanchez@enron.com"
+ ],
+ "sanders-r": [
+  "b..sanders@enron.com",
+  "richard.b.sanders@enron.com",
+  "richard.sanders@enron.com"
+ ],
+ "scholtes-d": [
+  "diana.scholtes@enron.com"
+ ],
+ "schoolcraft-d": [
+  "darrell.schoolcraft@enron.com"
+ ],
+ "schwieger-j": [
+  "jim.schwieger@enron.com"
+ ],
+ "scott-s": [
+  "m..scott@enron.com",
+  "susan.scott@enron.com"
+ ],
+ "semperger-c": [
+  "cara.semperger@enron.com"
+ ],
+ "shackleton-s": [
+  "sara.shackleton@enron.com"
+ ],
+ "shankman-j": [
+  "a..shankman@enron.com",
+  "jeffrey.shankman@enron.com"
+ ],
+ "shapiro-r": [
+  "richard.shapiro@enron.com"
+ ],
+ "shively-h": [
+  "hunter.shively@enron.com",
+  "s..shively@enron.com"
+ ],
+ "skilling-j": [
+  "jeff.skilling@enron.com"
+ ],
+ "slinger-r": [
+  "ryan.slinger@enron.com"
+ ],
+ "smith-m": [
+  "matt.smith@enron.com"
+ ],
+ "solberg-g": [
+  "geir.solberg@enron.com"
+ ],
+ "south-s": [
+  "steven.p.south@enron.com",
+  "steven.south@enron.com"
+ ],
+ "staab-t": [
+  "theresa.staab@enron.com"
+ ],
+ "stclair-c": [],
+ "steffes-j": [
+  "d..steffes@enron.com"
+ ],
+ "stepenovitch-j": [
+  "joe.stepenovitch@enron.com"
+ ],
+ "stokley-c": [
+  "chris.stokley@enron.com"
+ ],
+ "storey-g": [
+  "geoff.storey@enron.com"
+ ],
+ "sturm-f": [
+  "fletcher.sturm@enron.com",
+  "j..sturm@enron.com"
+ ],
+ "swerzbin-m": [
+  "mike.swerzbin@enron.com"
+ ],
+ "symes-k": [
+  "kate.symes@enron.com"
+ ],
+ "taylor-m": [
+  ".taylor@enron.com",
+  "e.taylor@enron.com",
+  "mark.taylor@enron.com"
+ ],
+ "tholt-j": [
+  "jane.m.tholt@enron.com",
+  "jane.tholt@enron.com",
+  "m..tholt@enron.com"
+ ],
+ "thomas-p": [
+  "d..thomas@enron.com"
+ ],
+ "townsend-j": [
+  "judy.townsend@enron.com"
+ ],
+ "tycholiz-b": [
+  "barry.tycholiz@enron.com"
+ ],
+ "ward-k": [
+  ".ward@enron.com",
+  "kim.ward@enron.com",
+  "s..ward@enron.com"
+ ],
+ "watson-k": [
+  "kimberly.watson@enron.com"
+ ],
+ "weldon-c": [
+  "charles.weldon@enron.com",
+  "v.charles.weldon@enron.com",
+  "v.weldon@enron.com"
+ ],
+ "whalley-g": [],
+ "whalley-l": [
+  "whalley@enron.com"
+ ],
+ "white-s": [
+  "w..white@enron.com"
+ ],
+ "whitt-m": [
+  "mark.whitt@enron.com"
+ ],
+ "williams-j": [
+  ".williams@enron.com",
+  "jason.williams@enron.com"
+ ],
+ "williams-w3": [
+  "bill.williams@enron.com"
+ ],
+ "wolfe-j": [
+  "jason.wolfe@enron.com"
+ ],
+ "ybarbo-p": [],
+ "zipper-a": [
+  "andy.zipper@enron.com"
+ ],
+ "zufferli-j": [
+  "john.zufferli@enron.com"
+ ]
+}

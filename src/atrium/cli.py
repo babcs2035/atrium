@@ -20,6 +20,7 @@
     device-probe-eval         device_probe の D ごとの hit@m と D の選択（EnronQA．Iteration 7．制御点のコンテナ）
     frontier-eval             汎用のルーティング方式のフロンティア評価（EnronQA．p0006 P2．制御点のコンテナ）
     dp-advert-eval            公開情報（語の文書頻度・重心）への差分プライバシーの雑音・マスクのオフラインの評価（EnronQA．d0010 A2．制御点の CPU）
+    acl-eval                  送信者と受信者を閲覧権限とみなして権限外へ渡る文書を数える・権限で絞った P2P の再生（EnronQA．d0010 F1．制御点の CPU）
     owner-score-eval          probe の 2 段目の得点（vote・learned）のオフラインの評価（EnronQA．d0009 B3）
     build-summary             term_probe・hybrid_probe・bm25_probe の要約の成果物とオフラインの選択を作る（EnronQA．p0006 P4・p0007 A4．制御点のコンテナ）
     frontier-verdict          複数のデータの frontier.json から汎用の判定を出す（p0006 §7.3．操作端末）
@@ -673,6 +674,39 @@ def cmd_dp_advert_eval(args: argparse.Namespace, cfg: AtriumConfig) -> int:
             ensure_ascii=False,
         )
     )
+    return 0
+
+
+def cmd_acl_eval(args: argparse.Namespace, cfg: AtriumConfig) -> int:
+    """閲覧権限（d0010 F1）の役・数え上げ・中央の遅れ・権限で絞った P2P の再生の段階を実行する．"""
+    from atrium import acl_eval, acl_replay
+    from atrium.manifest import read_placement
+
+    paths = dataset_paths(Path(args.data_dir), "enronqa")
+    out_dir = Path(args.out_dir)
+    if args.stage == "roles":
+        result = acl_eval.run_roles(cfg, paths, out_dir, Path(args.a2_selection))
+    elif args.stage == "count":
+        result = acl_eval.run_count(cfg, paths, out_dir)
+    elif args.stage == "central-lag":
+        result = acl_eval.run_central_lag(cfg, paths, out_dir)
+    else:
+        result = acl_replay.run_replay_stage(
+            args.stage,
+            cfg,
+            paths,
+            read_placement(Path(args.placement)) if args.placement else None,
+            Path(args.work_dir) if args.work_dir else None,
+            out_dir,
+            args.arm_prefix,
+            args.role or list(acl_eval.ROLE_NAMES),
+            args.node_url,
+            Path(args.live_run) if args.live_run else None,
+        )
+    if args.stage == "replay-generate" and len(result) == 1:
+        # b3ic_run.sh は標準出力の最上位の n_missing で終わりを判定するので，役を 1 つだけ指定した実行は役の層を外して出す
+        result = next(iter(result.values()))
+    print(json.dumps(result, indent=1, ensure_ascii=False))
     return 0
 
 
@@ -2126,6 +2160,60 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--split", default="holdout4", help="replay-*：質問集合（既定 holdout4）")
     p.set_defaults(func=cmd_dp_advert_eval)
+
+    p = sub.add_parser(
+        "acl-eval",
+        help="送信者と受信者を閲覧権限とみなして権限外へ渡る文書を数える・権限で絞った P2P の再生（EnronQA．d0010 F1）",
+    )
+    p.add_argument(
+        "--stage",
+        choices=[
+            "roles",
+            "count",
+            "central-lag",
+            "replay-g0",
+            "replay-plan",
+            "replay-generate",
+            "replay-build",
+            "replay-assemble",
+            "replay-validate",
+        ],
+        required=True,
+    )
+    p.add_argument("--data-dir", required=True)
+    p.add_argument(
+        "--out-dir",
+        required=True,
+        help="results/d0010_f1_permission（役・数え上げ・計画の置き場所）",
+    )
+    p.add_argument(
+        "--placement", help="replay-g0・replay-plan：配置（実機の実行の placement.json．n30）"
+    )
+    p.add_argument(
+        "--work-dir",
+        help="replay-g0・replay-plan：本文の埋め込みのキャッシュ（body_emb.npz）の置き場所",
+    )
+    p.add_argument(
+        "--a2-selection",
+        default="results/d0010_a2_dp_adverts/a2_selection.json",
+        help="roles：H4 の質問 ID の順（Iteration 50 の選択）",
+    )
+    p.add_argument(
+        "--arm-prefix",
+        default="results/d0010_f1_h4_",
+        help="replay-build・assemble：実行のディレクトリの前置き（<前置き>{cands,base,acl}_<役>）",
+    )
+    p.add_argument(
+        "--role",
+        action="append",
+        choices=["perm", "none", "self"],
+        help="replay-*：役（繰り返せる．省略は全て）",
+    )
+    p.add_argument(
+        "--node-url", action="append", default=[], help="replay-generate：node の URL（繰り返せる）"
+    )
+    p.add_argument("--live-run", help="replay-validate：実機の実行のディレクトリ")
+    p.set_defaults(func=cmd_acl_eval)
 
     p = sub.add_parser(
         "header-eval", help="持ち主推定の入力からヘッダーを除いた測り直し（EnronQA．Iteration 2）"

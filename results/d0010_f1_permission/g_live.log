@@ -1,0 +1,21 @@
+2026-12-20 22:00:30,551 INFO faiss.loader: Loading faiss with AVX2 support.
+2026-12-20 22:00:30,551 INFO faiss.loader: Could not load library with AVX2 support due to:
+ModuleNotFoundError("No module named 'faiss.swigfaiss_avx2'")
+2026-12-20 22:00:30,552 INFO faiss.loader: Loading faiss.
+2026-12-20 22:00:30,567 INFO faiss.loader: Successfully loaded faiss.
+{
+ "live_run": "results/d0010_f1_live_acl",
+ "n_rows": 533,
+ "n_failed": 0,
+ "failure_share": 0.0,
+ "n_unexpected_rows": 0,
+ "n_live_questions_expected": 533,
+ "context_docs_given_to_requester": 6782,
+ "context_docs_outside_view": 0,
+ "selection_identical": 533,
+ "selection_agreement": 1.0,
+ "selection_and_context_identical": 533,
+ "selection_and_context_agreement": 1.0,
+ "n_questions_without_candidate": 1,
+ "passed": true
+}

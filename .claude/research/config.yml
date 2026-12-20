@@ -596,7 +596,14 @@ levers:
   - {name: d0010.F1_permission_exposure, values: [sender_recipient_acl],
      note: "d0010 F1（高．オフライン＋実機）．送信者と受信者を閲覧権限とし（評価の場面の設定だけ．ルーティングに使わない），質問者を権限あり・なしで選ぶ．
             P2P はノードで最新の権限で絞る（追加だけの設定キー experiment.acl_filter），中央は権限の反映の遅れ L ∈ {0, 1 分, 1 時間, 1 日}．
-            権限の無い相手へ渡った文書の数・権限のある質問者の正答率・権限の無い質問者に答えない割合．H4 の一部で実機の確かめ．権限の設定の受け入れは d0010 §I の U5"}
+            権限の無い相手へ渡った文書の数・権限のある質問者の正答率・権限の無い質問者に答えない割合．H4 の一部で実機の確かめ．権限の設定の受け入れは d0010 §I の U5．
+            着手：Iteration 51（事前登録は journal の Iteration 51．backlog B152）．キーは experiment.acl_filter: none〔既定〕| sender_recipient（probe・取得・文脈・採点の文書を質問者の V(q) に限る）．
+            持ち主のアドレスは別名の規則（姓の語を含む @enron.com・自分の受信箱の 5% 以上・共有のアドレスは除く）．役は R_perm（主）・R_none・R_self（参考），種 51．中央は C* で渡す文書だけを数え，遅れ L ∈ {0, 60 秒, 1 時間, 1 日} × 頻度 r の曲線．
+            H4 の再生（wafl500〜509）と，R_perm 全問＋R_none 200 問の実機 1 回．採否は H-F0（V(q) の外へ渡る文書 0 通）で完了とする記述の項目．
+            完了：Iteration 51（2026-12-20．完了）．results/d0010_f1_permission/（verdict.json・f1_counts.json・central_lag.json），再生は results/d0010_f1_h4_{base,acl}_{perm,none,self}[_V2]/，実機は results/d0010_f1_live_acl/．
+            H-F0 成立（再生と実機 533 問で V(q) の外 0 通）．R_perm（333 問）の V2 +0.0360 [−0.0030, +0.0751]（δ 以内），R_none 0.767 → 0.012（わからない 0.880），
+            絞り込み無しの P2P が権限の外へ渡す文書は R_perm 10.53 通/問（0.702），中央の遅れ L = 1 日・1 問/日で取り消し 1 回あたり 1.93 通．config.yaml の既定は none のまま（主構成へ入れるかは人間の判断）．
+            このレバーの値は全て閉じた．次は d0010.B2_answerability_check（backlog B153）"}
   - {name: d0010.B2_answerability_check, values: [feature, abstain],
      note: "d0010 B2（中．オフラインの再生）．生成とは別の 1 回の呼び出しで「答えが 5 通に書かれているか」を問い，(feature) V2 の特徴量に足す，(abstain) 全候補で強く『いいえ』なら最終回答を『わからない』にする．
             dev で選び H4 で判定．正答率と B1 の信頼性の得点の両方"}

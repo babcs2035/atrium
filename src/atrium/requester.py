@@ -39,6 +39,7 @@ from httpcore._backends.anyio import AnyIOStream
 from httpcore._utils import is_socket_readable
 
 from atrium import llm, prompts
+from atrium.acl import NO_ACCESS_ANSWER, VIEWER_FIELDS, Viewer
 from atrium.arrays import F32Array
 from atrium.benchmarks import Question
 from atrium.config import AtriumConfig, Precision
@@ -550,6 +551,8 @@ class Requester:
     central_index: CentralIndex | None = None
     # p0007 I6：churn を指定しなくても，止まったノードの失敗を問の失敗にせず，返事のあった分で続ける（failure-run）
     tolerate_node_failures: bool = False
+    # d0010 F1（experiment.acl_filter=sender_recipient）：質問 ID → 質問者の権限．None なら権限で絞らない（従来どおり．要求にも載せない）
+    acl_viewers: dict[str, Viewer] | None = None
     _embed_lock: threading.Lock = field(default_factory=threading.Lock)
     # experiment.central_generation=gpu_nodes：次に生成を頼む GPU のノードの番号（ラウンドロビン．イベントループの中だけで進める）
     _next_generator: int = 0
@@ -610,6 +613,12 @@ class Requester:
             else:
                 results.append(outcome)
         return results, failed
+
+    def _viewer_of(self, question: Question) -> Viewer | None:
+        """d0010 F1：質問の質問者の権限（acl_filter=none なら None）．表に無い質問は誤りとして投げる（権限の確認を飛ばさない）．"""
+        if self.acl_viewers is None:
+            return None
+        return self.acl_viewers[question.qid]
 
     def _profile(self, source: str) -> SourceProfile:
         return next(s for s in self.sources if s.source == source)
@@ -848,6 +857,7 @@ class Requester:
         selected: list[str],
         embeddings: dict[str, F32Array],
         record: dict[str, Any],
+        viewer: Viewer | None = None,
     ) -> None:
         """owner_answer（p0007 I2）：選んだ各受信箱が，その受信箱の上位 k 通だけで答え，answer.aggregate の規則で 1 つに統合する．
 
@@ -885,9 +895,14 @@ class Requester:
                 allow_unknown=allow_unknown,
                 with_features=save_candidates,
                 with_context_docs=score_with_ce,
+                viewer_inbox=None if viewer is None else viewer.inbox,
+                viewer_addresses=None if viewer is None else sorted(viewer.addresses),
             )
+            # viewer が無いときは追加の欄を本文に含めない（acl_filter=none の要求の本文は従来とバイト単位で同じ）
             response = await self.client.post(
-                f"{url}/v1/answer", json=req.model_dump(), timeout=self.cfg.local_answer.timeout_s
+                f"{url}/v1/answer",
+                json=req.model_dump(exclude=None if viewer is not None else VIEWER_FIELDS),
+                timeout=self.cfg.local_answer.timeout_s,
             )
             response.raise_for_status()
             return AnswerResponse.model_validate_json(response.content), len(response.content)
@@ -1159,6 +1174,7 @@ class Requester:
         topk: int | None = None,
         dense_topk_out: dict[str, list[float]] | None = None,
         bm25_topk_out: dict[str, list[float]] | None = None,
+        viewer: Viewer | None = None,
     ) -> dict[str, float]:
         """probe（/v1/probe）の 1 段目：クエリ埋め込みを送り，データ源ごとの最高の検索スコアを集める．
 
@@ -1168,6 +1184,7 @@ class Requester:
         （データ源の名前 → BM25 の最大）に集める．返す値は従来どおり密ベクトルの最高の検索スコア．
         topk（d0009 B3．owner_score が vote・learned のとき．bm25 が要る）を渡すと，要求に載せ，ノードが返した受信箱ごとの密ベクトルの内積・BM25 の
         上位 topk 個の得点を dense_topk_out・bm25_topk_out（データ源の名前 → 降順の得点）に集める．
+        viewer（d0010 F1）があれば，質問者の権限を要求に載せる（ノードは見てよい文書が無い受信箱には答えない）．
         """
         target_set = None if targets is None else set(targets)
         source_of_shard = {
@@ -1209,6 +1226,8 @@ class Requester:
                     embedding=embeddings[encoder].tolist(),
                     bm25=bm25,
                     topk=topk,
+                    viewer_inbox=None if viewer is None else viewer.inbox,
+                    viewer_addresses=None if viewer is None else sorted(viewer.addresses),
                 )
                 body = req.model_dump(exclude_none=True)
             response = await post_with_retry(
@@ -1291,6 +1310,7 @@ class Requester:
         embeddings: dict[str, F32Array],
         record: dict[str, Any],
         encoded_embeddings: dict[str, bytes] | None = None,
+        viewer: Viewer | None = None,
     ) -> list[str]:
         """centroid_probe・device_probe：1 段目の候補を同期に求め（multi_centroid と同じくイベントループの上），候補だけへ probe を送って上位 m 個を選ぶ．
 
@@ -1339,11 +1359,15 @@ class Requester:
                 topk=router.topk,
                 dense_topk_out=dense_topk,
                 bm25_topk_out=bm25_topk,
+                viewer=viewer,
             )
             start = time.perf_counter()
             selected = router.select_among(
                 candidates, probe_scores, bm25_scores, dense_topk, bm25_topk, first_stage
             )
+            if viewer is not None:
+                # 見てよい文書が無い受信箱は probe に答えない．答えた受信箱が m 個に満たなくても，答えなかった受信箱は候補にしない
+                selected = [s for s in selected if s in probe_scores]
             if self.cfg.answer.save_candidates:
                 # p0007 A5：選んだ受信箱の probe の得点（密ベクトル・BM25・融合得点）を，候補の選び方の特徴量として残す
                 # probe に答えた受信箱が m 個に満たないと，答えなかった受信箱も選ばれうる（その得点は None）
@@ -1399,11 +1423,14 @@ class Requester:
                 record["timings"]["e2e_s"] = time.perf_counter() - start
                 return record
             encoded_embeddings = self._encode_embeddings(embeddings)
+            viewer = self._viewer_of(question)
+            if viewer is not None:
+                record["acl_viewer_inbox"] = viewer.inbox
             if isinstance(
                 self.router, (CentroidProbeRouter, DeviceProbeRouter, SummaryProbeRouter)
             ):
                 selected = await self._route_by_candidate_probe(
-                    self.router, question, embeddings, record, encoded_embeddings
+                    self.router, question, embeddings, record, encoded_embeddings, viewer
                 )
             else:
                 probe_scores = (
@@ -1423,7 +1450,18 @@ class Requester:
                 )
             elif mode == "owner_answer":
                 if selected:
-                    await self._owner_answers(question, selected, embeddings, record)
+                    await self._owner_answers(question, selected, embeddings, record, viewer)
+                elif viewer is not None:
+                    # 質問者が見てよい文書のある受信箱が 1 つも無い：生成せず，最終回答を固定の「わからない」の文にする
+                    record["final_answer"] = NO_ACCESS_ANSWER
+                    record["owner_answer"] = {
+                        "aggregate": self.cfg.answer.aggregate,
+                        "candidate_sources": [],
+                        "n_candidates": 0,
+                        "n_requests_total": int(record.get("probe_recipients", 0)),
+                        "chosen_index": None,
+                        "candidates": [],
+                    }
             else:
                 docs = await self._snippets(
                     question, selected, embeddings, record, encoded_embeddings

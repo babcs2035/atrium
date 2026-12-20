@@ -13,6 +13,7 @@ from typing import Any, Literal
 
 import httpx
 
+from atrium.acl import load_roles
 from atrium.analysis import read_results
 from atrium.benchmarks import load_questions
 from atrium.ce_table import central_table_path
@@ -149,8 +150,8 @@ def _make_embedder(
     # central_local はノードを発見せず（sources が空），EnronQA の符号化器の埋め込みだけを使う
     encoders = sorted({s.encoder for s in sources}) or [cfg.data.require_enronqa().encoder]
     split = cfg.experiment.question_split
-    if split in ("holdout", "holdout2", "holdout_q", "holdout3"):
-        # holdout・holdout2・holdout_q・holdout3（d0009 A3・B3）のクエリ埋め込みは，既存の queries/ とは別のファイル（queries/<split>/）に置く
+    if split in ("holdout", "holdout2", "holdout_q", "holdout3", "holdout4"):
+        # holdout・holdout2・holdout_q・holdout3・holdout4（d0009 A3・B3，d0010 F1）のクエリ埋め込みは，既存の queries/ とは別のファイル（queries/<split>/）に置く
         return CachedQueryEmbedder(
             paths.split_query_ids(split),
             {e: paths.split_query_embeddings(split, e) for e in encoders},
@@ -231,6 +232,11 @@ async def build_requester(
         client=client,
         ollama_url=ollama_url,
         tolerate_node_failures=tolerate_node_failures,
+        acl_viewers=(
+            load_roles(paths.root / cfg.experiment.acl_roles_path)
+            if cfg.experiment.acl_roles_path is not None
+            else None
+        ),
         reranker=reranker,
         # answer.aggregate=cross_encoder（p0007 F-6）：候補の文脈を質問者の GPU の cross-encoder で採点する
         candidate_scorer=candidate_scorer if cfg.answer.aggregate == "cross_encoder" else None,
@@ -287,6 +293,10 @@ async def run_experiment(
         else paths.questions.parent / QUESTION_FILES[cfg.experiment.question_split]
     )
     all_questions = load_questions(questions_path, cfg.experiment.question_limit)
+    if cfg.experiment.acl_roles_path is not None:
+        # d0010 F1：質問者の表（acl_roles_path）にある質問だけを流す（表の質問者の権限で絞るため）
+        acl_roles = load_roles(paths.root / cfg.experiment.acl_roles_path)
+        all_questions = [q for q in all_questions if q.qid in acl_roles]
     out_dir.mkdir(parents=True, exist_ok=True)
     # 複数のプロセスで流した前回の実行が途中で落ちていれば，プロセスごとの結果を先にまとめる
     merge_part_files(out_dir / RESULTS)

@@ -1,0 +1,27 @@
+{
+ "n_owners": 150,
+ "n_owners_with_address": 141,
+ "owners_without_address": [
+  "crandell-s",
+  "gilbertsmith-d",
+  "merriss-s",
+  "phanis-s",
+  "ring-r",
+  "rodrique-r",
+  "stclair-c",
+  "whalley-g",
+  "ybarbo-p"
+ ],
+ "own_address_share_median_all_owners": 0.7190381426202321,
+ "own_address_share_p10_all_owners": 0.2538888888888889,
+ "own_address_share_median_owners_with_address": 0.7383966244725738,
+ "n_perm_questions": 333,
+ "thresholds": {
+  "min_owners_with_address": 140,
+  "min_median_share": 0.7,
+  "min_perm_questions": 100
+ },
+ "passed_owners": true,
+ "passed_share": true,
+ "h_f1_judged": true
+}

@@ -1,0 +1,20 @@
+{
+ "reference": "results/d0010_a2_h4_base/results.jsonl",
+ "n_questions": 2586,
+ "selection_identical": 2586,
+ "selection_agreement": 1.0,
+ "n_candidates_compared": 7758,
+ "context_identical": 4416,
+ "context_agreement": 0.5692188708430008,
+ "max_abs_diff_probe": {
+  "dense": 4.172325134277344e-07,
+  "bm25": 0.0,
+  "fused": 1.049041748046875e-05
+ },
+ "max_abs_diff_features": {
+  "top_score": 0.1352137327194214,
+  "bm25_max": 4.263256414560601e-14,
+  "rrf_max": 0.011764705882352941
+ },
+ "passed": false
+}

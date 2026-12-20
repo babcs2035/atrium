@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 50,
-  "iteration_name": "公開する語の統計に雑音を入れて持ち主の特定と精度を測る",
+  "iteration": 51,
+  "iteration_name": "送信者と受信者を閲覧権限とみなして権限外へ渡る文書を数える",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.A2_dp_adverts=dev_selected(laplace_df|gaussian_centroid|mask_rare_terms)",
-  "experiment_dir": "results/d0010_a2_dp_adverts",
-  "experiment_deadline": 1797776930,
-  "updated_at": 1797761125,
+  "current_lever": "d0010.F1_permission_exposure: experiment.acl_filter none -> sender_recipient",
+  "experiment_dir": "results/d0010_f1_live_acl",
+  "experiment_deadline": 1797844083,
+  "updated_at": 1797771763,
   "last_slack_ts": "1794339317.159299",
-  "iteration_thread_ts": "1797747386.664509",
+  "iteration_thread_ts": "1797762180.362879",
   "notion_toggle_created": true,
-  "last_commit": "07f1b19"
+  "last_commit": "b8ff050"
 }

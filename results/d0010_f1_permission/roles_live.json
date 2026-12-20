@@ -1,0 +1,3389 @@
+{
+ "enronqa/holdout4/1021-0": {
+  "viewer_inbox": "grigsby-m",
+  "viewer_addresses": [
+   "mike.grigsby@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10234-0": {
+  "viewer_inbox": "williams-j",
+  "viewer_addresses": [
+   ".williams@enron.com",
+   "jason.williams@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10235-0": {
+  "viewer_inbox": "arnold-j",
+  "viewer_addresses": [
+   "john.arnold@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10428-0": {
+  "viewer_inbox": "allen-p",
+  "viewer_addresses": [
+   "k..allen@enron.com",
+   "phillip.allen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10468-0": {
+  "viewer_inbox": "benson-r",
+  "viewer_addresses": [
+   "robert.benson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10569-0": {
+  "viewer_inbox": "whitt-m",
+  "viewer_addresses": [
+   "mark.whitt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10583-0": {
+  "viewer_inbox": "allen-p",
+  "viewer_addresses": [
+   "k..allen@enron.com",
+   "phillip.allen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1061-0": {
+  "viewer_inbox": "bass-e",
+  "viewer_addresses": [
+   "eric.bass@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10662-0": {
+  "viewer_inbox": "delainey-d",
+  "viewer_addresses": [
+   "david.delainey@enron.com",
+   "w..delainey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10710-0": {
+  "viewer_inbox": "delainey-d",
+  "viewer_addresses": [
+   "david.delainey@enron.com",
+   "w..delainey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10785-1": {
+  "viewer_inbox": "delainey-d",
+  "viewer_addresses": [
+   "david.delainey@enron.com",
+   "w..delainey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10796-1": {
+  "viewer_inbox": "delainey-d",
+  "viewer_addresses": [
+   "david.delainey@enron.com",
+   "w..delainey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10845-1": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10939-0": {
+  "viewer_inbox": "stokley-c",
+  "viewer_addresses": [
+   "chris.stokley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1169-0": {
+  "viewer_inbox": "williams-j",
+  "viewer_addresses": [
+   ".williams@enron.com",
+   "jason.williams@enron.com"
+  ]
+ },
+ "enronqa/holdout4/11840-0": {
+  "viewer_inbox": "davis-d",
+  "viewer_addresses": [
+   "dana.davis@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12102-0": {
+  "viewer_inbox": "watson-k",
+  "viewer_addresses": [
+   "kimberly.watson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1230-0": {
+  "viewer_inbox": "shankman-j",
+  "viewer_addresses": [
+   "a..shankman@enron.com",
+   "jeffrey.shankman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12320-0": {
+  "viewer_inbox": "blair-l",
+  "viewer_addresses": [
+   "lynn.blair@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12329-0": {
+  "viewer_inbox": "mcconnell-m",
+  "viewer_addresses": [
+   "mark.mcconnell@enron.com",
+   "mike.mcconnell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12467-0": {
+  "viewer_inbox": "badeer-r",
+  "viewer_addresses": [
+   "robert.badeer@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12565-0": {
+  "viewer_inbox": "swerzbin-m",
+  "viewer_addresses": [
+   "mike.swerzbin@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12570-0": {
+  "viewer_inbox": "symes-k",
+  "viewer_addresses": [
+   "kate.symes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12612-0": {
+  "viewer_inbox": "motley-m",
+  "viewer_addresses": [
+   "matt.motley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12678-0": {
+  "viewer_inbox": "scholtes-d",
+  "viewer_addresses": [
+   "diana.scholtes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12706-0": {
+  "viewer_inbox": "forney-j",
+  "viewer_addresses": [
+   "john.forney@enron.com",
+   "m..forney@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12763-0": {
+  "viewer_inbox": "solberg-g",
+  "viewer_addresses": [
+   "geir.solberg@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1278-1": {
+  "viewer_inbox": "davis-d",
+  "viewer_addresses": [
+   "dana.davis@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12928-1": {
+  "viewer_inbox": "badeer-r",
+  "viewer_addresses": [
+   "robert.badeer@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12956-0": {
+  "viewer_inbox": "badeer-r",
+  "viewer_addresses": [
+   "robert.badeer@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12966-0": {
+  "viewer_inbox": "badeer-r",
+  "viewer_addresses": [
+   "robert.badeer@enron.com"
+  ]
+ },
+ "enronqa/holdout4/13090-0": {
+  "viewer_inbox": "horton-s",
+  "viewer_addresses": [
+   "stanley.horton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1322-0": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/13401-0": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/13556-1": {
+  "viewer_inbox": "lavorato-j",
+  "viewer_addresses": [
+   "john.lavorato@enron.com",
+   "lavorato@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1375-0": {
+  "viewer_inbox": "watson-k",
+  "viewer_addresses": [
+   "kimberly.watson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1381-1": {
+  "viewer_inbox": "lokey-t",
+  "viewer_addresses": [
+   "teb.lokey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/13898-0": {
+  "viewer_inbox": "nemec-g",
+  "viewer_addresses": [
+   "gerald.nemec@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1412-0": {
+  "viewer_inbox": "shackleton-s",
+  "viewer_addresses": [
+   "sara.shackleton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1423-0": {
+  "viewer_inbox": "shackleton-s",
+  "viewer_addresses": [
+   "sara.shackleton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/14352-0": {
+  "viewer_inbox": "shankman-j",
+  "viewer_addresses": [
+   "a..shankman@enron.com",
+   "jeffrey.shankman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/14458-0": {
+  "viewer_inbox": "shankman-j",
+  "viewer_addresses": [
+   "a..shankman@enron.com",
+   "jeffrey.shankman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/14531-0": {
+  "viewer_inbox": "lavorato-j",
+  "viewer_addresses": [
+   "john.lavorato@enron.com",
+   "lavorato@enron.com"
+  ]
+ },
+ "enronqa/holdout4/14573-0": {
+  "viewer_inbox": "arnold-j",
+  "viewer_addresses": [
+   "john.arnold@enron.com"
+  ]
+ },
+ "enronqa/holdout4/14584-1": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/14598-0": {
+  "viewer_inbox": "lavorato-j",
+  "viewer_addresses": [
+   "john.lavorato@enron.com",
+   "lavorato@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1471-0": {
+  "viewer_inbox": "shackleton-s",
+  "viewer_addresses": [
+   "sara.shackleton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1472-0": {
+  "viewer_inbox": "shackleton-s",
+  "viewer_addresses": [
+   "sara.shackleton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/14796-0": {
+  "viewer_inbox": "mckay-j",
+  "viewer_addresses": [
+   "jonathan.mckay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1482-0": {
+  "viewer_inbox": "shackleton-s",
+  "viewer_addresses": [
+   "sara.shackleton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/14943-0": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/14984-0": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/15148-0": {
+  "viewer_inbox": "shackleton-s",
+  "viewer_addresses": [
+   "sara.shackleton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/15190-0": {
+  "viewer_inbox": "bailey-s",
+  "viewer_addresses": [
+   "susan.bailey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/15394-1": {
+  "viewer_inbox": "jones-t",
+  "viewer_addresses": [
+   "tana.jones@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1551-1": {
+  "viewer_inbox": "hain-m",
+  "viewer_addresses": [
+   "mary.hain@enron.com"
+  ]
+ },
+ "enronqa/holdout4/15682-1": {
+  "viewer_inbox": "tholt-j",
+  "viewer_addresses": [
+   "jane.m.tholt@enron.com",
+   "jane.tholt@enron.com",
+   "m..tholt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/15750-0": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/15757-0": {
+  "viewer_inbox": "smith-m",
+  "viewer_addresses": [
+   "matt.smith@enron.com"
+  ]
+ },
+ "enronqa/holdout4/15880-0": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16104-0": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16249-0": {
+  "viewer_inbox": "wolfe-j",
+  "viewer_addresses": [
+   "jason.wolfe@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16251-0": {
+  "viewer_inbox": "wolfe-j",
+  "viewer_addresses": [
+   "jason.wolfe@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16267-0": {
+  "viewer_inbox": "wolfe-j",
+  "viewer_addresses": [
+   "jason.wolfe@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16291-0": {
+  "viewer_inbox": "wolfe-j",
+  "viewer_addresses": [
+   "jason.wolfe@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16417-0": {
+  "viewer_inbox": "wolfe-j",
+  "viewer_addresses": [
+   "jason.wolfe@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16500-0": {
+  "viewer_inbox": "love-p",
+  "viewer_addresses": [
+   "m..love@enron.com",
+   "phillip.love@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16552-0": {
+  "viewer_inbox": "mims-thurston-p",
+  "viewer_addresses": [
+   "l..mims@enron.com",
+   "patrice.mims@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16657-0": {
+  "viewer_inbox": "hyvl-d",
+  "viewer_addresses": [
+   "dan.hyvl@enron.com",
+   "dan.j.hyvl@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16787-0": {
+  "viewer_inbox": "nemec-g",
+  "viewer_addresses": [
+   "gerald.nemec@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1695-0": {
+  "viewer_inbox": "williams-j",
+  "viewer_addresses": [
+   ".williams@enron.com",
+   "jason.williams@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1733-0": {
+  "viewer_inbox": "lenhart-m",
+  "viewer_addresses": [
+   "matthew.lenhart@enron.com"
+  ]
+ },
+ "enronqa/holdout4/17561-0": {
+  "viewer_inbox": "semperger-c",
+  "viewer_addresses": [
+   "cara.semperger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/17734-0": {
+  "viewer_inbox": "keiser-k",
+  "viewer_addresses": [
+   "kam.keiser@enron.com"
+  ]
+ },
+ "enronqa/holdout4/17850-0": {
+  "viewer_inbox": "sanchez-m",
+  "viewer_addresses": [
+   "monique.sanchez@enron.com",
+   "sanchez@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1787-0": {
+  "viewer_inbox": "tholt-j",
+  "viewer_addresses": [
+   "jane.m.tholt@enron.com",
+   "jane.tholt@enron.com",
+   "m..tholt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/17877-0": {
+  "viewer_inbox": "giron-d",
+  "viewer_addresses": [
+   "c..giron@enron.com",
+   "darron.giron@enron.com"
+  ]
+ },
+ "enronqa/holdout4/17926-0": {
+  "viewer_inbox": "keiser-k",
+  "viewer_addresses": [
+   "kam.keiser@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1803-0": {
+  "viewer_inbox": "keiser-k",
+  "viewer_addresses": [
+   "kam.keiser@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18043-1": {
+  "viewer_inbox": "giron-d",
+  "viewer_addresses": [
+   "c..giron@enron.com",
+   "darron.giron@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18189-0": {
+  "viewer_inbox": "horton-s",
+  "viewer_addresses": [
+   "stanley.horton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18245-0": {
+  "viewer_inbox": "lokay-m",
+  "viewer_addresses": [
+   "michelle.lokay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18391-0": {
+  "viewer_inbox": "fossum-d",
+  "viewer_addresses": [
+   "drew.fossum@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18405-1": {
+  "viewer_inbox": "mccarty-d",
+  "viewer_addresses": [
+   "danny.mccarty@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18419-0": {
+  "viewer_inbox": "horton-s",
+  "viewer_addresses": [
+   "stanley.horton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18785-0": {
+  "viewer_inbox": "semperger-c",
+  "viewer_addresses": [
+   "cara.semperger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18837-1": {
+  "viewer_inbox": "stokley-c",
+  "viewer_addresses": [
+   "chris.stokley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18860-0": {
+  "viewer_inbox": "sanders-r",
+  "viewer_addresses": [
+   "b..sanders@enron.com",
+   "richard.b.sanders@enron.com",
+   "richard.sanders@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1932-0": {
+  "viewer_inbox": "whitt-m",
+  "viewer_addresses": [
+   "mark.whitt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/19376-1": {
+  "viewer_inbox": "presto-k",
+  "viewer_addresses": [
+   "m..presto@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1954-0": {
+  "viewer_inbox": "whitt-m",
+  "viewer_addresses": [
+   "mark.whitt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/19598-0": {
+  "viewer_inbox": "arnold-j",
+  "viewer_addresses": [
+   "john.arnold@enron.com"
+  ]
+ },
+ "enronqa/holdout4/20245-0": {
+  "viewer_inbox": "symes-k",
+  "viewer_addresses": [
+   "kate.symes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/20439-0": {
+  "viewer_inbox": "lay-k",
+  "viewer_addresses": [
+   "kenneth.lay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/20688-0": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/20738-0": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/20780-0": {
+  "viewer_inbox": "taylor-m",
+  "viewer_addresses": [
+   ".taylor@enron.com",
+   "e.taylor@enron.com",
+   "mark.taylor@enron.com"
+  ]
+ },
+ "enronqa/holdout4/20805-0": {
+  "viewer_inbox": "sager-e",
+  "viewer_addresses": [
+   "elizabeth.sager@enron.com"
+  ]
+ },
+ "enronqa/holdout4/20987-0": {
+  "viewer_inbox": "sager-e",
+  "viewer_addresses": [
+   "elizabeth.sager@enron.com"
+  ]
+ },
+ "enronqa/holdout4/21023-0": {
+  "viewer_inbox": "jones-t",
+  "viewer_addresses": [
+   "tana.jones@enron.com"
+  ]
+ },
+ "enronqa/holdout4/21447-0": {
+  "viewer_inbox": "hyvl-d",
+  "viewer_addresses": [
+   "dan.hyvl@enron.com",
+   "dan.j.hyvl@enron.com"
+  ]
+ },
+ "enronqa/holdout4/21594-0": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/21727-0": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/21902-0": {
+  "viewer_inbox": "sturm-f",
+  "viewer_addresses": [
+   "fletcher.sturm@enron.com",
+   "j..sturm@enron.com"
+  ]
+ },
+ "enronqa/holdout4/21935-0": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/21969-0": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/22238-0": {
+  "viewer_inbox": "derrick-j",
+  "viewer_addresses": [
+   "james.derrick@enron.com"
+  ]
+ },
+ "enronqa/holdout4/22262-0": {
+  "viewer_inbox": "mccarty-d",
+  "viewer_addresses": [
+   "danny.mccarty@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2242-1": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2248-0": {
+  "viewer_inbox": "lucci-p",
+  "viewer_addresses": [
+   "t..lucci@enron.com"
+  ]
+ },
+ "enronqa/holdout4/22626-0": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/22635-0": {
+  "viewer_inbox": "mccarty-d",
+  "viewer_addresses": [
+   "danny.mccarty@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2291-0": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/22931-0": {
+  "viewer_inbox": "beck-s",
+  "viewer_addresses": [
+   "sally.beck@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2315-0": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2331-0": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2336-0": {
+  "viewer_inbox": "lucci-p",
+  "viewer_addresses": [
+   "t..lucci@enron.com"
+  ]
+ },
+ "enronqa/holdout4/23416-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2343-0": {
+  "viewer_inbox": "lucci-p",
+  "viewer_addresses": [
+   "t..lucci@enron.com"
+  ]
+ },
+ "enronqa/holdout4/23503-0": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/23535-1": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/23633-0": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2366-1": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/23671-1": {
+  "viewer_inbox": "donoho-l",
+  "viewer_addresses": [
+   "lindy.donoho@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2377-0": {
+  "viewer_inbox": "badeer-r",
+  "viewer_addresses": [
+   "robert.badeer@enron.com"
+  ]
+ },
+ "enronqa/holdout4/23857-0": {
+  "viewer_inbox": "lokey-t",
+  "viewer_addresses": [
+   "teb.lokey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/23967-0": {
+  "viewer_inbox": "fossum-d",
+  "viewer_addresses": [
+   "drew.fossum@enron.com"
+  ]
+ },
+ "enronqa/holdout4/24324-0": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/24388-0": {
+  "viewer_inbox": "hodge-j",
+  "viewer_addresses": [
+   "jeffrey.hodge@enron.com",
+   "john.hodge@enron.com",
+   "t..hodge@enron.com"
+  ]
+ },
+ "enronqa/holdout4/24565-0": {
+  "viewer_inbox": "hodge-j",
+  "viewer_addresses": [
+   "jeffrey.hodge@enron.com",
+   "john.hodge@enron.com",
+   "t..hodge@enron.com"
+  ]
+ },
+ "enronqa/holdout4/24766-1": {
+  "viewer_inbox": "hodge-j",
+  "viewer_addresses": [
+   "jeffrey.hodge@enron.com",
+   "john.hodge@enron.com",
+   "t..hodge@enron.com"
+  ]
+ },
+ "enronqa/holdout4/24808-0": {
+  "viewer_inbox": "zipper-a",
+  "viewer_addresses": [
+   "andy.zipper@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25067-0": {
+  "viewer_inbox": "shankman-j",
+  "viewer_addresses": [
+   "a..shankman@enron.com",
+   "jeffrey.shankman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25459-0": {
+  "viewer_inbox": "shankman-j",
+  "viewer_addresses": [
+   "a..shankman@enron.com",
+   "jeffrey.shankman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25535-0": {
+  "viewer_inbox": "watson-k",
+  "viewer_addresses": [
+   "kimberly.watson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25646-0": {
+  "viewer_inbox": "shankman-j",
+  "viewer_addresses": [
+   "a..shankman@enron.com",
+   "jeffrey.shankman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25695-0": {
+  "viewer_inbox": "watson-k",
+  "viewer_addresses": [
+   "kimberly.watson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25798-1": {
+  "viewer_inbox": "shankman-j",
+  "viewer_addresses": [
+   "a..shankman@enron.com",
+   "jeffrey.shankman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25805-0": {
+  "viewer_inbox": "shankman-j",
+  "viewer_addresses": [
+   "a..shankman@enron.com",
+   "jeffrey.shankman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2592-0": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25927-0": {
+  "viewer_inbox": "shapiro-r",
+  "viewer_addresses": [
+   "richard.shapiro@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25998-0": {
+  "viewer_inbox": "stokley-c",
+  "viewer_addresses": [
+   "chris.stokley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26032-0": {
+  "viewer_inbox": "dean-c",
+  "viewer_addresses": [
+   "clint.dean@enron.com",
+   "craig.dean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26034-0": {
+  "viewer_inbox": "dean-c",
+  "viewer_addresses": [
+   "clint.dean@enron.com",
+   "craig.dean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26042-0": {
+  "viewer_inbox": "symes-k",
+  "viewer_addresses": [
+   "kate.symes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26075-0": {
+  "viewer_inbox": "dean-c",
+  "viewer_addresses": [
+   "clint.dean@enron.com",
+   "craig.dean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26081-0": {
+  "viewer_inbox": "motley-m",
+  "viewer_addresses": [
+   "matt.motley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26162-0": {
+  "viewer_inbox": "dean-c",
+  "viewer_addresses": [
+   "clint.dean@enron.com",
+   "craig.dean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2623-0": {
+  "viewer_inbox": "arnold-j",
+  "viewer_addresses": [
+   "john.arnold@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26307-0": {
+  "viewer_inbox": "dean-c",
+  "viewer_addresses": [
+   "clint.dean@enron.com",
+   "craig.dean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26491-0": {
+  "viewer_inbox": "symes-k",
+  "viewer_addresses": [
+   "kate.symes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26507-1": {
+  "viewer_inbox": "symes-k",
+  "viewer_addresses": [
+   "kate.symes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26850-0": {
+  "viewer_inbox": "schwieger-j",
+  "viewer_addresses": [
+   "jim.schwieger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2726-0": {
+  "viewer_inbox": "martin-t",
+  "viewer_addresses": [
+   "a..martin@enron.com",
+   "thomas.martin@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2743-0": {
+  "viewer_inbox": "lavorato-j",
+  "viewer_addresses": [
+   "john.lavorato@enron.com",
+   "lavorato@enron.com"
+  ]
+ },
+ "enronqa/holdout4/27474-0": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2750-0": {
+  "viewer_inbox": "lokey-t",
+  "viewer_addresses": [
+   "teb.lokey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2771-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/27765-0": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/27878-1": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/27931-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/27961-0": {
+  "viewer_inbox": "lokay-m",
+  "viewer_addresses": [
+   "michelle.lokay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/28042-0": {
+  "viewer_inbox": "mccarty-d",
+  "viewer_addresses": [
+   "danny.mccarty@enron.com"
+  ]
+ },
+ "enronqa/holdout4/28108-0": {
+  "viewer_inbox": "lokay-m",
+  "viewer_addresses": [
+   "michelle.lokay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/28150-0": {
+  "viewer_inbox": "hyatt-k",
+  "viewer_addresses": [
+   "kevin.hyatt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/28163-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/28414-0": {
+  "viewer_inbox": "donoho-l",
+  "viewer_addresses": [
+   "lindy.donoho@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2848-0": {
+  "viewer_inbox": "watson-k",
+  "viewer_addresses": [
+   "kimberly.watson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2853-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/29157-0": {
+  "viewer_inbox": "platter-p",
+  "viewer_addresses": [
+   "phillip.platter@enron.com"
+  ]
+ },
+ "enronqa/holdout4/29415-0": {
+  "viewer_inbox": "corman-s",
+  "viewer_addresses": [
+   "shelley.corman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/29722-0": {
+  "viewer_inbox": "corman-s",
+  "viewer_addresses": [
+   "shelley.corman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2981-0": {
+  "viewer_inbox": "allen-p",
+  "viewer_addresses": [
+   "k..allen@enron.com",
+   "phillip.allen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/29820-1": {
+  "viewer_inbox": "corman-s",
+  "viewer_addresses": [
+   "shelley.corman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/29881-0": {
+  "viewer_inbox": "watson-k",
+  "viewer_addresses": [
+   "kimberly.watson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/30267-0": {
+  "viewer_inbox": "delainey-d",
+  "viewer_addresses": [
+   "david.delainey@enron.com",
+   "w..delainey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/30468-0": {
+  "viewer_inbox": "stepenovitch-j",
+  "viewer_addresses": [
+   "joe.stepenovitch@enron.com"
+  ]
+ },
+ "enronqa/holdout4/30822-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/30934-0": {
+  "viewer_inbox": "hyatt-k",
+  "viewer_addresses": [
+   "kevin.hyatt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/31153-0": {
+  "viewer_inbox": "scott-s",
+  "viewer_addresses": [
+   "m..scott@enron.com",
+   "susan.scott@enron.com"
+  ]
+ },
+ "enronqa/holdout4/31249-0": {
+  "viewer_inbox": "mccarty-d",
+  "viewer_addresses": [
+   "danny.mccarty@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3155-0": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/31555-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/31618-0": {
+  "viewer_inbox": "scott-s",
+  "viewer_addresses": [
+   "m..scott@enron.com",
+   "susan.scott@enron.com"
+  ]
+ },
+ "enronqa/holdout4/31641-0": {
+  "viewer_inbox": "hyatt-k",
+  "viewer_addresses": [
+   "kevin.hyatt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/31942-1": {
+  "viewer_inbox": "lokey-t",
+  "viewer_addresses": [
+   "teb.lokey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/32102-0": {
+  "viewer_inbox": "hyatt-k",
+  "viewer_addresses": [
+   "kevin.hyatt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/32135-1": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/32159-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/32159-1": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/32321-0": {
+  "viewer_inbox": "mcconnell-m",
+  "viewer_addresses": [
+   "mark.mcconnell@enron.com",
+   "mike.mcconnell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3240-0": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3254-0": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3260-0": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/32684-0": {
+  "viewer_inbox": "mcconnell-m",
+  "viewer_addresses": [
+   "mark.mcconnell@enron.com",
+   "mike.mcconnell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3281-0": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3281-1": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3283-0": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/32837-0": {
+  "viewer_inbox": "mcconnell-m",
+  "viewer_addresses": [
+   "mark.mcconnell@enron.com",
+   "mike.mcconnell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/32868-0": {
+  "viewer_inbox": "mcconnell-m",
+  "viewer_addresses": [
+   "mark.mcconnell@enron.com",
+   "mike.mcconnell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/32933-1": {
+  "viewer_inbox": "mcconnell-m",
+  "viewer_addresses": [
+   "mark.mcconnell@enron.com",
+   "mike.mcconnell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/33355-0": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/33893-0": {
+  "viewer_inbox": "cash-m",
+  "viewer_addresses": [
+   "michelle.cash@enron.com"
+  ]
+ },
+ "enronqa/holdout4/34124-0": {
+  "viewer_inbox": "steffes-j",
+  "viewer_addresses": [
+   "d..steffes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/34363-0": {
+  "viewer_inbox": "shackleton-s",
+  "viewer_addresses": [
+   "sara.shackleton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/34581-0": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/34967-0": {
+  "viewer_inbox": "skilling-j",
+  "viewer_addresses": [
+   "jeff.skilling@enron.com"
+  ]
+ },
+ "enronqa/holdout4/35019-0": {
+  "viewer_inbox": "mcconnell-m",
+  "viewer_addresses": [
+   "mark.mcconnell@enron.com",
+   "mike.mcconnell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/35110-0": {
+  "viewer_inbox": "hain-m",
+  "viewer_addresses": [
+   "mary.hain@enron.com"
+  ]
+ },
+ "enronqa/holdout4/35159-0": {
+  "viewer_inbox": "lavorato-j",
+  "viewer_addresses": [
+   "john.lavorato@enron.com",
+   "lavorato@enron.com"
+  ]
+ },
+ "enronqa/holdout4/35992-0": {
+  "viewer_inbox": "beck-s",
+  "viewer_addresses": [
+   "sally.beck@enron.com"
+  ]
+ },
+ "enronqa/holdout4/36255-0": {
+  "viewer_inbox": "kean-s",
+  "viewer_addresses": [
+   "j..kean@enron.com",
+   "steven.kean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/36600-1": {
+  "viewer_inbox": "lay-k",
+  "viewer_addresses": [
+   "kenneth.lay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/37275-0": {
+  "viewer_inbox": "benson-r",
+  "viewer_addresses": [
+   "robert.benson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/37763-0": {
+  "viewer_inbox": "shapiro-r",
+  "viewer_addresses": [
+   "richard.shapiro@enron.com"
+  ]
+ },
+ "enronqa/holdout4/37909-0": {
+  "viewer_inbox": "davis-d",
+  "viewer_addresses": [
+   "dana.davis@enron.com"
+  ]
+ },
+ "enronqa/holdout4/38266-0": {
+  "viewer_inbox": "stokley-c",
+  "viewer_addresses": [
+   "chris.stokley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/38510-0": {
+  "viewer_inbox": "dasovich-j",
+  "viewer_addresses": [
+   "jeff.dasovich@enron.com"
+  ]
+ },
+ "enronqa/holdout4/38674-0": {
+  "viewer_inbox": "shapiro-r",
+  "viewer_addresses": [
+   "richard.shapiro@enron.com"
+  ]
+ },
+ "enronqa/holdout4/38729-0": {
+  "viewer_inbox": "shapiro-r",
+  "viewer_addresses": [
+   "richard.shapiro@enron.com"
+  ]
+ },
+ "enronqa/holdout4/38875-0": {
+  "viewer_inbox": "kean-s",
+  "viewer_addresses": [
+   "j..kean@enron.com",
+   "steven.kean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3913-0": {
+  "viewer_inbox": "scholtes-d",
+  "viewer_addresses": [
+   "diana.scholtes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3953-0": {
+  "viewer_inbox": "scholtes-d",
+  "viewer_addresses": [
+   "diana.scholtes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/39576-0": {
+  "viewer_inbox": "kean-s",
+  "viewer_addresses": [
+   "j..kean@enron.com",
+   "steven.kean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3965-0": {
+  "viewer_inbox": "scholtes-d",
+  "viewer_addresses": [
+   "diana.scholtes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/39848-0": {
+  "viewer_inbox": "sanders-r",
+  "viewer_addresses": [
+   "b..sanders@enron.com",
+   "richard.b.sanders@enron.com",
+   "richard.sanders@enron.com"
+  ]
+ },
+ "enronqa/holdout4/39876-0": {
+  "viewer_inbox": "kean-s",
+  "viewer_addresses": [
+   "j..kean@enron.com",
+   "steven.kean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4011-0": {
+  "viewer_inbox": "semperger-c",
+  "viewer_addresses": [
+   "cara.semperger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4015-1": {
+  "viewer_inbox": "scholtes-d",
+  "viewer_addresses": [
+   "diana.scholtes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4083-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4102-0": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4139-0": {
+  "viewer_inbox": "lokey-t",
+  "viewer_addresses": [
+   "teb.lokey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/41822-0": {
+  "viewer_inbox": "keiser-k",
+  "viewer_addresses": [
+   "kam.keiser@enron.com"
+  ]
+ },
+ "enronqa/holdout4/42260-0": {
+  "viewer_inbox": "hodge-j",
+  "viewer_addresses": [
+   "jeffrey.hodge@enron.com",
+   "john.hodge@enron.com",
+   "t..hodge@enron.com"
+  ]
+ },
+ "enronqa/holdout4/42711-0": {
+  "viewer_inbox": "motley-m",
+  "viewer_addresses": [
+   "matt.motley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/42809-0": {
+  "viewer_inbox": "sanchez-m",
+  "viewer_addresses": [
+   "monique.sanchez@enron.com",
+   "sanchez@enron.com"
+  ]
+ },
+ "enronqa/holdout4/44067-0": {
+  "viewer_inbox": "skilling-j",
+  "viewer_addresses": [
+   "jeff.skilling@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4423-0": {
+  "viewer_inbox": "arnold-j",
+  "viewer_addresses": [
+   "john.arnold@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4450-0": {
+  "viewer_inbox": "mcconnell-m",
+  "viewer_addresses": [
+   "mark.mcconnell@enron.com",
+   "mike.mcconnell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/45338-0": {
+  "viewer_inbox": "taylor-m",
+  "viewer_addresses": [
+   ".taylor@enron.com",
+   "e.taylor@enron.com",
+   "mark.taylor@enron.com"
+  ]
+ },
+ "enronqa/holdout4/45411-0": {
+  "viewer_inbox": "lavorato-j",
+  "viewer_addresses": [
+   "john.lavorato@enron.com",
+   "lavorato@enron.com"
+  ]
+ },
+ "enronqa/holdout4/46087-0": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/46126-0": {
+  "viewer_inbox": "shankman-j",
+  "viewer_addresses": [
+   "a..shankman@enron.com",
+   "jeffrey.shankman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4618-1": {
+  "viewer_inbox": "sager-e",
+  "viewer_addresses": [
+   "elizabeth.sager@enron.com"
+  ]
+ },
+ "enronqa/holdout4/46189-1": {
+  "viewer_inbox": "storey-g",
+  "viewer_addresses": [
+   "geoff.storey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/46256-0": {
+  "viewer_inbox": "storey-g",
+  "viewer_addresses": [
+   "geoff.storey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/46495-1": {
+  "viewer_inbox": "allen-p",
+  "viewer_addresses": [
+   "k..allen@enron.com",
+   "phillip.allen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/47017-0": {
+  "viewer_inbox": "quigley-d",
+  "viewer_addresses": [
+   "dutch.quigley@enron.com",
+   "kay.quigley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/47332-0": {
+  "viewer_inbox": "schwieger-j",
+  "viewer_addresses": [
+   "jim.schwieger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/47905-0": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4845-0": {
+  "viewer_inbox": "saibi-e",
+  "viewer_addresses": [
+   "eric.saibi@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4872-0": {
+  "viewer_inbox": "badeer-r",
+  "viewer_addresses": [
+   "robert.badeer@enron.com"
+  ]
+ },
+ "enronqa/holdout4/48747-0": {
+  "viewer_inbox": "fossum-d",
+  "viewer_addresses": [
+   "drew.fossum@enron.com"
+  ]
+ },
+ "enronqa/holdout4/48762-0": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/49644-0": {
+  "viewer_inbox": "kean-s",
+  "viewer_addresses": [
+   "j..kean@enron.com",
+   "steven.kean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/49783-0": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4996-0": {
+  "viewer_inbox": "fossum-d",
+  "viewer_addresses": [
+   "drew.fossum@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5012-0": {
+  "viewer_inbox": "horton-s",
+  "viewer_addresses": [
+   "stanley.horton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5110-0": {
+  "viewer_inbox": "fossum-d",
+  "viewer_addresses": [
+   "drew.fossum@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5111-0": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5132-0": {
+  "viewer_inbox": "fossum-d",
+  "viewer_addresses": [
+   "drew.fossum@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5143-0": {
+  "viewer_inbox": "horton-s",
+  "viewer_addresses": [
+   "stanley.horton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5144-1": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/51913-0": {
+  "viewer_inbox": "lay-k",
+  "viewer_addresses": [
+   "kenneth.lay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/52165-0": {
+  "viewer_inbox": "shapiro-r",
+  "viewer_addresses": [
+   "richard.shapiro@enron.com"
+  ]
+ },
+ "enronqa/holdout4/52473-0": {
+  "viewer_inbox": "dasovich-j",
+  "viewer_addresses": [
+   "jeff.dasovich@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5262-0": {
+  "viewer_inbox": "platter-p",
+  "viewer_addresses": [
+   "phillip.platter@enron.com"
+  ]
+ },
+ "enronqa/holdout4/53080-0": {
+  "viewer_inbox": "dasovich-j",
+  "viewer_addresses": [
+   "jeff.dasovich@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5334-0": {
+  "viewer_inbox": "keiser-k",
+  "viewer_addresses": [
+   "kam.keiser@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5336-0": {
+  "viewer_inbox": "zipper-a",
+  "viewer_addresses": [
+   "andy.zipper@enron.com"
+  ]
+ },
+ "enronqa/holdout4/54306-0": {
+  "viewer_inbox": "bailey-s",
+  "viewer_addresses": [
+   "susan.bailey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5438-0": {
+  "viewer_inbox": "brawner-s",
+  "viewer_addresses": [
+   "f..brawner@enron.com",
+   "sandra.brawner@enron.com",
+   "sandra.f.brawner@enron.com"
+  ]
+ },
+ "enronqa/holdout4/54484-0": {
+  "viewer_inbox": "taylor-m",
+  "viewer_addresses": [
+   ".taylor@enron.com",
+   "e.taylor@enron.com",
+   "mark.taylor@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5453-0": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5471-1": {
+  "viewer_inbox": "neal-s",
+  "viewer_addresses": [
+   "scott.neal@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5485-0": {
+  "viewer_inbox": "germany-c",
+  "viewer_addresses": [
+   "chris.germany@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5494-0": {
+  "viewer_inbox": "cuilla-m",
+  "viewer_addresses": [
+   "martin.cuilla@enron.com"
+  ]
+ },
+ "enronqa/holdout4/55661-0": {
+  "viewer_inbox": "taylor-m",
+  "viewer_addresses": [
+   ".taylor@enron.com",
+   "e.taylor@enron.com",
+   "mark.taylor@enron.com"
+  ]
+ },
+ "enronqa/holdout4/55926-0": {
+  "viewer_inbox": "panus-s",
+  "viewer_addresses": [
+   "stephanie.panus@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5594-0": {
+  "viewer_inbox": "forney-j",
+  "viewer_addresses": [
+   "john.forney@enron.com",
+   "m..forney@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5694-0": {
+  "viewer_inbox": "lavorato-j",
+  "viewer_addresses": [
+   "john.lavorato@enron.com",
+   "lavorato@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5718-0": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/57393-0": {
+  "viewer_inbox": "williams-w3",
+  "viewer_addresses": [
+   "bill.williams@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5805-0": {
+  "viewer_inbox": "sturm-f",
+  "viewer_addresses": [
+   "fletcher.sturm@enron.com",
+   "j..sturm@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5885-0": {
+  "viewer_inbox": "panus-s",
+  "viewer_addresses": [
+   "stephanie.panus@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5920-0": {
+  "viewer_inbox": "sager-e",
+  "viewer_addresses": [
+   "elizabeth.sager@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5948-0": {
+  "viewer_inbox": "semperger-c",
+  "viewer_addresses": [
+   "cara.semperger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/59856-0": {
+  "viewer_inbox": "jones-t",
+  "viewer_addresses": [
+   "tana.jones@enron.com"
+  ]
+ },
+ "enronqa/holdout4/60141-0": {
+  "viewer_inbox": "shackleton-s",
+  "viewer_addresses": [
+   "sara.shackleton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6044-0": {
+  "viewer_inbox": "badeer-r",
+  "viewer_addresses": [
+   "robert.badeer@enron.com"
+  ]
+ },
+ "enronqa/holdout4/60483-0": {
+  "viewer_inbox": "jones-t",
+  "viewer_addresses": [
+   "tana.jones@enron.com"
+  ]
+ },
+ "enronqa/holdout4/60660-0": {
+  "viewer_inbox": "jones-t",
+  "viewer_addresses": [
+   "tana.jones@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6092-0": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6105-0": {
+  "viewer_inbox": "smith-m",
+  "viewer_addresses": [
+   "matt.smith@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6122-0": {
+  "viewer_inbox": "dasovich-j",
+  "viewer_addresses": [
+   "jeff.dasovich@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6144-0": {
+  "viewer_inbox": "ward-k",
+  "viewer_addresses": [
+   ".ward@enron.com",
+   "kim.ward@enron.com",
+   "s..ward@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6146-0": {
+  "viewer_inbox": "dasovich-j",
+  "viewer_addresses": [
+   "jeff.dasovich@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6161-0": {
+  "viewer_inbox": "allen-p",
+  "viewer_addresses": [
+   "k..allen@enron.com",
+   "phillip.allen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6231-1": {
+  "viewer_inbox": "grigsby-m",
+  "viewer_addresses": [
+   "mike.grigsby@enron.com"
+  ]
+ },
+ "enronqa/holdout4/62449-0": {
+  "viewer_inbox": "taylor-m",
+  "viewer_addresses": [
+   ".taylor@enron.com",
+   "e.taylor@enron.com",
+   "mark.taylor@enron.com"
+  ]
+ },
+ "enronqa/holdout4/62481-0": {
+  "viewer_inbox": "bailey-s",
+  "viewer_addresses": [
+   "susan.bailey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6252-0": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6303-0": {
+  "viewer_inbox": "keiser-k",
+  "viewer_addresses": [
+   "kam.keiser@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6633-0": {
+  "viewer_inbox": "presto-k",
+  "viewer_addresses": [
+   "m..presto@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6746-0": {
+  "viewer_inbox": "keavey-p",
+  "viewer_addresses": [
+   "f..keavey@enron.com",
+   "peter.keavey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6750-0": {
+  "viewer_inbox": "kitchen-l",
+  "viewer_addresses": [
+   "louise.kitchen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6904-0": {
+  "viewer_inbox": "mckay-b",
+  "viewer_addresses": [
+   "brad.mckay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6911-0": {
+  "viewer_inbox": "arnold-j",
+  "viewer_addresses": [
+   "john.arnold@enron.com"
+  ]
+ },
+ "enronqa/holdout4/69460-0": {
+  "viewer_inbox": "steffes-j",
+  "viewer_addresses": [
+   "d..steffes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/700-0": {
+  "viewer_inbox": "grigsby-m",
+  "viewer_addresses": [
+   "mike.grigsby@enron.com"
+  ]
+ },
+ "enronqa/holdout4/707-0": {
+  "viewer_inbox": "kaminski-v",
+  "viewer_addresses": [
+   "j.kaminski@enron.com",
+   "vince.kaminski@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7075-0": {
+  "viewer_inbox": "germany-c",
+  "viewer_addresses": [
+   "chris.germany@enron.com"
+  ]
+ },
+ "enronqa/holdout4/72048-0": {
+  "viewer_inbox": "kean-s",
+  "viewer_addresses": [
+   "j..kean@enron.com",
+   "steven.kean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7396-0": {
+  "viewer_inbox": "lavorato-j",
+  "viewer_addresses": [
+   "john.lavorato@enron.com",
+   "lavorato@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7528-0": {
+  "viewer_inbox": "lay-k",
+  "viewer_addresses": [
+   "kenneth.lay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7565-0": {
+  "viewer_inbox": "kean-s",
+  "viewer_addresses": [
+   "j..kean@enron.com",
+   "steven.kean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7573-0": {
+  "viewer_inbox": "delainey-d",
+  "viewer_addresses": [
+   "david.delainey@enron.com",
+   "w..delainey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7581-1": {
+  "viewer_inbox": "skilling-j",
+  "viewer_addresses": [
+   "jeff.skilling@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7638-0": {
+  "viewer_inbox": "keiser-k",
+  "viewer_addresses": [
+   "kam.keiser@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7695-0": {
+  "viewer_inbox": "sanchez-m",
+  "viewer_addresses": [
+   "monique.sanchez@enron.com",
+   "sanchez@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7712-0": {
+  "viewer_inbox": "holst-k",
+  "viewer_addresses": [
+   "keith.holst@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7949-0": {
+  "viewer_inbox": "quenet-j",
+  "viewer_addresses": [
+   "joe.quenet@enron.com"
+  ]
+ },
+ "enronqa/holdout4/8610-1": {
+  "viewer_inbox": "whitt-m",
+  "viewer_addresses": [
+   "mark.whitt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/8719-0": {
+  "viewer_inbox": "grigsby-m",
+  "viewer_addresses": [
+   "mike.grigsby@enron.com"
+  ]
+ },
+ "enronqa/holdout4/8863-0": {
+  "viewer_inbox": "germany-c",
+  "viewer_addresses": [
+   "chris.germany@enron.com"
+  ]
+ },
+ "enronqa/holdout4/8923-0": {
+  "viewer_inbox": "lokay-m",
+  "viewer_addresses": [
+   "michelle.lokay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/902-0": {
+  "viewer_inbox": "germany-c",
+  "viewer_addresses": [
+   "chris.germany@enron.com"
+  ]
+ },
+ "enronqa/holdout4/9163-0": {
+  "viewer_inbox": "nemec-g",
+  "viewer_addresses": [
+   "gerald.nemec@enron.com"
+  ]
+ },
+ "enronqa/holdout4/9185-0": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/9892-0": {
+  "viewer_inbox": "love-p",
+  "viewer_addresses": [
+   "m..love@enron.com",
+   "phillip.love@enron.com"
+  ]
+ },
+ "enronqa/holdout4/992-0": {
+  "viewer_inbox": "baughman-d",
+  "viewer_addresses": [
+   "don.baughman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/992-1": {
+  "viewer_inbox": "baughman-d",
+  "viewer_addresses": [
+   "don.baughman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/9977-0": {
+  "viewer_inbox": "allen-p",
+  "viewer_addresses": [
+   "k..allen@enron.com",
+   "phillip.allen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10071-0": {
+  "viewer_inbox": "thomas-p",
+  "viewer_addresses": [
+   "d..thomas@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10249-0": {
+  "viewer_inbox": "campbell-l",
+  "viewer_addresses": [
+   "larry.campbell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10471-0": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10498-0": {
+  "viewer_inbox": "taylor-m",
+  "viewer_addresses": [
+   ".taylor@enron.com",
+   "e.taylor@enron.com",
+   "mark.taylor@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10557-1": {
+  "viewer_inbox": "baughman-d",
+  "viewer_addresses": [
+   "don.baughman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/10756-0": {
+  "viewer_inbox": "shankman-j",
+  "viewer_addresses": [
+   "a..shankman@enron.com",
+   "jeffrey.shankman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1099-1": {
+  "viewer_inbox": "holst-k",
+  "viewer_addresses": [
+   "keith.holst@enron.com"
+  ]
+ },
+ "enronqa/holdout4/11002-0": {
+  "viewer_inbox": "semperger-c",
+  "viewer_addresses": [
+   "cara.semperger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/11193-0": {
+  "viewer_inbox": "giron-d",
+  "viewer_addresses": [
+   "c..giron@enron.com",
+   "darron.giron@enron.com"
+  ]
+ },
+ "enronqa/holdout4/11374-1": {
+  "viewer_inbox": "mccarty-d",
+  "viewer_addresses": [
+   "danny.mccarty@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1162-0": {
+  "viewer_inbox": "kaminski-v",
+  "viewer_addresses": [
+   "j.kaminski@enron.com",
+   "vince.kaminski@enron.com"
+  ]
+ },
+ "enronqa/holdout4/11699-0": {
+  "viewer_inbox": "shapiro-r",
+  "viewer_addresses": [
+   "richard.shapiro@enron.com"
+  ]
+ },
+ "enronqa/holdout4/11763-0": {
+  "viewer_inbox": "gay-r",
+  "viewer_addresses": [
+   "randall.gay@enron.com",
+   "rob.gay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1188-1": {
+  "viewer_inbox": "saibi-e",
+  "viewer_addresses": [
+   "eric.saibi@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12600-1": {
+  "viewer_inbox": "neal-s",
+  "viewer_addresses": [
+   "scott.neal@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12627-0": {
+  "viewer_inbox": "horton-s",
+  "viewer_addresses": [
+   "stanley.horton@enron.com"
+  ]
+ },
+ "enronqa/holdout4/12836-0": {
+  "viewer_inbox": "maggi-m",
+  "viewer_addresses": [
+   "mike.maggi@enron.com"
+  ]
+ },
+ "enronqa/holdout4/13087-0": {
+  "viewer_inbox": "grigsby-m",
+  "viewer_addresses": [
+   "mike.grigsby@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1336-0": {
+  "viewer_inbox": "storey-g",
+  "viewer_addresses": [
+   "geoff.storey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/13424-0": {
+  "viewer_inbox": "delainey-d",
+  "viewer_addresses": [
+   "david.delainey@enron.com",
+   "w..delainey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/13564-0": {
+  "viewer_inbox": "gang-l",
+  "viewer_addresses": [
+   "lisa.gang@enron.com"
+  ]
+ },
+ "enronqa/holdout4/13640-1": {
+  "viewer_inbox": "williams-w3",
+  "viewer_addresses": [
+   "bill.williams@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1378-0": {
+  "viewer_inbox": "lokey-t",
+  "viewer_addresses": [
+   "teb.lokey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1397-0": {
+  "viewer_inbox": "hernandez-j",
+  "viewer_addresses": [
+   "juan.hernandez@enron.com",
+   "judy.hernandez@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1449-0": {
+  "viewer_inbox": "tycholiz-b",
+  "viewer_addresses": [
+   "barry.tycholiz@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1479-0": {
+  "viewer_inbox": "scholtes-d",
+  "viewer_addresses": [
+   "diana.scholtes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1481-0": {
+  "viewer_inbox": "schoolcraft-d",
+  "viewer_addresses": [
+   "darrell.schoolcraft@enron.com"
+  ]
+ },
+ "enronqa/holdout4/14871-0": {
+  "viewer_inbox": "salisbury-h",
+  "viewer_addresses": [
+   "holden.salisbury@enron.com"
+  ]
+ },
+ "enronqa/holdout4/15367-0": {
+  "viewer_inbox": "mims-thurston-p",
+  "viewer_addresses": [
+   "l..mims@enron.com",
+   "patrice.mims@enron.com"
+  ]
+ },
+ "enronqa/holdout4/15389-1": {
+  "viewer_inbox": "sager-e",
+  "viewer_addresses": [
+   "elizabeth.sager@enron.com"
+  ]
+ },
+ "enronqa/holdout4/15737-0": {
+  "viewer_inbox": "benson-r",
+  "viewer_addresses": [
+   "robert.benson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16149-0": {
+  "viewer_inbox": "lenhart-m",
+  "viewer_addresses": [
+   "matthew.lenhart@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16200-0": {
+  "viewer_inbox": "may-l",
+  "viewer_addresses": [
+   "larry.may@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16364-0": {
+  "viewer_inbox": "swerzbin-m",
+  "viewer_addresses": [
+   "mike.swerzbin@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1652-0": {
+  "viewer_inbox": "shively-h",
+  "viewer_addresses": [
+   "hunter.shively@enron.com",
+   "s..shively@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16673-0": {
+  "viewer_inbox": "cash-m",
+  "viewer_addresses": [
+   "michelle.cash@enron.com"
+  ]
+ },
+ "enronqa/holdout4/16748-0": {
+  "viewer_inbox": "linder-e",
+  "viewer_addresses": [
+   "eric.linder@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1698-0": {
+  "viewer_inbox": "semperger-c",
+  "viewer_addresses": [
+   "cara.semperger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/17213-0": {
+  "viewer_inbox": "platter-p",
+  "viewer_addresses": [
+   "phillip.platter@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1762-0": {
+  "viewer_inbox": "lokey-t",
+  "viewer_addresses": [
+   "teb.lokey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/17692-1": {
+  "viewer_inbox": "rogers-b",
+  "viewer_addresses": [
+   "benjamin.rogers@enron.com"
+  ]
+ },
+ "enronqa/holdout4/17744-0": {
+  "viewer_inbox": "townsend-j",
+  "viewer_addresses": [
+   "judy.townsend@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1784-0": {
+  "viewer_inbox": "slinger-r",
+  "viewer_addresses": [
+   "ryan.slinger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1795-0": {
+  "viewer_inbox": "south-s",
+  "viewer_addresses": [
+   "steven.p.south@enron.com",
+   "steven.south@enron.com"
+  ]
+ },
+ "enronqa/holdout4/17996-0": {
+  "viewer_inbox": "buy-r",
+  "viewer_addresses": [
+   "rick.buy@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1806-0": {
+  "viewer_inbox": "giron-d",
+  "viewer_addresses": [
+   "c..giron@enron.com",
+   "darron.giron@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1859-0": {
+  "viewer_inbox": "mccarty-d",
+  "viewer_addresses": [
+   "danny.mccarty@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18592-0": {
+  "viewer_inbox": "hernandez-j",
+  "viewer_addresses": [
+   "juan.hernandez@enron.com",
+   "judy.hernandez@enron.com"
+  ]
+ },
+ "enronqa/holdout4/18642-0": {
+  "viewer_inbox": "slinger-r",
+  "viewer_addresses": [
+   "ryan.slinger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1886-1": {
+  "viewer_inbox": "lewis-a",
+  "viewer_addresses": [
+   "h..lewis@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1917-0": {
+  "viewer_inbox": "smith-m",
+  "viewer_addresses": [
+   "matt.smith@enron.com"
+  ]
+ },
+ "enronqa/holdout4/19176-0": {
+  "viewer_inbox": "quenet-j",
+  "viewer_addresses": [
+   "joe.quenet@enron.com"
+  ]
+ },
+ "enronqa/holdout4/1942-0": {
+  "viewer_inbox": "mckay-j",
+  "viewer_addresses": [
+   "jonathan.mckay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/19652-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/19762-0": {
+  "viewer_inbox": "quigley-d",
+  "viewer_addresses": [
+   "dutch.quigley@enron.com",
+   "kay.quigley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/19798-0": {
+  "viewer_inbox": "williams-w3",
+  "viewer_addresses": [
+   "bill.williams@enron.com"
+  ]
+ },
+ "enronqa/holdout4/19815-1": {
+  "viewer_inbox": "guzman-m",
+  "viewer_addresses": [
+   "mark.guzman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2090-0": {
+  "viewer_inbox": "townsend-j",
+  "viewer_addresses": [
+   "judy.townsend@enron.com"
+  ]
+ },
+ "enronqa/holdout4/21219-0": {
+  "viewer_inbox": "lokey-t",
+  "viewer_addresses": [
+   "teb.lokey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2139-0": {
+  "viewer_inbox": "lavorato-j",
+  "viewer_addresses": [
+   "john.lavorato@enron.com",
+   "lavorato@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2167-0": {
+  "viewer_inbox": "perlingiere-d",
+  "viewer_addresses": [
+   "debra.perlingiere@enron.com"
+  ]
+ },
+ "enronqa/holdout4/21716-0": {
+  "viewer_inbox": "forney-j",
+  "viewer_addresses": [
+   "john.forney@enron.com",
+   "m..forney@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2208-1": {
+  "viewer_inbox": "geaccone-t",
+  "viewer_addresses": [
+   "tracy.geaccone@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2223-0": {
+  "viewer_inbox": "mccarty-d",
+  "viewer_addresses": [
+   "danny.mccarty@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2225-0": {
+  "viewer_inbox": "gang-l",
+  "viewer_addresses": [
+   "lisa.gang@enron.com"
+  ]
+ },
+ "enronqa/holdout4/22384-0": {
+  "viewer_inbox": "lucci-p",
+  "viewer_addresses": [
+   "t..lucci@enron.com"
+  ]
+ },
+ "enronqa/holdout4/22468-0": {
+  "viewer_inbox": "causholli-m",
+  "viewer_addresses": [
+   "monika.causholli@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2260-0": {
+  "viewer_inbox": "schwieger-j",
+  "viewer_addresses": [
+   "jim.schwieger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/23447-0": {
+  "viewer_inbox": "carson-m",
+  "viewer_addresses": [
+   "mike.carson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/23679-1": {
+  "viewer_inbox": "campbell-l",
+  "viewer_addresses": [
+   "larry.campbell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/23810-0": {
+  "viewer_inbox": "martin-t",
+  "viewer_addresses": [
+   "a..martin@enron.com",
+   "thomas.martin@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2406-0": {
+  "viewer_inbox": "swerzbin-m",
+  "viewer_addresses": [
+   "mike.swerzbin@enron.com"
+  ]
+ },
+ "enronqa/holdout4/24226-1": {
+  "viewer_inbox": "mcconnell-m",
+  "viewer_addresses": [
+   "mark.mcconnell@enron.com",
+   "mike.mcconnell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2447-0": {
+  "viewer_inbox": "grigsby-m",
+  "viewer_addresses": [
+   "mike.grigsby@enron.com"
+  ]
+ },
+ "enronqa/holdout4/24765-0": {
+  "viewer_inbox": "farmer-d",
+  "viewer_addresses": [
+   "daren.farmer@enron.com",
+   "j..farmer@enron.com"
+  ]
+ },
+ "enronqa/holdout4/24843-0": {
+  "viewer_inbox": "hyatt-k",
+  "viewer_addresses": [
+   "kevin.hyatt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2488-1": {
+  "viewer_inbox": "sager-e",
+  "viewer_addresses": [
+   "elizabeth.sager@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25247-0": {
+  "viewer_inbox": "skilling-j",
+  "viewer_addresses": [
+   "jeff.skilling@enron.com"
+  ]
+ },
+ "enronqa/holdout4/25313-1": {
+  "viewer_inbox": "jones-t",
+  "viewer_addresses": [
+   "tana.jones@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2541-0": {
+  "viewer_inbox": "fossum-d",
+  "viewer_addresses": [
+   "drew.fossum@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2564-0": {
+  "viewer_inbox": "slinger-r",
+  "viewer_addresses": [
+   "ryan.slinger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2587-0": {
+  "viewer_inbox": "sturm-f",
+  "viewer_addresses": [
+   "fletcher.sturm@enron.com",
+   "j..sturm@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2590-1": {
+  "viewer_inbox": "dorland-c",
+  "viewer_addresses": [
+   "chris.dorland@enron.com",
+   "dan.dorland@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2597-0": {
+  "viewer_inbox": "steffes-j",
+  "viewer_addresses": [
+   "d..steffes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2610-1": {
+  "viewer_inbox": "benson-r",
+  "viewer_addresses": [
+   "robert.benson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/26522-1": {
+  "viewer_inbox": "buy-r",
+  "viewer_addresses": [
+   "rick.buy@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2660-0": {
+  "viewer_inbox": "neal-s",
+  "viewer_addresses": [
+   "scott.neal@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2754-0": {
+  "viewer_inbox": "panus-s",
+  "viewer_addresses": [
+   "stephanie.panus@enron.com"
+  ]
+ },
+ "enronqa/holdout4/27581-0": {
+  "viewer_inbox": "cash-m",
+  "viewer_addresses": [
+   "michelle.cash@enron.com"
+  ]
+ },
+ "enronqa/holdout4/28397-0": {
+  "viewer_inbox": "corman-s",
+  "viewer_addresses": [
+   "shelley.corman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/28407-0": {
+  "viewer_inbox": "williams-j",
+  "viewer_addresses": [
+   ".williams@enron.com",
+   "jason.williams@enron.com"
+  ]
+ },
+ "enronqa/holdout4/28570-1": {
+  "viewer_inbox": "dean-c",
+  "viewer_addresses": [
+   "clint.dean@enron.com",
+   "craig.dean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2874-1": {
+  "viewer_inbox": "martin-t",
+  "viewer_addresses": [
+   "a..martin@enron.com",
+   "thomas.martin@enron.com"
+  ]
+ },
+ "enronqa/holdout4/29505-0": {
+  "viewer_inbox": "weldon-c",
+  "viewer_addresses": [
+   "charles.weldon@enron.com",
+   "v.charles.weldon@enron.com",
+   "v.weldon@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2970-0": {
+  "viewer_inbox": "lay-k",
+  "viewer_addresses": [
+   "kenneth.lay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/2978-0": {
+  "viewer_inbox": "swerzbin-m",
+  "viewer_addresses": [
+   "mike.swerzbin@enron.com"
+  ]
+ },
+ "enronqa/holdout4/29870-0": {
+  "viewer_inbox": "saibi-e",
+  "viewer_addresses": [
+   "eric.saibi@enron.com"
+  ]
+ },
+ "enronqa/holdout4/29987-0": {
+  "viewer_inbox": "whalley-l",
+  "viewer_addresses": [
+   "whalley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3029-0": {
+  "viewer_inbox": "ring-a",
+  "viewer_addresses": [
+   "andrea.ring@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3095-0": {
+  "viewer_inbox": "keavey-p",
+  "viewer_addresses": [
+   "f..keavey@enron.com",
+   "peter.keavey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3244-0": {
+  "viewer_inbox": "fossum-d",
+  "viewer_addresses": [
+   "drew.fossum@enron.com"
+  ]
+ },
+ "enronqa/holdout4/33301-0": {
+  "viewer_inbox": "pereira-s",
+  "viewer_addresses": [
+   "susan.pereira@enron.com",
+   "w..pereira@enron.com"
+  ]
+ },
+ "enronqa/holdout4/33537-0": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/33594-1": {
+  "viewer_inbox": "blair-l",
+  "viewer_addresses": [
+   "lynn.blair@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3367-0": {
+  "viewer_inbox": "perlingiere-d",
+  "viewer_addresses": [
+   "debra.perlingiere@enron.com"
+  ]
+ },
+ "enronqa/holdout4/33805-0": {
+  "viewer_inbox": "hyvl-d",
+  "viewer_addresses": [
+   "dan.hyvl@enron.com",
+   "dan.j.hyvl@enron.com"
+  ]
+ },
+ "enronqa/holdout4/34464-1": {
+  "viewer_inbox": "taylor-m",
+  "viewer_addresses": [
+   ".taylor@enron.com",
+   "e.taylor@enron.com",
+   "mark.taylor@enron.com"
+  ]
+ },
+ "enronqa/holdout4/34479-1": {
+  "viewer_inbox": "wolfe-j",
+  "viewer_addresses": [
+   "jason.wolfe@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3535-0": {
+  "viewer_inbox": "pimenov-v",
+  "viewer_addresses": [
+   "vladi.pimenov@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3542-0": {
+  "viewer_inbox": "platter-p",
+  "viewer_addresses": [
+   "phillip.platter@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3602-0": {
+  "viewer_inbox": "slinger-r",
+  "viewer_addresses": [
+   "ryan.slinger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3605-0": {
+  "viewer_inbox": "neal-s",
+  "viewer_addresses": [
+   "scott.neal@enron.com"
+  ]
+ },
+ "enronqa/holdout4/36706-0": {
+  "viewer_inbox": "benson-r",
+  "viewer_addresses": [
+   "robert.benson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/37099-0": {
+  "viewer_inbox": "meyers-a",
+  "viewer_addresses": [
+   "albert.meyers@enron.com",
+   "bert.meyers@enron.com"
+  ]
+ },
+ "enronqa/holdout4/37942-0": {
+  "viewer_inbox": "allen-p",
+  "viewer_addresses": [
+   "k..allen@enron.com",
+   "phillip.allen@enron.com"
+  ]
+ },
+ "enronqa/holdout4/37951-0": {
+  "viewer_inbox": "lay-k",
+  "viewer_addresses": [
+   "kenneth.lay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3809-0": {
+  "viewer_inbox": "solberg-g",
+  "viewer_addresses": [
+   "geir.solberg@enron.com"
+  ]
+ },
+ "enronqa/holdout4/3837-1": {
+  "viewer_inbox": "thomas-p",
+  "viewer_addresses": [
+   "d..thomas@enron.com"
+  ]
+ },
+ "enronqa/holdout4/38570-0": {
+  "viewer_inbox": "giron-d",
+  "viewer_addresses": [
+   "c..giron@enron.com",
+   "darron.giron@enron.com"
+  ]
+ },
+ "enronqa/holdout4/38734-0": {
+  "viewer_inbox": "wolfe-j",
+  "viewer_addresses": [
+   "jason.wolfe@enron.com"
+  ]
+ },
+ "enronqa/holdout4/39816-1": {
+  "viewer_inbox": "neal-s",
+  "viewer_addresses": [
+   "scott.neal@enron.com"
+  ]
+ },
+ "enronqa/holdout4/40665-0": {
+  "viewer_inbox": "guzman-m",
+  "viewer_addresses": [
+   "mark.guzman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4105-0": {
+  "viewer_inbox": "whalley-l",
+  "viewer_addresses": [
+   "whalley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/41521-0": {
+  "viewer_inbox": "campbell-l",
+  "viewer_addresses": [
+   "larry.campbell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4167-0": {
+  "viewer_inbox": "buy-r",
+  "viewer_addresses": [
+   "rick.buy@enron.com"
+  ]
+ },
+ "enronqa/holdout4/41984-0": {
+  "viewer_inbox": "taylor-m",
+  "viewer_addresses": [
+   ".taylor@enron.com",
+   "e.taylor@enron.com",
+   "mark.taylor@enron.com"
+  ]
+ },
+ "enronqa/holdout4/42724-0": {
+  "viewer_inbox": "mckay-j",
+  "viewer_addresses": [
+   "jonathan.mckay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4314-0": {
+  "viewer_inbox": "swerzbin-m",
+  "viewer_addresses": [
+   "mike.swerzbin@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4334-0": {
+  "viewer_inbox": "neal-s",
+  "viewer_addresses": [
+   "scott.neal@enron.com"
+  ]
+ },
+ "enronqa/holdout4/44609-0": {
+  "viewer_inbox": "fossum-d",
+  "viewer_addresses": [
+   "drew.fossum@enron.com"
+  ]
+ },
+ "enronqa/holdout4/44945-0": {
+  "viewer_inbox": "schoolcraft-d",
+  "viewer_addresses": [
+   "darrell.schoolcraft@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4520-0": {
+  "viewer_inbox": "symes-k",
+  "viewer_addresses": [
+   "kate.symes@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4691-0": {
+  "viewer_inbox": "fischer-m",
+  "viewer_addresses": [
+   "mary.fischer@enron.com"
+  ]
+ },
+ "enronqa/holdout4/48139-0": {
+  "viewer_inbox": "kuykendall-t",
+  "viewer_addresses": [
+   "tori.kuykendall@enron.com"
+  ]
+ },
+ "enronqa/holdout4/48173-0": {
+  "viewer_inbox": "nemec-g",
+  "viewer_addresses": [
+   "gerald.nemec@enron.com"
+  ]
+ },
+ "enronqa/holdout4/48389-0": {
+  "viewer_inbox": "mann-k",
+  "viewer_addresses": [
+   "kay.mann@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4884-0": {
+  "viewer_inbox": "linder-e",
+  "viewer_addresses": [
+   "eric.linder@enron.com"
+  ]
+ },
+ "enronqa/holdout4/48951-0": {
+  "viewer_inbox": "salisbury-h",
+  "viewer_addresses": [
+   "holden.salisbury@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4925-0": {
+  "viewer_inbox": "cash-m",
+  "viewer_addresses": [
+   "michelle.cash@enron.com"
+  ]
+ },
+ "enronqa/holdout4/4955-0": {
+  "viewer_inbox": "hain-m",
+  "viewer_addresses": [
+   "mary.hain@enron.com"
+  ]
+ },
+ "enronqa/holdout4/49876-0": {
+  "viewer_inbox": "germany-c",
+  "viewer_addresses": [
+   "chris.germany@enron.com"
+  ]
+ },
+ "enronqa/holdout4/50372-0": {
+  "viewer_inbox": "schwieger-j",
+  "viewer_addresses": [
+   "jim.schwieger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/51552-1": {
+  "viewer_inbox": "mckay-j",
+  "viewer_addresses": [
+   "jonathan.mckay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/52842-0": {
+  "viewer_inbox": "scott-s",
+  "viewer_addresses": [
+   "m..scott@enron.com",
+   "susan.scott@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5307-1": {
+  "viewer_inbox": "derrick-j",
+  "viewer_addresses": [
+   "james.derrick@enron.com"
+  ]
+ },
+ "enronqa/holdout4/53126-1": {
+  "viewer_inbox": "campbell-l",
+  "viewer_addresses": [
+   "larry.campbell@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5332-0": {
+  "viewer_inbox": "holst-k",
+  "viewer_addresses": [
+   "keith.holst@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5394-0": {
+  "viewer_inbox": "lokey-t",
+  "viewer_addresses": [
+   "teb.lokey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/54423-0": {
+  "viewer_inbox": "williams-j",
+  "viewer_addresses": [
+   ".williams@enron.com",
+   "jason.williams@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5480-0": {
+  "viewer_inbox": "lenhart-m",
+  "viewer_addresses": [
+   "matthew.lenhart@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5662-0": {
+  "viewer_inbox": "tholt-j",
+  "viewer_addresses": [
+   "jane.m.tholt@enron.com",
+   "jane.tholt@enron.com",
+   "m..tholt@enron.com"
+  ]
+ },
+ "enronqa/holdout4/56901-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/57844-1": {
+  "viewer_inbox": "hayslett-r",
+  "viewer_addresses": [
+   "rod.hayslett@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5842-0": {
+  "viewer_inbox": "perlingiere-d",
+  "viewer_addresses": [
+   "debra.perlingiere@enron.com"
+  ]
+ },
+ "enronqa/holdout4/58644-0": {
+  "viewer_inbox": "cuilla-m",
+  "viewer_addresses": [
+   "martin.cuilla@enron.com"
+  ]
+ },
+ "enronqa/holdout4/58716-0": {
+  "viewer_inbox": "townsend-j",
+  "viewer_addresses": [
+   "judy.townsend@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5902-0": {
+  "viewer_inbox": "gay-r",
+  "viewer_addresses": [
+   "randall.gay@enron.com",
+   "rob.gay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/59273-0": {
+  "viewer_inbox": "mckay-j",
+  "viewer_addresses": [
+   "jonathan.mckay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/5986-0": {
+  "viewer_inbox": "maggi-m",
+  "viewer_addresses": [
+   "mike.maggi@enron.com"
+  ]
+ },
+ "enronqa/holdout4/60473-0": {
+  "viewer_inbox": "harris-s",
+  "viewer_addresses": [
+   "steven.harris@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6157-0": {
+  "viewer_inbox": "benson-r",
+  "viewer_addresses": [
+   "robert.benson@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6214-1": {
+  "viewer_inbox": "skilling-j",
+  "viewer_addresses": [
+   "jeff.skilling@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6385-0": {
+  "viewer_inbox": "williams-w3",
+  "viewer_addresses": [
+   "bill.williams@enron.com"
+  ]
+ },
+ "enronqa/holdout4/64152-0": {
+  "viewer_inbox": "wolfe-j",
+  "viewer_addresses": [
+   "jason.wolfe@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6460-0": {
+  "viewer_inbox": "baughman-d",
+  "viewer_addresses": [
+   "don.baughman@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6489-0": {
+  "viewer_inbox": "dorland-c",
+  "viewer_addresses": [
+   "chris.dorland@enron.com",
+   "dan.dorland@enron.com"
+  ]
+ },
+ "enronqa/holdout4/64942-0": {
+  "viewer_inbox": "dean-c",
+  "viewer_addresses": [
+   "clint.dean@enron.com",
+   "craig.dean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6518-0": {
+  "viewer_inbox": "hyvl-d",
+  "viewer_addresses": [
+   "dan.hyvl@enron.com",
+   "dan.j.hyvl@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6554-0": {
+  "viewer_inbox": "gay-r",
+  "viewer_addresses": [
+   "randall.gay@enron.com",
+   "rob.gay@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6629-0": {
+  "viewer_inbox": "staab-t",
+  "viewer_addresses": [
+   "theresa.staab@enron.com"
+  ]
+ },
+ "enronqa/holdout4/66604-0": {
+  "viewer_inbox": "stepenovitch-j",
+  "viewer_addresses": [
+   "joe.stepenovitch@enron.com"
+  ]
+ },
+ "enronqa/holdout4/67034-0": {
+  "viewer_inbox": "jones-t",
+  "viewer_addresses": [
+   "tana.jones@enron.com"
+  ]
+ },
+ "enronqa/holdout4/67471-0": {
+  "viewer_inbox": "mccarty-d",
+  "viewer_addresses": [
+   "danny.mccarty@enron.com"
+  ]
+ },
+ "enronqa/holdout4/68036-1": {
+  "viewer_inbox": "south-s",
+  "viewer_addresses": [
+   "steven.p.south@enron.com",
+   "steven.south@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6809-0": {
+  "viewer_inbox": "heard-m",
+  "viewer_addresses": [
+   "marie.heard@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6837-0": {
+  "viewer_inbox": "swerzbin-m",
+  "viewer_addresses": [
+   "mike.swerzbin@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6957-0": {
+  "viewer_inbox": "haedicke-m",
+  "viewer_addresses": [
+   "e..haedicke@enron.com",
+   "mark.e.haedicke@enron.com",
+   "mark.haedicke@enron.com"
+  ]
+ },
+ "enronqa/holdout4/6978-1": {
+  "viewer_inbox": "reitmeyer-j",
+  "viewer_addresses": [
+   "jay.reitmeyer@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7117-0": {
+  "viewer_inbox": "ring-a",
+  "viewer_addresses": [
+   "andrea.ring@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7203-0": {
+  "viewer_inbox": "quigley-d",
+  "viewer_addresses": [
+   "dutch.quigley@enron.com",
+   "kay.quigley@enron.com"
+  ]
+ },
+ "enronqa/holdout4/722-0": {
+  "viewer_inbox": "cuilla-m",
+  "viewer_addresses": [
+   "martin.cuilla@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7349-0": {
+  "viewer_inbox": "williams-w3",
+  "viewer_addresses": [
+   "bill.williams@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7373-0": {
+  "viewer_inbox": "swerzbin-m",
+  "viewer_addresses": [
+   "mike.swerzbin@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7471-0": {
+  "viewer_inbox": "cuilla-m",
+  "viewer_addresses": [
+   "martin.cuilla@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7641-0": {
+  "viewer_inbox": "forney-j",
+  "viewer_addresses": [
+   "john.forney@enron.com",
+   "m..forney@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7973-1": {
+  "viewer_inbox": "zipper-a",
+  "viewer_addresses": [
+   "andy.zipper@enron.com"
+  ]
+ },
+ "enronqa/holdout4/7985-0": {
+  "viewer_inbox": "sanders-r",
+  "viewer_addresses": [
+   "b..sanders@enron.com",
+   "richard.b.sanders@enron.com",
+   "richard.sanders@enron.com"
+  ]
+ },
+ "enronqa/holdout4/8105-0": {
+  "viewer_inbox": "nemec-g",
+  "viewer_addresses": [
+   "gerald.nemec@enron.com"
+  ]
+ },
+ "enronqa/holdout4/8199-0": {
+  "viewer_inbox": "schwieger-j",
+  "viewer_addresses": [
+   "jim.schwieger@enron.com"
+  ]
+ },
+ "enronqa/holdout4/8210-1": {
+  "viewer_inbox": "smith-m",
+  "viewer_addresses": [
+   "matt.smith@enron.com"
+  ]
+ },
+ "enronqa/holdout4/8522-0": {
+  "viewer_inbox": "meyers-a",
+  "viewer_addresses": [
+   "albert.meyers@enron.com",
+   "bert.meyers@enron.com"
+  ]
+ },
+ "enronqa/holdout4/857-0": {
+  "viewer_inbox": "derrick-j",
+  "viewer_addresses": [
+   "james.derrick@enron.com"
+  ]
+ },
+ "enronqa/holdout4/8796-0": {
+  "viewer_inbox": "ermis-f",
+  "viewer_addresses": [
+   "frank.ermis@enron.com"
+  ]
+ },
+ "enronqa/holdout4/8865-0": {
+  "viewer_inbox": "richey-c",
+  "viewer_addresses": [
+   "cooper.richey@enron.com"
+  ]
+ },
+ "enronqa/holdout4/9010-0": {
+  "viewer_inbox": "giron-d",
+  "viewer_addresses": [
+   "c..giron@enron.com",
+   "darron.giron@enron.com"
+  ]
+ },
+ "enronqa/holdout4/9048-0": {
+  "viewer_inbox": "germany-c",
+  "viewer_addresses": [
+   "chris.germany@enron.com"
+  ]
+ },
+ "enronqa/holdout4/9323-0": {
+  "viewer_inbox": "sturm-f",
+  "viewer_addresses": [
+   "fletcher.sturm@enron.com",
+   "j..sturm@enron.com"
+  ]
+ },
+ "enronqa/holdout4/9802-0": {
+  "viewer_inbox": "kean-s",
+  "viewer_addresses": [
+   "j..kean@enron.com",
+   "steven.kean@enron.com"
+  ]
+ },
+ "enronqa/holdout4/9837-0": {
+  "viewer_inbox": "hain-m",
+  "viewer_addresses": [
+   "mary.hain@enron.com"
+  ]
+ },
+ "enronqa/holdout4/9867-0": {
+  "viewer_inbox": "hernandez-j",
+  "viewer_addresses": [
+   "juan.hernandez@enron.com",
+   "judy.hernandez@enron.com"
+  ]
+ }
+}

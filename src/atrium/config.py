@@ -113,9 +113,12 @@ class ExperimentConfig(_Strict):
     # holdout：holdout_questions.jsonl（test の並べ替えの 21〜40 番目．判定専用．EnronQA のみ．d0009 A3）／
     # holdout2：holdout2_questions.jsonl（同じ並べ替えの 41〜60 番目．判定専用．EnronQA のみ．d0009 B3）／
     # holdout_q：holdout と holdout2 の連結（1 つの実行で両方を流す．d0009 B3）／
-    # holdout3：holdout3_questions.jsonl（同じ並べ替えの 61〜80 番目．判定専用．EnronQA のみ．d0009 B3_inbox_context_live）．
+    # holdout3：holdout3_questions.jsonl（同じ並べ替えの 61〜80 番目．判定専用．EnronQA のみ．d0009 B3_inbox_context_live）／
+    # holdout4：holdout4_questions.jsonl（同じ並べ替えの 81〜100 番目．判定専用．EnronQA のみ．d0010 A2・F1）．
     # question_limit は選んだ分割の中で各問題集（EnronQA は受信箱）の先頭からの数
-    question_split: Literal["test", "dev", "holdout", "holdout2", "holdout_q", "holdout3"] = "test"
+    question_split: Literal[
+        "test", "dev", "holdout", "holdout2", "holdout_q", "holdout3", "holdout4"
+    ] = "test"
     parallel: int = Field(default=4, ge=1)
     seed: int = 12
     # 質問者の HTTP 接続の持ち方（Iteration 5）．shared：全ノードで 1 つの池（上限 512．従来の挙動）／
@@ -148,6 +151,34 @@ class ExperimentConfig(_Strict):
     central_generation: Literal["requester", "gpu_nodes"] = "requester"
     # d0009 B1．指定すると failure-run の質問者が生存確認で止まったノードを問い合わせ先（visible_urls）から外す．null は従来どおり（全ノードを常に問い合わせ先とする）
     peer_health: PeerHealthConfig | None = None
+    # d0010 F1（Iteration 51）．質問者へ渡す文書の閲覧権限による絞り込み．none：絞らない（従来．要求の本文は従来とバイト単位で同じ）／
+    # sender_recipient：メールの Sender・Recipients のアドレスを閲覧権限とみなし，質問者の権限（acl_roles_path の viewer_inbox・viewer_addresses）で
+    # ノードが probe・取得・生成の前に文書を絞る（ルーティングの信号には使わない）
+    acl_filter: Literal["none", "sender_recipient"] = "none"
+    # acl_filter=sender_recipient の質問者の表（データセットのディレクトリからの相対パス．{"<質問 ID>": {"viewer_inbox", "viewer_addresses"}}）．
+    # 表にある質問だけを流す
+    acl_roles_path: str | None = None
+
+    @model_validator(mode="after")
+    def _check_acl_filter(self) -> ExperimentConfig:
+        """acl_filter は EnronQA のノードが持つメールの権限で絞るので，EnronQA の churn なし・本文を作り直さない経路でだけ使い，質問者の表が要る．"""
+        if self.acl_filter == "none":
+            if self.acl_roles_path is not None:
+                raise ValueError("experiment.acl_roles_path requires experiment.acl_filter != none")
+            return self
+        if self.dataset != "enronqa" or self.churn is not None:
+            raise ValueError("experiment.acl_filter requires dataset=enronqa and no churn")
+        if self.answer_mode != "owner_answer" or self.routing != "bm25_probe":
+            raise ValueError(
+                "experiment.acl_filter requires routing=bm25_probe and answer_mode=owner_answer"
+            )
+        if self.acl_roles_path is None:
+            raise ValueError("experiment.acl_filter requires experiment.acl_roles_path")
+        if self.probe_body != "per_request" or self.retrieve_body != "per_request":
+            raise ValueError(
+                "experiment.acl_filter requires probe_body and retrieve_body = per_request"
+            )
+        return self
 
     @model_validator(mode="after")
     def _check_peer_health(self) -> ExperimentConfig:

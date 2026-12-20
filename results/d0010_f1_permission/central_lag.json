@@ -1,0 +1,126 @@
+{
+ "seed": 51,
+ "n_revocation_events": 333,
+ "a_leaked_docs_per_stale_query_mean": 1.9309309309309308,
+ "a_share_of_events_with_leak": 0.990990990990991,
+ "a_distribution": {
+  "0": 3,
+  "1": 165,
+  "2": 82,
+  "3": 39,
+  "4": 23,
+  "5": 21
+ },
+ "p2p_leaked_docs": 0,
+ "p2p_note": "P2P nodes hold the current ACL (lag 0 by design; confirmed by G-F and G-LIVE)",
+ "table": [
+  {
+   "rate_per_day": 1,
+   "lag_s": 0,
+   "expected_stale_queries": 0.0,
+   "expected_leaked_docs_per_revocation": 0.0,
+   "monte_carlo_mean_leaked_docs_per_revocation": 0.0,
+   "monte_carlo_standard_error": 0.0,
+   "monte_carlo_share_of_revocations_with_leak": 0.0
+  },
+  {
+   "rate_per_day": 1,
+   "lag_s": 60,
+   "expected_stale_queries": 0.0006944444444444445,
+   "expected_leaked_docs_per_revocation": 0.0013409242575909241,
+   "monte_carlo_mean_leaked_docs_per_revocation": 0.003003003003003003,
+   "monte_carlo_standard_error": 0.0030030030030030025,
+   "monte_carlo_share_of_revocations_with_leak": 0.003003003003003003
+  },
+  {
+   "rate_per_day": 1,
+   "lag_s": 3600,
+   "expected_stale_queries": 0.041666666666666664,
+   "expected_leaked_docs_per_revocation": 0.08045545545545545,
+   "monte_carlo_mean_leaked_docs_per_revocation": 0.1021021021021021,
+   "monte_carlo_standard_error": 0.028929882466091496,
+   "monte_carlo_share_of_revocations_with_leak": 0.05105105105105105
+  },
+  {
+   "rate_per_day": 1,
+   "lag_s": 86400,
+   "expected_stale_queries": 1.0,
+   "expected_leaked_docs_per_revocation": 1.9309309309309308,
+   "monte_carlo_mean_leaked_docs_per_revocation": 1.7747747747747749,
+   "monte_carlo_standard_error": 0.13657290785561027,
+   "monte_carlo_share_of_revocations_with_leak": 0.5795795795795796
+  },
+  {
+   "rate_per_day": 10,
+   "lag_s": 0,
+   "expected_stale_queries": 0.0,
+   "expected_leaked_docs_per_revocation": 0.0,
+   "monte_carlo_mean_leaked_docs_per_revocation": 0.0,
+   "monte_carlo_standard_error": 0.0,
+   "monte_carlo_share_of_revocations_with_leak": 0.0
+  },
+  {
+   "rate_per_day": 10,
+   "lag_s": 60,
+   "expected_stale_queries": 0.006944444444444444,
+   "expected_leaked_docs_per_revocation": 0.01340924257590924,
+   "monte_carlo_mean_leaked_docs_per_revocation": 0.003003003003003003,
+   "monte_carlo_standard_error": 0.0030030030030030025,
+   "monte_carlo_share_of_revocations_with_leak": 0.003003003003003003
+  },
+  {
+   "rate_per_day": 10,
+   "lag_s": 3600,
+   "expected_stale_queries": 0.4166666666666667,
+   "expected_leaked_docs_per_revocation": 0.8045545545545545,
+   "monte_carlo_mean_leaked_docs_per_revocation": 0.9519519519519519,
+   "monte_carlo_standard_error": 0.09343821304244469,
+   "monte_carlo_share_of_revocations_with_leak": 0.33933933933933935
+  },
+  {
+   "rate_per_day": 10,
+   "lag_s": 86400,
+   "expected_stale_queries": 10.0,
+   "expected_leaked_docs_per_revocation": 19.30930930930931,
+   "monte_carlo_mean_leaked_docs_per_revocation": 18.912912912912912,
+   "monte_carlo_standard_error": 0.7800011832634284,
+   "monte_carlo_share_of_revocations_with_leak": 0.990990990990991
+  },
+  {
+   "rate_per_day": 100,
+   "lag_s": 0,
+   "expected_stale_queries": 0.0,
+   "expected_leaked_docs_per_revocation": 0.0,
+   "monte_carlo_mean_leaked_docs_per_revocation": 0.0,
+   "monte_carlo_standard_error": 0.0,
+   "monte_carlo_share_of_revocations_with_leak": 0.0
+  },
+  {
+   "rate_per_day": 100,
+   "lag_s": 60,
+   "expected_stale_queries": 0.06944444444444445,
+   "expected_leaked_docs_per_revocation": 0.13409242575909242,
+   "monte_carlo_mean_leaked_docs_per_revocation": 0.12012012012012012,
+   "monte_carlo_standard_error": 0.032835090375755584,
+   "monte_carlo_share_of_revocations_with_leak": 0.05405405405405406
+  },
+  {
+   "rate_per_day": 100,
+   "lag_s": 3600,
+   "expected_stale_queries": 4.166666666666667,
+   "expected_leaked_docs_per_revocation": 8.045545545545545,
+   "monte_carlo_mean_leaked_docs_per_revocation": 8.585585585585585,
+   "monte_carlo_standard_error": 0.42714027152663836,
+   "monte_carlo_share_of_revocations_with_leak": 0.978978978978979
+  },
+  {
+   "rate_per_day": 100,
+   "lag_s": 86400,
+   "expected_stale_queries": 100.0,
+   "expected_leaked_docs_per_revocation": 193.09309309309307,
+   "monte_carlo_mean_leaked_docs_per_revocation": 192.12912912912913,
+   "monte_carlo_standard_error": 6.785155010483875,
+   "monte_carlo_share_of_revocations_with_leak": 0.990990990990991
+  }
+ ]
+}

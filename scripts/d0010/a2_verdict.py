@@ -101,11 +101,13 @@ def derive() -> dict[str, int]:
     return counts
 
 
-def paired_accuracy(new: list[bool], base: list[bool]) -> dict[str, Any]:
-    """new − base の正答率の差・対応ありの bootstrap の 95% 区間（種 50）・McNemar（b = new だけ正解，c = base だけ正解）．"""
+def paired_accuracy(
+    new: list[bool], base: list[bool], seed: int = BOOTSTRAP_SEED
+) -> dict[str, Any]:
+    """new − base の正答率の差・対応ありの bootstrap の 95% 区間（種 seed．既定 50）・McNemar（b = new だけ正解，c = base だけ正解）．"""
     y_new, y_base = np.asarray(new, dtype=np.float64), np.asarray(base, dtype=np.float64)
     diff = y_new - y_base
-    low, high = paired_bootstrap_ci(diff, BOOTSTRAP_SAMPLES, BOOTSTRAP_SEED)
+    low, high = paired_bootstrap_ci(diff, BOOTSTRAP_SAMPLES, seed)
     b = int(((y_new == 1) & (y_base == 0)).sum())
     c = int(((y_new == 0) & (y_base == 1)).sum())
     return {
@@ -114,7 +116,7 @@ def paired_accuracy(new: list[bool], base: list[bool]) -> dict[str, Any]:
         "acc_base": float(y_base.mean()),
         "delta": float(diff.mean()),
         "bootstrap_ci95": [low, high],
-        "bootstrap": {"samples": BOOTSTRAP_SAMPLES, "seed": BOOTSTRAP_SEED, "paired": True},
+        "bootstrap": {"samples": BOOTSTRAP_SAMPLES, "seed": seed, "paired": True},
         "b_only_arm": b,
         "c_only_base": c,
         "mcnemar_p": mcnemar_exact(b, c),

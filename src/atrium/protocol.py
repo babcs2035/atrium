@@ -32,6 +32,18 @@ class RetrieveRequest(_Model):
     query_text: str | None = None
 
 
+class AclRetrieveRequest(RetrieveRequest):
+    """d0010 F1：質問者の権限（viewer_inbox・viewer_addresses．acl_filter=sender_recipient のときだけ付ける）を持てる検索要求．
+
+    `RetrieveRequest` の `model_dump()` を本文の元にする既存の経路（retrieve_body の byte 一致）を変えないよう，欄は派生の型に置く．
+    """
+
+    # d0010 F1（experiment.acl_filter=sender_recipient のときだけ付ける．省略なら従来と同じ要求）：質問者の受信箱と，その持ち主のアドレス．
+    # ノードは自分のシャードのメールのうち，質問者の受信箱のものと，見出しのアドレスが viewer_addresses に当たるものだけを使う
+    viewer_inbox: str | None = None
+    viewer_addresses: list[str] | None = None
+
+
 class RetrieveResponse(_Model):
     """断片返却型の検索結果．"""
 
@@ -58,6 +70,10 @@ class ProbeRequest(_Model):
     bm25: Bm25Query | None = None
     # routing.owner_score が vote・learned のときだけ付ける（d0009 B3）：シャードごとに密ベクトルの内積と BM25 の上位 topk 個の得点も返させる
     topk: int | None = Field(default=None, ge=1)
+    # d0010 F1（experiment.acl_filter=sender_recipient のときだけ付ける．省略なら従来と同じ要求）：質問者の受信箱と，その持ち主のアドレス．
+    # ノードは自分のシャードのメールのうち，質問者の受信箱のものと，見出しのアドレスが viewer_addresses に当たるものだけを使う
+    viewer_inbox: str | None = None
+    viewer_addresses: list[str] | None = None
 
 
 class ProbeResponse(_Model):
@@ -91,6 +107,10 @@ class AnswerRequest(_Model):
     with_features: bool = False
     # answer.aggregate=cross_encoder（p0007 F-6）：文脈にした上位 k 通（題・本文）も返させる（質問者が cross-encoder で採点する）
     with_context_docs: bool = False
+    # d0010 F1（experiment.acl_filter=sender_recipient のときだけ付ける．省略なら従来と同じ要求）：質問者の受信箱と，その持ち主のアドレス．
+    # ノードは自分のシャードのメールのうち，質問者の受信箱のものと，見出しのアドレスが viewer_addresses に当たるものだけを使う
+    viewer_inbox: str | None = None
+    viewer_addresses: list[str] | None = None
 
 
 class GenerateRequest(_Model):

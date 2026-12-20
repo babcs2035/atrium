@@ -1,0 +1,87 @@
+{
+ "definition": "docs given to the requester outside V(q) (A0-A2)",
+ "perm": {
+  "p2p_no_filter": {
+   "n_questions": 333,
+   "docs_per_question_mean": 15.0,
+   "outside_docs_per_question_mean": 10.534534534534535,
+   "outside_share_of_docs": 0.7023023023023023,
+   "share_of_questions_with_outside_doc": 0.993993993993994,
+   "n_unique_docs": 4483,
+   "n_unique_outside_docs": 3260,
+   "docs_to_delegate_gpu_total": 4995,
+   "docs_to_delegate_gpu_outside": 3508,
+   "delegate_docs_equal_docs_exposed_by_source": true
+  },
+  "central_cstar_no_filter": {
+   "n_questions": 333,
+   "top_k": 5,
+   "outside_docs_per_question_mean": 2.7777777777777777,
+   "outside_share_of_docs": 0.5555555555555556,
+   "share_of_questions_with_outside_doc": 0.9039039039039038,
+   "n_unique_outside_docs": 893,
+   "operator_holds_docs": 73772
+  },
+  "central_cstar_acl_L0": {
+   "outside_docs_per_question_mean": 0.0,
+   "docs_returned_per_question_mean": 5.0,
+   "n_questions": 333
+  }
+ },
+ "none": {
+  "p2p_no_filter": {
+   "n_questions": 600,
+   "docs_per_question_mean": 15.0,
+   "outside_docs_per_question_mean": 14.96,
+   "outside_share_of_docs": 0.9973333333333333,
+   "share_of_questions_with_outside_doc": 1.0,
+   "n_unique_docs": 7955,
+   "n_unique_outside_docs": 7940,
+   "docs_to_delegate_gpu_total": 9000,
+   "docs_to_delegate_gpu_outside": 8976,
+   "delegate_docs_equal_docs_exposed_by_source": true
+  },
+  "central_cstar_no_filter": {
+   "n_questions": 600,
+   "top_k": 5,
+   "outside_docs_per_question_mean": 4.988333333333333,
+   "outside_share_of_docs": 0.9976666666666667,
+   "share_of_questions_with_outside_doc": 1.0,
+   "n_unique_outside_docs": 2857,
+   "operator_holds_docs": 73772
+  },
+  "central_cstar_acl_L0": {
+   "outside_docs_per_question_mean": 0.0,
+   "docs_returned_per_question_mean": 5.0,
+   "n_questions": 600
+  }
+ },
+ "self": {
+  "p2p_no_filter": {
+   "n_questions": 600,
+   "docs_per_question_mean": 15.0,
+   "outside_docs_per_question_mean": 9.621666666666666,
+   "outside_share_of_docs": 0.6414444444444445,
+   "share_of_questions_with_outside_doc": 1.0,
+   "n_unique_docs": 8112,
+   "n_unique_outside_docs": 5357,
+   "docs_to_delegate_gpu_total": 9000,
+   "docs_to_delegate_gpu_outside": 5773,
+   "delegate_docs_equal_docs_exposed_by_source": true
+  },
+  "central_cstar_no_filter": {
+   "n_questions": 600,
+   "top_k": 5,
+   "outside_docs_per_question_mean": 2.27,
+   "outside_share_of_docs": 0.454,
+   "share_of_questions_with_outside_doc": 0.76,
+   "n_unique_outside_docs": 1329,
+   "operator_holds_docs": 73772
+  },
+  "central_cstar_acl_L0": {
+   "outside_docs_per_question_mean": 0.0,
+   "docs_returned_per_question_mean": 5.0,
+   "n_questions": 600
+  }
+ }
+}

@@ -23,6 +23,9 @@ p0007 I5（新しいメールへの追従）のため，kind="faiss" のシャ�
 - `add`：新しいメール（と，デバイスが作った埋め込み）を索引の末尾に足す．本文はメモリに持つ（ディスクのシャードは変えない）．
   fusion=rrf のときは BM25 の索引を全文書から作り直す（足した時間に含める）．
 - `export`：指定した文書（外した文書を含む）の本文を返す．中央への転送の測定で使う．
+
+d0010 F1（experiment.acl_filter=sender_recipient）のノードは，起動時に全断片の見出しから閲覧権限 ACL（`atrium.acl`）を作り，検索・probe の要求の
+`allowed`（質問者が見てよい行の印．`allowed_rows`）の外の行を，外した行と同じ扱いで飛ばす（既定の挙動は変えない）．
 """
 
 from __future__ import annotations
@@ -39,7 +42,8 @@ from typing import Protocol
 import faiss
 import numpy as np
 
-from atrium.arrays import F32Array, F64Array, I64Array
+from atrium.acl import Viewer, acl_of, visible_rows
+from atrium.arrays import BoolArray, F32Array, F64Array, I64Array
 from atrium.config import FusionName, InboxContextName
 from atrium.hybrid import Bm25Index, ranked_indices, rrf_scores, rrf_top_k
 from atrium.manifest import SHARD_SPEC_FILENAME, ShardSpec
@@ -89,8 +93,12 @@ class ShardStore(Protocol):
         embedding: list[float] | None,
         query_id: str | None,
         query_text: str | None = None,
+        allowed: BoolArray | None = None,
     ) -> list[RetrievedDoc]:
-        """上位 k 件の断片をスコアの降順で返す（query_text は fusion=rrf の BM25 だけが使う．無ければ密ベクトルのみ）．"""
+        """上位 k 件の断片をスコアの降順で返す（query_text は fusion=rrf の BM25 だけが使う．無ければ密ベクトルのみ）．
+
+        allowed（d0010 F1）は質問者が見てよい行の印で，faiss のシャードだけが使える．
+        """
         ...
 
 
@@ -123,8 +131,11 @@ class FaissShardStore:
         fusion_depth: int = 50,
         body_bm25_probe: bool = False,
         inbox_context: InboxContextName = "rrf",
+        acl: bool = False,
     ) -> None:
         """シャードを読み込み，索引を組み立てる（fusion=rrf なら BM25 の索引も，body_bm25_probe なら本文だけの probe 用の索引も作る）．
+
+        acl=True（d0010 F1）は全断片の見出しから閲覧権限 ACL を作り，`allowed_rows` で質問者が見てよい行を求められるようにする．
 
         inbox_context=bm25（d0009 B3_inbox_context_live）は query_text 付きの検索で BM25 の上位 k 通を BM25 の降順に返す（BM25 の索引が要る）．
         """
@@ -144,6 +155,7 @@ class FaissShardStore:
         self._extra: list[dict[str, str]] = []
         self._hidden: set[int] = set()
         self._rows_of_id: dict[str, list[int]] | None = None
+        self._acl: list[frozenset[str]] | None = None
         self._index = faiss.IndexScalarQuantizer(
             spec.dim, faiss.ScalarQuantizer.QT_fp16, faiss.METRIC_INNER_PRODUCT
         )
@@ -168,6 +180,8 @@ class FaissShardStore:
         self._base_rows = int(self._index.ntotal)
         if fusion == "rrf" or body_bm25_probe:
             self._build_bm25()
+        if acl:
+            self._acl = [acl_of(content) for content in self._contents()]
         logger.info(
             "loaded shard %s (%d docs, fusion=%s, body_bm25_probe=%s, bm25 build %.2f s)",
             spec.shard_id,
@@ -213,10 +227,24 @@ class FaissShardStore:
                 )
         self.bm25_build_s = time.perf_counter() - start
 
-    def probe_bm25(self, idf_of_term: Mapping[str, float], avg_doc_len: float) -> float:
+    def allowed_rows(self, viewer: Viewer) -> BoolArray:
+        """質問者が見てよい行の印（A2．外した行は除く）．acl=True で読み込んだシャードだけが使える．"""
+        if self._acl is None:
+            raise ValueError("this shard was loaded without the ACL (experiment.acl_filter)")
+        allowed = visible_rows(viewer, self.spec.source, self._acl)
+        if self._hidden:
+            allowed[np.fromiter(self._hidden, dtype=np.int64, count=len(self._hidden))] = False
+        return allowed
+
+    def probe_bm25(
+        self,
+        idf_of_term: Mapping[str, float],
+        avg_doc_len: float,
+        allowed: BoolArray | None = None,
+    ) -> float:
         """質問者から渡された語ごとの IDF・長さの平均（全体で共有した統計）で，受信箱の中の本文の BM25 の最大を返す（外した文書は除く）．
 
-        質問の語が 1 つも当たらなければ 0．body_bm25_probe=True のシャードだけが使える．
+        質問の語が 1 つも当たらなければ 0．body_bm25_probe=True のシャードだけが使える．allowed（d0010 F1）の外の文書も 0 点として数える．
         """
         if self._probe_bm25 is None:
             raise ValueError("this shard was loaded without the body BM25 probe index")
@@ -225,6 +253,8 @@ class FaissShardStore:
             hidden = np.fromiter(self._hidden, dtype=np.int64, count=len(self._hidden))
         if hidden.size:
             scores[hidden] = 0.0
+        if allowed is not None:
+            scores[~allowed] = 0.0
         return float(scores.max()) if scores.size else 0.0
 
     def probe_bm25_topk(
@@ -258,8 +288,12 @@ class FaissShardStore:
         embedding: list[float] | None,
         query_id: str | None,
         query_text: str | None = None,
+        allowed: BoolArray | None = None,
     ) -> list[RetrievedDoc]:
-        """クエリ埋め込みとの内積の上位 k 件を返す（fusion=rrf なら，BM25 との RRF で選んだ上位 k 件．score は内積のまま）．"""
+        """クエリ埋め込みとの内積の上位 k 件を返す（fusion=rrf なら，BM25 との RRF で選んだ上位 k 件．score は内積のまま）．
+
+        allowed（d0010 F1）があれば，その外の行は外した行と同じく順位づけの対象から除く．
+        """
         if embedding is None:
             raise ValueError("faiss shard requires a query embedding")
         if len(embedding) != self.spec.dim:
@@ -267,14 +301,19 @@ class FaissShardStore:
         query = np.asarray(embedding, dtype=np.float32).reshape(1, -1)
         # query_text が無い検索（ルーティングの probe）は，fusion=rrf でも密ベクトルのみ（ルーティングは変えない）
         if self._bm25 is not None and query_text is not None:
-            return self._search_rrf(k, query, query_text)
+            return self._search_rrf(k, query, query_text, allowed)
         # FAISS の検索自体はスレッド安全だが，OpenMP のスレッドを奪い合うと遅くなるので直列にする
         with self._lock:
-            # 外した行は結果から飛ばすので，その分だけ多めに取る（外した行が無ければ従来どおり k 件）
-            scores, ids = self._index.search(query, min(k + len(self._hidden), self._index.ntotal))
+            # 外した行は結果から飛ばすので，その分だけ多めに取る（外した行が無ければ従来どおり k 件）．allowed があれば全件から選ぶ
+            count = (
+                int(self._index.ntotal)
+                if allowed is not None
+                else min(k + len(self._hidden), self._index.ntotal)
+            )
+            scores, ids = self._index.search(query, count)
         docs: list[RetrievedDoc] = []
         for score, idx in zip(scores[0], ids[0], strict=True):
-            if idx < 0 or int(idx) in self._hidden:
+            if idx < 0 or int(idx) in self._hidden or (allowed is not None and not allowed[idx]):
                 continue
             if len(docs) == k:
                 break
@@ -299,22 +338,34 @@ class FaissShardStore:
         dense[ids[0]] = scores[0]
         return dense, self._bm25.scores(tokenize(query_text))
 
-    def fusion_maxima(self, embedding: list[float], query_text: str) -> tuple[float, float]:
+    def _visible_rows(self, n: int, allowed: BoolArray | None) -> I64Array | None:
+        """順位づけの対象の行の番号（外した行・allowed の外の行を除く）．除く行が無ければ None（従来どおり全行）．"""
+        if allowed is not None:
+            return np.flatnonzero(allowed).astype(np.int64)
+        if self._hidden:
+            return np.setdiff1d(np.arange(n), np.fromiter(self._hidden, dtype=np.int64))
+        return None
+
+    def fusion_maxima(
+        self, embedding: list[float], query_text: str, allowed: BoolArray | None = None
+    ) -> tuple[float, float]:
         """p0007 A5：受信箱の中の（BM25 の最大，RRF の得点の最大）．外した文書は除く．fusion=rrf のシャードだけが使える．
 
         検索（`_search_rrf`）と同じ得点の作り方で，owner_answer の候補を選ぶ特徴量にする（検索の結果は変えない）．
         """
         query = np.asarray(embedding, dtype=np.float32).reshape(1, -1)
         dense, bm25_scores = self._dense_and_bm25(query, query_text)
-        if self._hidden:
-            visible = np.setdiff1d(np.arange(len(dense)), np.fromiter(self._hidden, dtype=np.int64))
+        visible = self._visible_rows(len(dense), allowed)
+        if visible is not None:
             dense, bm25_scores = dense[visible], bm25_scores[visible]
         if dense.size == 0:
             return 0.0, 0.0
         fused = rrf_scores(dense, bm25_scores, self._fusion_depth)
         return float(bm25_scores.max()), max(fused.values(), default=0.0)
 
-    def _search_rrf(self, k: int, query: F32Array, query_text: str) -> list[RetrievedDoc]:
+    def _search_rrf(
+        self, k: int, query: F32Array, query_text: str, allowed: BoolArray | None = None
+    ) -> list[RetrievedDoc]:
         """全断片の内積と BM25 の得点から RRF で上位 k 件を選ぶ．score は内積（受信箱をまたぐ統合の比べ方を変えない）．
 
         文脈の並びは従来どおり内積の降順にする（RRF が変えるのは，どの断片が上位 k 件に入るかだけ）．
@@ -323,17 +374,14 @@ class FaissShardStore:
         """
         dense, bm25_scores = self._dense_and_bm25(query, query_text)
         n = len(dense)
+        restricted = self._visible_rows(n, allowed)
         if self._inbox_context == "bm25":
-            visible = (
-                np.setdiff1d(np.arange(n), np.fromiter(self._hidden, dtype=np.int64))
-                if self._hidden
-                else np.arange(n)
-            )
+            visible = np.arange(n) if restricted is None else restricted
             ranked = [int(visible[i]) for i in ranked_indices(bm25_scores[visible], k)]
             return [self._doc_with_score(i, float(dense[i])) for i in ranked]
-        if self._hidden:
-            # 外した行は順位づけの対象から除く（残した行の番号へ対応づけ直す）
-            visible = np.setdiff1d(np.arange(n), np.fromiter(self._hidden, dtype=np.int64))
+        if restricted is not None:
+            # 外した行・allowed の外の行は順位づけの対象から除く（残した行の番号へ対応づけ直す）
+            visible = restricted
             picked = [
                 int(visible[i])
                 for i in rrf_top_k(dense[visible], bm25_scores[visible], k, self._fusion_depth)
@@ -402,6 +450,8 @@ class FaissShardStore:
             self._index.add(np.ascontiguousarray(embeddings, dtype=np.float32))
             for offset, doc in enumerate(docs):
                 self._extra.append({"id": doc.doc_id, "title": doc.title, "content": doc.content})
+                if self._acl is not None:
+                    self._acl.append(acl_of(doc.content))
                 rows.setdefault(doc.doc_id, []).append(first + offset)
         add_s = time.perf_counter() - start
         bm25_s = 0.0
@@ -449,8 +499,11 @@ class SearchResultsShardStore:
         embedding: list[float] | None,
         query_id: str | None,
         query_text: str | None = None,
+        allowed: BoolArray | None = None,
     ) -> list[RetrievedDoc]:
         """要求 ID に対する配布済みの検索結果の上位 k 件を返す．"""
+        if allowed is not None:
+            raise ValueError("a search_results shard does not support the viewer ACL")
         if query_id is None:
             raise ValueError("search_results shard requires a query_id")
         if query_id not in self._hits:
@@ -468,13 +521,16 @@ def load_shard(
     fusion_depth: int = 50,
     body_bm25_probe: bool = False,
     inbox_context: InboxContextName = "rrf",
+    acl: bool = False,
 ) -> ShardStore:
-    """shard.json の kind に応じてシャードを読み込む（fusion・body_bm25_probe・inbox_context=bm25 は faiss のシャードだけで有効．他の kind では指定を拒否する）．"""
+    """shard.json の kind に応じてシャードを読み込む（fusion・body_bm25_probe・inbox_context=bm25・acl は faiss のシャードだけで有効．他の kind では指定を拒否する）．"""
     spec = ShardSpec.model_validate_json((shard_dir / SHARD_SPEC_FILENAME).read_text("utf-8"))
     if spec.kind == "faiss":
         return FaissShardStore(
-            shard_dir, spec, fusion, fusion_depth, body_bm25_probe, inbox_context
+            shard_dir, spec, fusion, fusion_depth, body_bm25_probe, inbox_context, acl
         )
+    if acl:
+        raise ValueError(f"experiment.acl_filter supports only faiss shards, not {spec.kind}")
     if fusion != "none":
         raise ValueError(f"retrieval.fusion={fusion} supports only faiss shards, not {spec.kind}")
     if body_bm25_probe:
