@@ -606,7 +606,10 @@ levers:
             このレバーの値は全て閉じた．次は d0010.B2_answerability_check（backlog B153）"}
   - {name: d0010.B2_answerability_check, values: [feature, abstain],
      note: "d0010 B2（中．オフラインの再生）．生成とは別の 1 回の呼び出しで「答えが 5 通に書かれているか」を問い，(feature) V2 の特徴量に足す，(abstain) 全候補で強く『いいえ』なら最終回答を『わからない』にする．
-            dev で選び H4 で判定．正答率と B1 の信頼性の得点の両方"}
+            dev で選び H4 で判定．正答率と B1 の信頼性の得点の両方．
+            着手：Iteration 52（事前登録は journal の Iteration 52．backlog B155）．値 abstain だけを動かす（feature は次の Iteration）．
+            得点は gemma4-12b-it-qat に回答を見せずに問う a ＝ logP(yes) − logP(no)，問の得点は 3 候補の最大，棄権は固定の UNKNOWN．τ は dev の CRAG 式が最大の値（棄権しないを含む），H4 で判定．
+            abstain は完了：Iteration 52（不採用．δ を超えて正答を失う．H4 の CRAG 式 +0.0325 [+0.0209, +0.0441]，正答率 −0.0298 [−0.0363, −0.0232]．results/d0010_b2_answerability/）．次は値 feature（backlog B156）"}
   - {name: d0010.A3_extraction_attack, values: [random_train, query_sampling],
      note: "d0010 A3（中．実機 retrieval_only）．質問の予算 N に対して質問者が受け取った重複なしの文書の割合．質問者ごとの上限・受信箱ごとの上限の対策も．
             攻撃は自分たちのクラスタと公開データの中に限る（運用ルール 20）"}

@@ -1,0 +1,7 @@
+{"run": "d0009_b3s_dev", "n_candidates": 8844, "n_scored_now": 8844, "n_llm_calls_now": 8844, "n_no_score": 0, "n_no_score_now": 0, "prompt_sha256": "ff4b436073dc7ddd873d01eab6acc55197dd1de0f8f42ff3ff0bd8d7b71c0d9d"}
+{"run": "d0010_a2_h4_base", "n_candidates": 7758, "n_scored_now": 7758, "n_llm_calls_now": 7758, "n_no_score": 0, "n_no_score_now": 0, "prompt_sha256": "ff4b436073dc7ddd873d01eab6acc55197dd1de0f8f42ff3ff0bd8d7b71c0d9d"}
+{"run": "d0010_f1_h4_acl_none", "n_candidates": 1760, "n_scored_now": 1760, "n_llm_calls_now": 1760, "n_no_score": 0, "n_no_score_now": 0, "prompt_sha256": "ff4b436073dc7ddd873d01eab6acc55197dd1de0f8f42ff3ff0bd8d7b71c0d9d"}
+{"run": "d0010_f1_h4_acl_perm", "n_candidates": 999, "n_scored_now": 999, "n_llm_calls_now": 999, "n_no_score": 0, "n_no_score_now": 0, "prompt_sha256": "ff4b436073dc7ddd873d01eab6acc55197dd1de0f8f42ff3ff0bd8d7b71c0d9d"}
+{"run": "d0010_e3_dev_rb", "n_candidates": 2948, "n_scored_now": 2948, "n_llm_calls_now": 2948, "n_no_score": 0, "n_no_score_now": 0, "prompt_sha256": "ff4b436073dc7ddd873d01eab6acc55197dd1de0f8f42ff3ff0bd8d7b71c0d9d"}
+{"run": "d0010_e3_h3_cstar_r1", "n_candidates": 2684, "n_scored_now": 2684, "n_llm_calls_now": 2684, "n_no_score": 0, "n_no_score_now": 0, "prompt_sha256": "ff4b436073dc7ddd873d01eab6acc55197dd1de0f8f42ff3ff0bd8d7b71c0d9d"}
+{"run": "d0009_b3icl_h3_rrf", "n_candidates": 8052, "n_scored_now": 8052, "n_llm_calls_now": 8052, "n_no_score": 0, "n_no_score_now": 0, "prompt_sha256": "ff4b436073dc7ddd873d01eab6acc55197dd1de0f8f42ff3ff0bd8d7b71c0d9d"}

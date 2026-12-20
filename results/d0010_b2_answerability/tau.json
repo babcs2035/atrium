@@ -1,0 +1,47 @@
+{
+ "p2p": {
+  "percent": 10.0,
+  "tau": -1.5750497841515778,
+  "n": 2948,
+  "n_valid": 2947,
+  "n_abstain": 295,
+  "abstain_rate": 0.10006784260515604,
+  "accuracy": 0.7055630936227951,
+  "selective_accuracy": 0.7840180927252167,
+  "crag": 0.5167967424499491,
+  "crag_sum": 1523,
+  "correct_rate": 0.7058025110281643,
+  "dont_know_rate": 0.10519172039362062,
+  "fabricated_rate": 0.18900576857821513
+ },
+ "central": {
+  "percent": 7.0,
+  "tau": -3.2141950851465135,
+  "n": 2948,
+  "n_valid": 2946,
+  "n_abstain": 207,
+  "abstain_rate": 0.07021709633649932,
+  "accuracy": 0.7805291723202171,
+  "selective_accuracy": 0.839474644290405,
+  "crag": 0.6357773251866938,
+  "crag_sum": 1873,
+  "correct_rate": 0.7810590631364562,
+  "dont_know_rate": 0.07365919891378139,
+  "fabricated_rate": 0.1452817379497624
+ },
+ "control": {
+  "percent": 6.0,
+  "tau": 0.42964139598826867,
+  "n": 2948,
+  "n_valid": 2947,
+  "n_abstain": 177,
+  "abstain_rate": 0.06004070556309362,
+  "accuracy": 0.716078697421981,
+  "selective_accuracy": 0.7618188379646337,
+  "crag": 0.496776382762131,
+  "crag_sum": 1464,
+  "correct_rate": 0.7163216830675263,
+  "dont_know_rate": 0.06413301662707839,
+  "fabricated_rate": 0.21954530030539532
+ }
+}

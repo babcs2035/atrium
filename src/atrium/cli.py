@@ -49,6 +49,7 @@
     select-features           owner_answer の候補ごとの cross-encoder の得点を後から求める（EnronQA．p0007 A5．GPU のある操作端末）
     answer-select-eval        保存した 3 候補から回答を選ぶ規則 S1〜S4・V1・V2 の dev の選択と Q への当てはめ（d0009 B3．操作端末）
     verify-features           保存した候補の回答を検証の LLM に確かめさせた得点 v を求める（d0009 B3 Iteration 28．gpu4）
+    answerability-features    質問者へ渡る文脈に答えが書かれているかを回答を見せずに問う得点 a を求める（d0010 B2 Iteration 52．wafl500〜509）
     select-eval               owner_answer の候補の選び方の規則をオフラインに適用・評価する（EnronQA．p0007 A5．操作端末）
     ce-table                  中央の再ランクの cross-encoder の得点を事前に計算して表にする（EnronQA．d0009 A3．GPU のある端末）
     rerun-variance            同じ設定を流し直した実行の揺れを含めた差の区間と H-V1〜H-V3 の判定（d0009 A3．オフライン）
@@ -1376,6 +1377,25 @@ def cmd_verify_features(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     return 0
 
 
+def cmd_answerability_features(args: argparse.Namespace, cfg: AtriumConfig) -> int:
+    """文脈に答えがあるかの得点 a を <out-dir>/answerability_features.jsonl に書く（d0010 B2 Iteration 52）．"""
+    from atrium import answerability
+
+    paths = dataset_paths(Path(args.data_dir), "enronqa")
+    summary = answerability.answerability_run(
+        cfg,
+        paths,
+        Path(args.run_dir),
+        Path(args.out_dir),
+        args.model,
+        args.url or [DEFAULT_VERIFY_URL],
+        args.resume,
+        args.limit,
+    )
+    print(json.dumps(summary))
+    return 0
+
+
 def cmd_select_eval(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     """候補の選び方の規則ごとの正答率・区分・上限を select_eval.json に書く（--apply で 1 つの規則の正誤も書く）．"""
     from atrium.select_eval import CE_FEATURES, SELECT_EVAL, evaluate, write_derived_run
@@ -2622,6 +2642,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--resume", action="store_true", help="得点のある候補を飛ばして続ける")
     p.add_argument("--limit", type=int, default=None, help="先頭の N 問の候補だけ（smoke 用）")
     p.set_defaults(func=cmd_verify_features)
+
+    p = sub.add_parser(
+        "answerability-features",
+        help="質問者へ渡る文脈に答えが書かれているかを，回答を見せずに検証の LLM（Ollama）へ問う得点 a を answerability_features.jsonl に書く（d0010 B2 Iteration 52）",
+    )
+    p.add_argument(
+        "--run-dir",
+        required=True,
+        help="answer.save_candidates の実行か，中央の実行（top_doc_ids）",
+    )
+    p.add_argument("--out-dir", required=True, help="answerability_features.jsonl の出力先")
+    p.add_argument("--data-dir", default="artifacts", help="enronqa/ を含むデータの置き場所")
+    p.add_argument("--model", default="gemma4-12b-it-qat", help="LLM の Ollama でのモデル名")
+    p.add_argument(
+        "--url",
+        action="append",
+        default=None,
+        help="Ollama の URL（既定 http://127.0.0.1:11436．複数指定で呼び出しを順に振り分ける）",
+    )
+    p.add_argument("--resume", action="store_true", help="得点のある候補を飛ばして続ける")
+    p.add_argument("--limit", type=int, default=None, help="先頭の N 問だけ（smoke 用）")
+    p.set_defaults(func=cmd_answerability_features)
 
     p = sub.add_parser(
         "select-eval",

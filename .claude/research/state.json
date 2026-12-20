@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 51,
-  "iteration_name": "送信者と受信者を閲覧権限とみなして権限外へ渡る文書を数える",
+  "iteration": 52,
+  "iteration_name": "答えが文脈に書かれているかを別に問い，選択と棄権に使う",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.F1_permission_exposure: experiment.acl_filter none -> sender_recipient",
-  "experiment_dir": "results/d0010_f1_live_acl",
-  "experiment_deadline": 1797844083,
-  "updated_at": 1797771763,
-  "last_slack_ts": "1794339317.159299",
-  "iteration_thread_ts": "1797762180.362879",
+  "current_lever": "d0010.B2_answerability_check=abstain",
+  "experiment_dir": "results/d0010_b2_answerability",
+  "experiment_deadline": null,
+  "updated_at": 1797784296,
+  "last_slack_ts": "1797784338.337599",
+  "iteration_thread_ts": "1797772649.656459",
   "notion_toggle_created": true,
-  "last_commit": "b8ff050"
+  "last_commit": "bd33ccb"
 }

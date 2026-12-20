@@ -1,0 +1,87 @@
+{
+ "preregistration": "journal Iteration 52 / d0010 B2",
+ "bootstrap": {
+  "samples": 10000,
+  "seed": 52,
+  "margin_delta": 0.02
+ },
+ "gates_passed": true,
+ "tau_star": {
+  "percent": 10.0,
+  "tau": -1.5750497841515778,
+  "n": 2948,
+  "n_valid": 2947,
+  "n_abstain": 295,
+  "abstain_rate": 0.10006784260515604,
+  "accuracy": 0.7055630936227951,
+  "selective_accuracy": 0.7840180927252167,
+  "crag": 0.5167967424499491,
+  "crag_sum": 1523,
+  "correct_rate": 0.7058025110281643,
+  "dont_know_rate": 0.10519172039362062,
+  "fabricated_rate": 0.18900576857821513
+ },
+ "n": 2586,
+ "tau": -1.5750497841515778,
+ "before": {
+  "n": 2586,
+  "n_valid": 2586,
+  "n_abstain": 0,
+  "abstain_rate": 0.0,
+  "accuracy": 0.7761020881670534,
+  "selective_accuracy": 0.7761020881670534,
+  "crag": 0.57153905645785,
+  "crag_sum": 1478,
+  "correct_rate": 0.7761020881670534,
+  "dont_know_rate": 0.019334880123743233,
+  "fabricated_rate": 0.2045630317092034
+ },
+ "after": {
+  "n": 2586,
+  "n_valid": 2586,
+  "n_abstain": 279,
+  "abstain_rate": 0.10788863109048724,
+  "accuracy": 0.7463263727764888,
+  "selective_accuracy": 0.8365843086259211,
+  "crag": 0.6040216550657386,
+  "crag_sum": 1562,
+  "correct_rate": 0.7463263727764888,
+  "dont_know_rate": 0.11136890951276102,
+  "fabricated_rate": 0.1423047177107502
+ },
+ "diff_after_minus_before": {
+  "crag": {
+   "delta": 0.03248259860788863,
+   "bootstrap_ci95": [
+    0.02088167053364269,
+    0.04408352668213457
+   ],
+   "n": 2586
+  },
+  "accuracy": {
+   "n": 2586,
+   "acc_arm": 0.7463263727764888,
+   "acc_base": 0.7761020881670534,
+   "delta": -0.02977571539056458,
+   "bootstrap_ci95": [
+    -0.03634957463263728,
+    -0.02320185614849188
+   ],
+   "bootstrap": {
+    "samples": 10000,
+    "seed": 52,
+    "paired": true
+   },
+   "b_only_arm": 0,
+   "c_only_base": 77,
+   "mcnemar_p": 1.3234889800848443e-23
+  }
+ },
+ "conditions": {
+  "crag_lower_gt_0": true,
+  "accuracy_lower_gt_minus_delta": false
+ },
+ "verdict": "不採用（δ を超えて正答を失う）",
+ "derived_run_matches_in_memory": true,
+ "noise_halfwidth_hint": 0.01265988184587801
+}
