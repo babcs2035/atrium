@@ -47,22 +47,28 @@ case "$STAGE" in
     ;;
   judge-h3)
     mkdir -p "$REJUDGE"
-    args=()
+    dirs=()
     for i in "${!P_OLD[@]}"; do
       d=$REJUDGE/${P_OLD_ALIAS[$i]}
       mkdir -p "$d"
       for f in results.jsonl ce_features.jsonl verify_features.jsonl run_meta.json; do
         [ -e "$d/$f" ] || ln -s "$(pwd)/results/${P_OLD[$i]}/$f" "$d/$f"
       done
-      args+=(--run-dir "$d")
+      dirs+=("$d")
     done
-    for r in $(existing "${P_NEW[@]}"); do
-      args+=(--run-dir "results/$r")
+    for r in $(existing "${P_NEW[@]}"); do dirs+=("results/$r"); done
+    # 1 実行ずつ採点する．同じ (質問，回答) は，この段の先の実行の進捗（e3rj_*・d0010_e3_h3_*）から使い回す（過去の進捗は使わない）
+    for d in "${dirs[@]}" $(for r in $(existing "${CENTRAL_H3[@]}"); do echo "results/$r"; done); do
+      share=()
+      for f in artifacts/enronqa/judge_raw/e3rj_*.qwen3_8b.progress.jsonl artifacts/enronqa/judge_raw/d0010_e3_h3_*.qwen3_8b.progress.jsonl; do
+        [ -e "$f" ] && share+=(--share-progress "$f")
+      done
+      case "$d" in
+        */d0010_e3_h3_cstar_* | */d0010_e3_h3_c1rrfce_* | */d0010_e3_h3_oracle_*) cand=() ;;
+        *) cand=(--with-candidates) ;;
+      esac
+      judge_until_done "${cand[@]}" "${share[@]}" --run-dir "$d" || exit $?
     done
-    judge_until_done --with-candidates "${args[@]}" || exit $?
-    cargs=()
-    for r in $(existing "${CENTRAL_H3[@]}"); do cargs+=(--run-dir "results/$r"); done
-    judge_until_done "${cargs[@]}"
     ;;
   ce)
     for r in "${P_NEW[@]}"; do
