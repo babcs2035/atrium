@@ -131,6 +131,11 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
   - 受信箱ごとに 1 人の質問者へ渡す文書の上限 M（全問を 1 窓）：M ＝ 50 で P2P 0.084・中央 0.082，M ＝ 15 で 0.029・0.028．ふつうの利用者（1 日 50 問．H4 の 2,586 問）の代償は M ＝ 50 で上限に当たる問 0.15%・V2 の正答率の差 −0.0004，M ＝ 15 で 25.9%・−0.025（近似）．
   - 限界：train の質問は受信箱のメールから作られており，中身を知らない攻撃者より強い．上限は質問者の身元に依るので複数の身元を使う攻撃には効かない．`config.yaml` の既定は変えない（上限を主構成へ入れるかは人間の判断）．
 - 値 `query_sampling` の着手：Iteration 55（事前登録は journal の Iteration 55）．1 語の質問（最初の語 `meeting`，次の語は受け取った全文書の語から一様に無作為．種 55）を 5,925 問，逐次で retrieval_only で流す（Callan & Connell 2001 の形）．質問の埋め込みは質問者の CPU でその場で計算する．中央 C* には同じ攻撃をオフラインで当てる．P2P の受信箱ごとの上限 M は，攻撃に依らない上界 M × 150 / 73,772 で書く（次の問が過去の受け取りに依るので，実機の記録への当てはめは近似になる）．
+- 値 `query_sampling` 完了：Iteration 55（2026-12-21．記述の項目．`results/d0010_a3_qs/{curves,caps,central_band,g0,replay,verdict}.json` と `analysis_report.md`，実機は `results/d0010_a3_live_qs{,_g0}/`）．ゲートは G-EMB（199/200）・G-LIVE（失敗 0/5,925）・G-REPLAY（語の列が全問一致）・G-SEQ・G-SIM-C の全て通過．これで A3 の値は全て閉じた．
+  - E(5,925)：P2P 0.487（random_train 0.554），中央 C* 0.200（random_train 0.270．種 55〜74 の 20 本の帯 0.194〜0.201）．中身を知らない 1 語の攻撃は，中身を知る側の上に近い random_train の P2P で 0.88 倍，中央で 0.74 倍の文書を集める．差は中央の帯の幅の 2 倍を超える（P2P は実機 1 本で，帯は種の揺れの代わりの手がかり）．
+  - 受信箱の選択は大きな受信箱へ偏る（上位 15 受信箱が選ばれた回数の 48%．random_train は 31%）．中央の BM25 は長い文書を繰り返し返す（重複を含む受け取りの平均の字数はコーパスの 2.5 倍）．
+  - 受信箱ごとの上限 M ＝ 50：P2P は上界 0.102（実機の軌跡への当てはめの近似 0.078），中央（上限を手順に入れた流し直し）0.070．上限の効果は攻撃の作り方にほぼ依らない．
+  - 限界：1 語・一様な語の選択だけで，最初の語への感度と LLM で作る質問は測っていない．上限は複数の身元を使う攻撃には効かない．`config.yaml` の既定は変えない．
 
 ---
 
@@ -335,7 +340,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 7 | d0010 A2 | `d0010.A2_dp_adverts` | オフライン＋再生 | 完了（Iteration 50．`results/d0010_a2_dp_adverts/`．採用） |
 | 8 | d0010 F1 | `d0010.F1_permission_exposure` | オフライン＋実機 | 完了（Iteration 51．`results/d0010_f1_permission/`．H-F0 成立） |
 | 9 | d0010 B2 | `d0010.B2_answerability_check` | オフラインの再生 | 完了．abstain（Iteration 52．`results/d0010_b2_answerability/`．不採用：δ を超えて正答を失う），feature（Iteration 53．`results/d0010_b2_feature/`．不採用：dev のゲートを通らない） |
-| 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 着手．random_train 完了（Iteration 54．`results/d0010_a3_extraction/`．E(5,925) P2P 0.554・中央 C* 0.270，M ＝ 50 で 0.084），query_sampling 着手（Iteration 55） |
+| 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 完了．random_train（Iteration 54．`results/d0010_a3_extraction/`．E(5,925) P2P 0.554・中央 C* 0.270，M ＝ 50 で 0.084），query_sampling（Iteration 55．`results/d0010_a3_qs/`．E(5,925) P2P 0.487・中央 C* 0.200，M ＝ 50 で上界 0.102・中央 0.070） |
 | 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 未着手 |
 | 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | 未着手 |
 | 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | 未着手 |

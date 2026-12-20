@@ -621,7 +621,10 @@ levers:
             random_train は完了：Iteration 54（記述．ゲート全て通過．E(5,925) P2P 0.554・中央 C* 0.270，C-M の M = 50 で 0.084・0.082．results/d0010_a3_extraction/）．
             次は query_sampling（backlog B160）．次の問が過去の受け取りに依るので，上限は実機の順へのオフラインの当てはめでは正確にならない点に注意．
             query_sampling の着手：Iteration 55（事前登録は journal の Iteration 55．backlog B161）．1 語の質問（最初の語 meeting，次は受け取った文書の語から一様に無作為．種 55），N 5,925 を逐次（parallel 1）で retrieval_only．
-            埋め込みは arctic-embed-m を質問者の CPU でその場で（追加だけの LiveArcticEmbedder）．中央 C* には同じ攻撃をオフラインで当てる．P2P の C-M は上界 M × 150 / 73,772 で書く．"}
+            埋め込みは arctic-embed-m を質問者の CPU でその場で（追加だけの LiveArcticEmbedder）．中央 C* には同じ攻撃をオフラインで当てる．P2P の C-M は上界 M × 150 / 73,772 で書く．
+            query_sampling は完了：Iteration 55（記述．ゲート 5 つ全て通過．E(5,925) P2P 0.487（random_train 0.554）・中央 C* 0.200（同 0.270．種 55〜74 の帯 0.194〜0.201），
+            C-M の M = 50 で P2P 上界 0.102・近似 0.078，中央 0.070．results/d0010_a3_qs/（analysis_report.md），実機は results/d0010_a3_live_qs{,_g0}/）．
+            このレバーの値は全て閉じた．次は d0010.D3_per_node_load（backlog B162）"}
   - {name: d0010.D3_per_node_load, values: [parallel_1_8_30_60],
      note: "d0010 D3（中．実機）．主構成と中央を同じ時間帯に交互に流し（d0009 A6 の手順），各ホストの CPU・GPU・送受信バイト・要求数を 1 秒ごとに記録する"}
   - {name: d0010.F2_tls_auth_cost, values: [tls, tls_token],

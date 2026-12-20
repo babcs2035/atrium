@@ -2,7 +2,7 @@
   "repo": "atrium",
   "iteration": 55,
   "iteration_name": "受け取った文書の語で次の質問を作り，集められる文書の割合を測る",
-  "phase": "execute",
+  "phase": "evaluate",
   "status": "running",
   "current_lever": "d0010.A3_extraction_attack=query_sampling",
   "experiment_dir": "results/d0010_a3_live_qs",
