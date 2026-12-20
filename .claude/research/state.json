@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 48,
-  "iteration_name": "同じ改良を入れた中央と H3 で比べ直す",
+  "iteration": 49,
+  "iteration_name": "中央との差を本質の代償と設計の代償に書き分ける",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.E3_fair_central_gap=central_star_h3",
-  "experiment_dir": "results/d0010_e3_fair_central",
+  "current_lever": "d0010.E4_cost_taxonomy=document",
+  "experiment_dir": null,
   "experiment_deadline": null,
-  "updated_at": 1797733993,
+  "updated_at": 1797746554,
   "last_slack_ts": "1794339317.159299",
-  "iteration_thread_ts": "1797693814.806189",
+  "iteration_thread_ts": "1797746588.076439",
   "notion_toggle_created": true,
-  "last_commit": "8ebb8e2"
+  "last_commit": "ec71c5a"
 }
