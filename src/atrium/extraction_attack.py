@@ -48,7 +48,8 @@ N_QUERIES = 5925
 # 語の候補の長さ（字）
 MIN_TERM_LEN = 3
 MAX_TERM_LEN = 20
-QID_FORMAT = "qs{seed}-{step:05d}"
+# 質問 ID は "<データセット>/<元の ID>" の形（Question.source_qid が "/" で分ける）
+QID_FORMAT = "enronqa/qs{seed}/{step:05d}"
 
 
 class PoolExhaustedError(RuntimeError):

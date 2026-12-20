@@ -12,6 +12,7 @@ import pytest
 
 from atrium.benchmarks import Question
 from atrium.extraction_attack import (
+    QID_FORMAT,
     PoolExhaustedError,
     QuerySampler,
     candidate_terms,
@@ -55,6 +56,12 @@ def _run(sampler: QuerySampler, steps: int) -> tuple[list[str], list[dict[str, A
         )
         sampler.observe([CORPUS[d] for d in ids])
     return terms, rows
+
+
+def test_attack_question_id_has_a_source_id_part() -> None:
+    qid = QID_FORMAT.format(seed=55, step=7)
+    assert qid == "enronqa/qs55/00007"
+    assert Question(qid, "", "meeting", {}, None).source_qid == "qs55/00007"
 
 
 def test_candidate_terms_keep_only_alphabetic_mid_length_non_stop_words() -> None:
