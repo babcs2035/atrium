@@ -1,0 +1,26 @@
+{
+ "live_run": "results/d0009_b3icl_h3_rrf",
+ "split": "holdout3",
+ "n_rows": 2684,
+ "n_candidates": 8052,
+ "selection_agreement": 1.0,
+ "context_agreement": 0.9993790362642822,
+ "max_abs_diff": {
+  "dense": 4.76837158203125e-07,
+  "bm25": 0.3526633654435045,
+  "fused": 0.48789782690416317,
+  "top_score": 1.7881393432617188e-07,
+  "bm25_max": 7.105427357601002e-14,
+  "rrf_max": 0.0002644103648863014
+ },
+ "share_within_tolerance": {
+  "dense": 1.0,
+  "bm25": 0.9998758072528564,
+  "fused": 0.9988822652757079,
+  "top_score": 1.0,
+  "bm25_max": 1.0,
+  "rrf_max": 1.0
+ },
+ "tolerance": 0.001,
+ "passed": true
+}

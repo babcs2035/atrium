@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # d0009 B3（Iteration 41・42）：`atrium inbox-context-eval` の長い段階（q-ce・q-generate・g-gen-generate）を，熱の運用つきで終わるまで繰り返し流す．
 #   B3IC_HOSTS="wafl502 ..." [B3IC_PLAN_DIR=results/d0009_b3ic42_plan] bash scripts/d0009/b3ic_run.sh <q-ce|q-generate|g-gen-generate> [<追加の引数>...]
+# B3IC_CMD は流す CLI（既定 `uv run atrium inbox-context-eval`．d0010 A2 は `uv run atrium dp-advert-eval` と段階 replay-generate）．
 # B3IC_PLAN_DIR は計画のディレクトリ（既定 results/d0009_b3ic_plan．Iteration 42 は results/d0009_b3ic42_plan．追加の引数にも同じ --plan-dir を渡す）．
 # 各回の前に，83 °C 以上（温度が読めない機も）の機を B3IC_HOSTS から外して流す（Iteration 42 の事前登録 (d)：新しい要求を送らない．未完了の要求は残りの機が取る）．外した機は log に残す．
 # 各回の前に，使う機（B3IC_HOSTS）の温度が ≤ 60 °C・SW/HW Thermal Slowdown が Not Active になるのを最大 COOL_MAX_S 秒待ち，流す．
@@ -61,7 +62,7 @@ wait_cool() {
 
 case "$STAGE" in
   q-ce) URL_KIND=scorer; DONE_KEY=n_failed ;;
-  q-generate | g-gen-generate) URL_KIND=node; DONE_KEY=n_missing ;;
+  q-generate | g-gen-generate | replay-generate) URL_KIND=node; DONE_KEY=n_missing ;;
   *) echo "unsupported stage $STAGE" >&2; exit 2 ;;
 esac
 for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
@@ -74,7 +75,7 @@ for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
   echo "$ACTIVE" > "$PLAN_DIR/active_hosts.txt" # b3ic_monitor.sh（B3IC_ACTIVE_FILE）が，使っていない機の高温で process を止めないための記録
   say "attempt $attempt: $STAGE"
   # shellcheck disable=SC2086
-  uv run atrium inbox-context-eval --stage "$STAGE" $ARGS "$@" > "$PLAN_DIR/run_$STAGE.$attempt.stdout" 2> "$PLAN_DIR/run_$STAGE.$attempt.stderr"
+  ${B3IC_CMD:-uv run atrium inbox-context-eval} --stage "$STAGE" $ARGS "$@" > "$PLAN_DIR/run_$STAGE.$attempt.stdout" 2> "$PLAN_DIR/run_$STAGE.$attempt.stderr"
   rc=$?
   left=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['$DONE_KEY'])" "$PLAN_DIR/run_$STAGE.$attempt.stdout" 2> /dev/null || echo unknown)
   say "attempt $attempt: exit $rc, $DONE_KEY=$left"

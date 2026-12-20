@@ -19,6 +19,7 @@
     probe-reach               centroid_probe の K ごとの届くデバイスの数と再現率（EnronQA．Iteration 4．制御点のコンテナ）
     device-probe-eval         device_probe の D ごとの hit@m と D の選択（EnronQA．Iteration 7．制御点のコンテナ）
     frontier-eval             汎用のルーティング方式のフロンティア評価（EnronQA．p0006 P2．制御点のコンテナ）
+    dp-advert-eval            公開情報（語の文書頻度・重心）への差分プライバシーの雑音・マスクのオフラインの評価（EnronQA．d0010 A2．制御点の CPU）
     owner-score-eval          probe の 2 段目の得点（vote・learned）のオフラインの評価（EnronQA．d0009 B3）
     build-summary             term_probe・hybrid_probe・bm25_probe の要約の成果物とオフラインの選択を作る（EnronQA．p0006 P4・p0007 A4．制御点のコンテナ）
     frontier-verdict          複数のデータの frontier.json から汎用の判定を出す（p0006 §7.3．操作端末）
@@ -95,6 +96,8 @@ ENRONQA_STEPS = (
     "holdout-q",
     "holdout3",
     "holdout3-queries",
+    "holdout4",
+    "holdout4-queries",
     "labels",
     "shards",
     "train",
@@ -450,6 +453,10 @@ def cmd_data(args: argparse.Namespace, cfg: AtriumConfig) -> int:
                 eq.write_holdout_files(cfg, paths, "holdout3")
             elif step == "holdout3-queries":
                 eq.embed_holdout_queries(cfg, paths, "holdout3")
+            elif step == "holdout4":
+                eq.write_holdout_files(cfg, paths, "holdout4")
+            elif step == "holdout4-queries":
+                eq.embed_holdout_queries(cfg, paths, "holdout4")
             elif step == "labels":
                 eq.write_labels(cfg, paths)
             elif step == "shards":
@@ -617,6 +624,55 @@ def cmd_owner_score_eval(args: argparse.Namespace, cfg: AtriumConfig) -> int:
         json.dumps(result, indent=1, ensure_ascii=False), encoding="utf-8"
     )
     print(json.dumps(result, indent=1, ensure_ascii=False))
+    return 0
+
+
+def cmd_dp_advert_eval(args: argparse.Namespace, cfg: AtriumConfig) -> int:
+    """公開情報への雑音・マスクの格子（grid）と，S_sel・S_half の選択と H3・H4 の選択の書き出し（select）を行う（d0010 A2）．"""
+    from atrium import dp_advert_eval
+    from atrium.manifest import read_placement
+
+    paths = dataset_paths(Path(args.data_dir), "enronqa")
+    placement = read_placement(Path(args.placement))
+    work_dir = Path(args.work_dir) if args.work_dir else None
+    out_dir = Path(args.out_dir)
+    if args.stage == "grid":
+        result = dp_advert_eval.run_grid(
+            cfg, paths, placement, work_dir, out_dir, Path(args.offline_selection)
+        )
+        print(
+            json.dumps(
+                {k: result[k] for k in ("G0", "G_DP", "baseline_metrics")}
+                | {"n_points": len(result["points"])},
+                indent=1,
+                ensure_ascii=False,
+            )
+        )
+        return 0
+    if args.stage.startswith("replay-"):
+        from atrium import dp_advert_replay
+
+        result = dp_advert_replay.run_replay_stage(
+            args.stage,
+            cfg,
+            paths,
+            out_dir,
+            Path(args.plan_dir),
+            args.arm_prefix or "",
+            args.node_url,
+            Path(args.h3_run) if args.h3_run else None,
+            args.split,
+        )
+        print(json.dumps(result, indent=1, ensure_ascii=False))
+        return 0
+    result = dp_advert_eval.run_select(cfg, paths, placement, work_dir, out_dir, Path(args.h3_run))
+    print(
+        json.dumps(
+            {k: v for k, v in result.items() if k not in ("selections", "probe_scores")},
+            indent=1,
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 
@@ -2033,6 +2089,43 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--ranker-out", required=True, help="learned の重みの JSON の書き出し先")
     p.set_defaults(func=cmd_owner_score_eval)
+
+    p = sub.add_parser(
+        "dp-advert-eval",
+        help="公開情報への差分プライバシーの雑音・マスクのオフラインの評価（EnronQA．d0010 A2）",
+    )
+    p.add_argument(
+        "--stage",
+        choices=[
+            "grid",
+            "select",
+            "replay-validate",
+            "replay-plan",
+            "replay-generate",
+            "replay-build",
+            "replay-assemble",
+        ],
+        required=True,
+    )
+    p.add_argument("--data-dir", required=True)
+    p.add_argument("--placement", required=True, help="配置（実機の実行の placement.json．n30）")
+    p.add_argument("--work-dir", help="本文の埋め込みのキャッシュ（body_emb.npz）の置き場所")
+    p.add_argument("--out-dir", required=True, help="a2_curve.json・a2_selection.json の書き出し先")
+    p.add_argument(
+        "--offline-selection",
+        help="grid：G0 の基準（build-summary の offline_selection.json の bm25_probe_m3）",
+    )
+    p.add_argument("--h3-run", help="select：G-REP の基準（H3 の実機の実行のディレクトリ）")
+    p.add_argument("--plan-dir", help="replay-*：計画・生成の記録の置き場所")
+    p.add_argument(
+        "--arm-prefix",
+        help="replay-build・assemble：実行のディレクトリの前置き（<前置き>{cands,base,sel,half}）",
+    )
+    p.add_argument(
+        "--node-url", action="append", default=[], help="replay-generate：node の URL（繰り返せる）"
+    )
+    p.add_argument("--split", default="holdout4", help="replay-*：質問集合（既定 holdout4）")
+    p.set_defaults(func=cmd_dp_advert_eval)
 
     p = sub.add_parser(
         "header-eval", help="持ち主推定の入力からヘッダーを除いた測り直し（EnronQA．Iteration 2）"

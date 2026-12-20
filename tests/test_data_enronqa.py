@@ -301,3 +301,74 @@ def test_holdout3_is_the_61st_to_80th_questions_of_the_same_permutation_and_over
     got_a = {g["path"] for g in read_gold(paths).values() if g["split"] == "holdout3"}
     assert got_a == {f"a/inbox/{i}." for i in order_a[60:80]}
     assert (bench / HOLDOUT3_GOLD_FILE).exists()
+
+
+def test_holdout4_is_the_81st_to_100th_questions_of_the_same_permutation_and_overlaps_no_other_split(
+    tmp_path: Path,
+) -> None:
+    """d0010 A2：holdout4 は holdout3 の続き（添字 80〜99）で，既存のファイルを変えず，qid が重ならない．"""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from atrium.benchmarks import load_questions
+    from atrium.config import AtriumConfig, load_config
+    from atrium.data_enronqa import (
+        HOLDOUT4_GOLD_FILE,
+        QUESTION_FILES,
+        read_gold,
+        write_holdout_files,
+        write_questions_files,
+    )
+    from tests.conftest import REPO_ROOT
+
+    cfg: AtriumConfig = load_config(REPO_ROOT / "config.yaml")
+    enron = cfg.data.require_enronqa().model_copy(update={"sources": ["a", "b"]})
+    cfg = cfg.model_copy(update={"data": cfg.data.model_copy(update={"enronqa": enron})})
+    paths = dataset_paths(tmp_path, "enronqa")
+    raw = paths.root / "raw" / "data"
+    raw.mkdir(parents=True)
+    counts = {"a": 110, "b": 25}
+    rows = [(inbox, i) for inbox, n in counts.items() for i in range(n)]
+    table = pa.table(
+        {
+            "email": [
+                f"Subject: s{inbox}{i}\n====\nunique body {inbox} {i} word{i}x{inbox}"
+                for inbox, i in rows
+            ],
+            "path": [f"{inbox}/inbox/{i}." for inbox, i in rows],
+            "user": [inbox for inbox, _ in rows],
+            "questions": [[f"question {inbox} {i}"] for inbox, i in rows],
+            "gold_answers": [[f"answer {i}"] for _, i in rows],
+            "alternate_answers": [[["alt"]] for _ in rows],
+            "incorrect_answers": [[["wrong"]] for _ in rows],
+        }
+    )
+    for split in ("train", "dev", "test"):
+        pq.write_table(table, raw / f"{split}-00000-of-00001.parquet")
+    write_questions_files(cfg, paths)
+    bench = paths.questions.parent
+    for split in ("holdout", "holdout2", "holdout3"):
+        write_holdout_files(cfg, paths, split)
+    names = (
+        "questions.jsonl",
+        "dev_questions.jsonl",
+        "holdout_questions.jsonl",
+        "holdout2_questions.jsonl",
+        "holdout3_questions.jsonl",
+    )
+    before = {name: (bench / name).read_bytes() for name in (*names, "gold.jsonl")}
+
+    write_holdout_files(cfg, paths, "holdout4")
+
+    assert {name: (bench / name).read_bytes() for name in before} == before
+    holdout4_q = load_questions(bench / QUESTION_FILES["holdout4"])
+    assert all(q.qid.startswith("enronqa/holdout4/") for q in holdout4_q)
+    other = {q.qid for name in names for q in load_questions(bench / name)}
+    assert not {q.qid for q in holdout4_q} & other
+    # a は 110 問から 80 問の後の 20 問，b は 25 問なので 80 問以降が無く 0 問
+    assert [sum(q.bank == inbox for q in holdout4_q) for inbox in ("a", "b")] == [20, 0]
+    rng = np.random.default_rng(cfg.experiment.seed)
+    order_a = [int(i) for i in rng.permutation(counts["a"])]
+    got_a = {g["path"] for g in read_gold(paths).values() if g["split"] == "holdout4"}
+    assert got_a == {f"a/inbox/{i}." for i in order_a[80:100]}
+    assert (bench / HOLDOUT4_GOLD_FILE).exists()

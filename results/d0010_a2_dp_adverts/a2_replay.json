@@ -1,0 +1,174 @@
+{
+ "preregistration": "journal Iteration 50 / d0010 A2",
+ "guarantee_scope": "DP guarantee covers the public information only (term statistics and centroids), not documents sent to the requester or delegates, probe query terms, or answers",
+ "gates": {
+  "G0": true,
+  "G_DP": true,
+  "G_H4": {
+   "n_questions": 2586,
+   "n_inboxes_with_questions": 131,
+   "wide_interval_below_1000_questions": false
+  },
+  "G_REP_selection": {
+   "h3_run": "results/d0009_b3icl_h3_rrf",
+   "n_compared": 2684,
+   "n_questions": 2684,
+   "n_identical": 2684,
+   "agree": 1.0
+  }
+ },
+ "n_questions": 2586,
+ "v2_accuracy": {
+  "base": 0.7761020881670534,
+  "sel": 0.7699149265274555,
+  "half": 0.7308584686774942
+ },
+ "v2_paired_vs_base": {
+  "sel": {
+   "n": 2586,
+   "acc_arm": 0.7699149265274555,
+   "acc_base": 0.7761020881670534,
+   "delta": -0.006187161639597835,
+   "bootstrap_ci95": [
+    -0.01082753286929621,
+    -0.0015467904098994587
+   ],
+   "bootstrap": {
+    "samples": 10000,
+    "seed": 50,
+    "paired": true
+   },
+   "b_only_arm": 12,
+   "c_only_base": 28,
+   "mcnemar_p": 0.01658900337497471
+  },
+  "half": {
+   "n": 2586,
+   "acc_arm": 0.7308584686774942,
+   "acc_base": 0.7761020881670534,
+   "delta": -0.04524361948955916,
+   "bootstrap_ci95": [
+    -0.054524361948955914,
+    -0.03596287703016241
+   ],
+   "bootstrap": {
+    "samples": 10000,
+    "seed": 50,
+    "paired": true
+   },
+   "b_only_arm": 20,
+   "c_only_base": 137,
+   "mcnemar_p": 1.2294064166935398e-22
+  }
+ },
+ "top1_realized": {
+  "sel": {
+   "defense": "gaussian_centroid_eps2",
+   "attribution_top1": 0.5921864290610007,
+   "drop_vs_base_realized": 0.13365318711446195,
+   "attribution_auc": 0.9438916593793576
+  },
+  "half": {
+   "defense": "laplace_df_eps2",
+   "attribution_top1": 0.30911583276216587,
+   "drop_vs_base_realized": 0.4167237834132968,
+   "attribution_auc": 0.8437522157358607
+  }
+ },
+ "h_a2_conditions": {
+  "S_sel": "gaussian_centroid_eps2",
+  "condition_i_lower_bound_gt_minus_delta": true,
+  "condition_ii_top1_drop_ge_0.05": true
+ },
+ "fabrication_and_crag": {
+  "available": true,
+  "per_arm": {
+   "base": {
+    "n_valid": 2586,
+    "crag": 0.57153905645785,
+    "correct": 0.7761020881670534,
+    "dont_know": 0.019334880123743233,
+    "fabricated": 0.2045630317092034,
+    "fabricated_share_of_all": 0.2045630317092034
+   },
+   "sel": {
+    "n_valid": 2586,
+    "crag": 0.5622583139984532,
+    "correct": 0.7699149265274555,
+    "dont_know": 0.02242846094354215,
+    "fabricated": 0.20765661252900233,
+    "fabricated_share_of_all": 0.20765661252900233
+   },
+   "half": {
+    "n_valid": 2586,
+    "crag": 0.51430781129157,
+    "correct": 0.7308584686774942,
+    "dont_know": 0.05259087393658159,
+    "fabricated": 0.21655065738592422,
+    "fabricated_share_of_all": 0.21655065738592422
+   }
+  },
+  "delta_vs_base": {
+   "sel": {
+    "crag": {
+     "delta": -0.009280742459396751,
+     "bootstrap_ci95": [
+      -0.017014694508894045,
+      -0.0015467904098994587
+     ],
+     "n": 2586
+    },
+    "fabricated": {
+     "delta": 0.0030935808197989174,
+     "bootstrap_ci95": [
+      -0.0007733952049497294,
+      0.0069605568445475635
+     ],
+     "n": 2586
+    }
+   },
+   "half": {
+    "crag": {
+     "delta": -0.05723124516627997,
+     "bootstrap_ci95": [
+      -0.07308584686774942,
+      -0.04176334106728538
+     ],
+     "n": 2586
+    },
+    "fabricated": {
+     "delta": 0.011987625676720804,
+     "bootstrap_ci95": [
+      0.004253673627223511,
+      0.019721577726218097
+     ],
+     "n": 2586
+    }
+   }
+  }
+ },
+ "exposure_and_requests": {
+  "total_docs": 73772,
+  "base": {
+   "E_any": 0.35110882177519925,
+   "n_requests_total_per_question": [
+    27
+   ],
+   "docs_to_requester_per_question_mean": 15.0
+  },
+  "sel": {
+   "E_any": 0.352071246543404,
+   "n_requests_total_per_question": [
+    27
+   ],
+   "docs_to_requester_per_question_mean": 15.0
+  },
+  "half": {
+   "E_any": 0.3517188093043431,
+   "n_requests_total_per_question": [
+    27
+   ],
+   "docs_to_requester_per_question_mean": 15.0
+  }
+ }
+}

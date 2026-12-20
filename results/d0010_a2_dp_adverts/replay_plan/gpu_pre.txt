@@ -1,0 +1,50 @@
+## wafl500 2026-12-20T16:09:04
+ts=1797750544
+gpu=31,0,7368,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl501 2026-12-20T16:09:04
+ts=1797750544
+gpu=44,0,7337,NotActive,NotActive
+counter_us=5237635614
+other_procs=0
+## wafl502 2026-12-20T16:09:04
+ts=1797750545
+gpu=44,0,7368,NotActive,NotActive
+counter_us=8101265
+other_procs=0
+## wafl503 2026-12-20T16:09:05
+ts=1797750545
+gpu=38,0,7368,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl504 2026-12-20T16:09:05
+ts=1797750545
+gpu=27,0,7337,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl505 2026-12-20T16:09:06
+ts=1797750546
+gpu=28,0,7337,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl506 2026-12-20T16:09:06
+ts=1797750546
+gpu=27,0,7337,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl507 2026-12-20T16:09:06
+ts=1797750546
+gpu=53,0,7337,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl508 2026-12-20T16:09:07
+ts=1797750547
+gpu=27,0,7337,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl509 2026-12-20T16:09:07
+ts=1797750547
+gpu=40,0,7337,NotActive,NotActive
+counter_us=600702
+other_procs=0

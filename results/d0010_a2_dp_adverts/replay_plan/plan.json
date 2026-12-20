@@ -1,0 +1,15 @@
+{
+ "split": "holdout4",
+ "n_candidates_union": 9629,
+ "n_questions": 2586,
+ "n_candidates_by_arm": {
+  "base": 7758,
+  "sel": 7758,
+  "half": 7758
+ },
+ "n_candidates_not_in_base": {
+  "sel": 442,
+  "half": 1613
+ },
+ "n_base_only": 206
+}

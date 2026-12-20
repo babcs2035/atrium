@@ -1,0 +1,17 @@
+{
+ "n_generation_failed_candidates": 0,
+ "n_candidates_union": 9629,
+ "union_dir": "results/d0010_a2_h4_cands",
+ "base": {
+  "n_rows": 2586,
+  "dir": "results/d0010_a2_h4_base"
+ },
+ "sel": {
+  "n_rows": 2586,
+  "dir": "results/d0010_a2_h4_sel"
+ },
+ "half": {
+  "n_rows": 2586,
+  "dir": "results/d0010_a2_h4_half"
+ }
+}

@@ -589,7 +589,10 @@ levers:
   - {name: d0010.A2_dp_adverts, values: [laplace_df, gaussian_centroid, mask_rare_terms],
      note: "d0010 A2（高．オフライン＋再生）．公開情報（語の文書頻度・重心）に雑音（ε ∈ {∞, 8, 4, 2, 1, 0.5}）・マスク（受信箱の中の文書頻度 k 未満の語を出さない．k ∈ {1, 2, 5, 10}）を入れ，
             持ち主の特定（top-1・AUC．本文の入力）・hit@3・正答率（hit@3 が変わる問だけ候補を作り直す再生）を出す．採否を決めるなら dev で選び H4 で判定．
-            差分プライバシーの保証は公開情報にだけ及ぶことを全ての記述に添える（運用ルール 18）"}
+            差分プライバシーの保証は公開情報にだけ及ぶことを全ての記述に添える（運用ルール 18）．
+            完了：Iteration 50（2026-12-20．採用）．results/d0010_a2_dp_adverts/．S_sel ＝ gaussian_centroid ε = 2（top-1 0.726 → 0.592，H4 V2 −0.0062 [−0.0108, −0.0015]），
+            S_half ＝ laplace_df ε = 2（top-1 0.309，V2 −0.0452）．config.yaml の既定は変えない（主構成へ入れるかは人間の判断）．
+            このレバーの値は全て閉じた．次は d0010.F1_permission_exposure（backlog B151）"}
   - {name: d0010.F1_permission_exposure, values: [sender_recipient_acl],
      note: "d0010 F1（高．オフライン＋実機）．送信者と受信者を閲覧権限とし（評価の場面の設定だけ．ルーティングに使わない），質問者を権限あり・なしで選ぶ．
             P2P はノードで最新の権限で絞る（追加だけの設定キー experiment.acl_filter），中央は権限の反映の遅れ L ∈ {0, 1 分, 1 時間, 1 日}．

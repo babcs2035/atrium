@@ -54,6 +54,8 @@ MIN_TERM_LENGTH = 3
 LARGE_TERM_SIZE = 64000
 HYBRID_TERM_SIZES = (16000, 64000)
 HYBRID_WEIGHTS = (0.5, 1.0, 2.0)
+# d0010 A2：data.cache にこの鍵で {"df": 疎行列 (デバイス, 語), "cw": 配列 | None} を入れると，cori_weights が既定の統計の代わりに使う
+PUBLIC_TERM_STATS_KEY = "public_term_stats_override"
 # 質問ごと・デバイス間の標準化で，得点が一定のときに 0 割りしないための下限
 Z_EPSILON = 1e-9
 # A3：bm25_probe の 1 段目 = hybrid_probe の設定（語の数 V，重心の重み w）．密ベクトルとの足し合わせの BM25 側の重み
@@ -411,8 +413,18 @@ def cori_weights(data: FrontierData, size: int) -> Any:
         ),
         shape=(n_dev, len(idx["owner"])),
     )
-    df = (owner_ind @ idx["matrix"]).tocsr()
-    cw = np.asarray(owner_ind @ idx["lengths"]).ravel()
+    override: dict[str, Any] | None = data.cache.get(PUBLIC_TERM_STATS_KEY)
+    if override is None:
+        df = (owner_ind @ idx["matrix"]).tocsr()
+        cw = np.asarray(owner_ind @ idx["lengths"]).ravel()
+    else:
+        # d0010 A2：差分プライバシーの雑音・マスクを入れた (デバイス, 語) の文書頻度と語数（atrium.dp_advert_eval が差し込む）
+        df = override["df"].tocsr()
+        cw = (
+            override["cw"]
+            if override["cw"] is not None
+            else np.asarray(owner_ind @ idx["lengths"]).ravel()
+        )
     avg_cw = float(cw.mean())
     published_rows: list[int] = []
     published_cols: list[int] = []

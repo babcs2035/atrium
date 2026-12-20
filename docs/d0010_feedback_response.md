@@ -92,7 +92,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
   3. **マスク**（差分プライバシーの保証なし）：受信箱の中の文書頻度が k 未満の語（その受信箱に固有の語．名前などを含みやすい）を公開しない．メール特有の規則（名前の辞書など）は使わない（汎用性の原則）．
 - 振るもの：ε ∈ {∞, 8, 4, 2, 1, 0.5}（雑音），k ∈ {1, 2, 5, 10}（マスク）．
 - 測るもの：
-  - 持ち主の特定（公開情報から，あるメールの持ち主を当てる率．top-1・AUC．ヘッダーを除いた本文の入力を主にする．`owner-eval` の定義）．
+  - 持ち主の特定（公開情報から，あるメールの持ち主を当てる率．top-1・AUC．ヘッダーを除いた本文の入力を主にする．`frontier_core.attribution_scores` の定義．G-P と同じ）．
   - 見つけやすさ（持ち主が候補 3 つに入る割合 hit@3）．
   - 要求数（候補の数は固定なので変わらない．記録だけ）．
   - 正答率：hit@3 が変わる問だけ，候補を作り直して V2 の正答率をオフラインの再生で測る（d0009 Iteration 41・42 と同じ方式．wafl500〜509）．
@@ -100,6 +100,18 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 判定の骨子：「持ち主の特定の top-1 を半分以下にしたときの，正答率の低下」を主の数値にする．採否を決めるなら，dev で「正答率の低下 ≤ 0.01 で持ち主の特定が最も下がる設定」を選び，H4 で非劣性（δ = 0.02）を判定する．
 - 注意：差分プライバシーの保証は**公開情報についてだけ**で，質問者・委託先へ渡る文書や回答には及ばない．このことを結果の全ての記述に添える．
 - 費用：オフラインの曲線は 1 日，再生は 1〜2 日．
+- 着手：Iteration 50（事前登録は journal の Iteration 50）．基準の 0.726 は `owner-eval` ではなく `frontier_core.attribution_scores`（`results/d0009_b3_owner/owner_score.json` の `G_P_offline`．本文の入力・n30 の 30 台）の値である．再生する設定は dev の hit@3 で選ぶ S_sel と，top-1 を半分以下にする S_half の 2 つに絞った．
+- 実装と手順（Iteration 50．追加だけで `config.yaml` の既定は変えない）：
+  - 曲線：`atrium dp-advert-eval --stage grid`（`src/atrium/dp_advert_eval.py`．制御点または操作端末の CPU）．ゲート G0・G-DP と，ε × k × 雑音の種 50〜54 の格子を `a2_curve.json` に書く．雑音の差し込み口は `frontier_methods.PUBLIC_TERM_STATS_KEY`（語の統計）と `data.cache["centers_body"]`（重心）で，無ければ既存の挙動．
+  - 選択：`--stage select` が S_sel・S_half を事前登録の規則で選び，種 50 の実現値の公開情報で H3・H4 の選択（上位 3 受信箱）と probe の得点を `a2_selection.json` に書く．H3 の基準は実機の実行（`--h3-run`）の選択と照合する．
+  - 再生：`--stage replay-plan|replay-generate|replay-build|replay-assemble|replay-validate`（`src/atrium/dp_advert_replay.py`）．3 腕の候補の和（`cands`）に対し，回答は wafl500〜509 の node の `/v1/generate`，ce_features・判定・検証は和の実行のディレクトリで 1 回だけ作って各腕へ写す（`scripts/d0010/a2_post.sh`）．V2 の派生と集計は `scripts/d0010/a2_verdict.py`．
+  - 質問集合 H4：`atrium data enronqa holdout4`・`holdout4-queries`（`data_enronqa.py`．添字 80〜99．2,586 問・131 受信箱）．
+  - 保証の範囲：差分プライバシー（メール単位）の保証は公開情報（語の文書頻度・重心）だけに及び，質問者・委託先へ渡る文書，probe の質問の語，回答文には及ばない．
+- 完了：Iteration 50（2026-12-20．採用．`results/d0010_a2_dp_adverts/{verdict.json,analysis_report.md}`，再生は `results/d0010_a2_h4_{base,sel,half}[_V2]/`）．保証は公開情報だけに及ぶ．
+  - S_sel ＝ 重心へのガウス雑音 ε = 2：top-1 0.726 → 0.592（低下 0.134），H4（2,586 問）の V2 の差 −0.0062 [−0.0108, −0.0015]（McNemar p = 0.017）．H-A2 の (i)(ii) を満たし採用．ただし top-1 は偶然（0.033）の約 18 倍が残り，防御としては弱い．`config.yaml` の既定は変えない（主構成へ入れるかは人間の判断）．
+  - 主の数値（S_half ＝ 文書頻度へのラプラス雑音 ε = 2）：top-1 0.309（半分以下），V2 の差 −0.0452 [−0.0545, −0.0360]，CRAG 式の得点の差 −0.057．top-1 を半分以下にする設定で δ = 0.02 に収まるものは格子に無い．
+  - マスク（保証なし）の k = 5 は top-1 0.585 だが，dev の hit@3 の低下 0.01018 で選択の閾値を外れた．要求数（27）と E_any（0.351〜0.352）は変わらない．
+  - G-REP は H4 に実機の実行が無いため，再生の経路を H3 の実機の実行と照合して代えた（選択の一致 1.0）．
 
 ### d0010 A3. 繰り返しの質問による抽出（実機の retrieval_only．優先度：中）
 
@@ -301,8 +313,8 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | − | （d0009） | `d0009.B3_inbox_context_live` | 実機（H3） | d0009 の順のまま．E3 の前提 |
 | 5 | d0010 E3 | `d0010.E3_fair_central_gap` | 実機（H3） | 完了（Iteration 48．`results/d0010_e3_fair_central/`） |
 | 6 | d0010 E4 | `d0010.E4_cost_taxonomy` | 文書 | 完了（Iteration 49．`docs/d0008` 付録 C.10・§8.1） |
-| 7 | d0010 A2 | `d0010.A2_dp_adverts` | オフライン＋再生 | 次（Iteration 50 の予定．backlog B150） |
-| 8 | d0010 F1 | `d0010.F1_permission_exposure` | オフライン＋実機 | 未着手 |
+| 7 | d0010 A2 | `d0010.A2_dp_adverts` | オフライン＋再生 | 完了（Iteration 50．`results/d0010_a2_dp_adverts/`．採用） |
+| 8 | d0010 F1 | `d0010.F1_permission_exposure` | オフライン＋実機 | 次（Iteration 51 の予定．backlog B151） |
 | 9 | d0010 B2 | `d0010.B2_answerability_check` | オフラインの再生 | 未着手 |
 | 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 未着手 |
 | 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 未着手 |

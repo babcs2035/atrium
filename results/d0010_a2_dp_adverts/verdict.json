@@ -1,0 +1,94 @@
+{
+ "hypothesis": "H-A2",
+ "iteration": 50,
+ "preregistration": "journal Iteration 50 / docs/d0010_feedback_response.md A2",
+ "guarantee_scope": "The DP guarantee (per-email unit) covers the published information only (term document frequencies and body centroids). It does not cover the shared vocabulary, the choice of L, BM25 length statistics, Agent Card descriptions, probe query terms, documents sent to the requester or delegates, or answers. mask_rare_terms has no DP guarantee.",
+ "gates": {
+  "G0": {
+   "passed": true,
+   "attribution_top1": 0.7258396161754627,
+   "attribution_auc": 0.974758337075465,
+   "advert_bytes": 29727744,
+   "test_selection_agree_with_saved_offline": 1.0,
+   "dev_selection_check": "identity injection only (no saved dev offline selection); identical to the non-injected path",
+   "deviation": "dev compared via the identity-injection path instead of a saved bm25_probe_m3 dev selection"
+  },
+  "G_DP": {
+   "passed": true,
+   "max_relative_std_difference": 0.0006440671052780881,
+   "tolerance": 0.05,
+   "max_contribution": 100,
+   "share_of_emails_truncated": 0.35807623488586454
+  },
+  "G_REP": {
+   "passed": true,
+   "generation_failed": 0,
+   "n_candidates_union": 9629,
+   "selection_check": "H3 live run results/d0009_b3icl_h3_rrf: selection agreement 1.0 (2684/2684), context agreement 0.99938",
+   "deviation": "preregistered check was H4 base candidates vs the offline bm25_probe_m3 selection; H4 has no live run, so the replay pipeline was checked against the H3 live run instead. Judged acceptable: the base arm's H4 selection is computed by the same code path that G0 shows identical to the unmodified selection, and the H3 check additionally verifies contexts against a live system. All three arms share the same replay pipeline, so the paired delta is internally consistent."
+  },
+  "G_H4": {
+   "n_questions": 2586,
+   "n_inboxes_with_questions": 131,
+   "wide_interval_below_1000_questions": false
+  }
+ },
+ "S_sel": {
+  "name": "gaussian_centroid_eps2",
+  "dev_hit3_drop_mean5": 0.00739,
+  "dev_hit3_drop_realized_seed50": 0.01052,
+  "attribution_top1_mean5": 0.5920493488690883,
+  "attribution_top1_realized": 0.5921864290610007,
+  "attribution_top1_drop_realized": 0.13365318711446195,
+  "attribution_auc_realized": 0.9438916593793576,
+  "h4_v2": {
+   "acc_base": 0.7761020881670534,
+   "acc_arm": 0.7699149265274555,
+   "delta": -0.006187161639597835,
+   "bootstrap_ci95": [-0.01082753286929621, -0.0015467904098994587],
+   "b_only_arm": 12,
+   "c_only_base": 28,
+   "mcnemar_p": 0.01658900337497471,
+   "independent_recheck": {"delta": -0.00619, "bootstrap_ci95": [-0.01121, -0.00155], "method": "numpy resampling of judgements.jsonl, 10000, seed 50"}
+  },
+  "h4_hit3": {"base": 0.9396751740139211, "arm": 0.9358081979891725}
+ },
+ "S_half": {
+  "name": "laplace_df_eps2",
+  "attribution_top1_realized": 0.30911583276216587,
+  "attribution_top1_drop_realized": 0.4167237834132968,
+  "attribution_auc_realized": 0.8437522157358607,
+  "h4_v2": {
+   "acc_arm": 0.7308584686774942,
+   "delta": -0.04524361948955916,
+   "bootstrap_ci95": [-0.054524361948955914, -0.03596287703016241],
+   "b_only_arm": 20,
+   "c_only_base": 137,
+   "mcnemar_p": 1.2294064166935398e-22
+  },
+  "h4_hit3": {"base": 0.9396751740139211, "arm": 0.8731631863882444},
+  "rerun_jitter_note": "single replay; rerun jitter <= 0.0011 (Iteration 48)"
+ },
+ "decision": {
+  "condition_i_lower_bound_gt_minus_0.02": true,
+  "condition_ii_top1_drop_ge_0.05": true,
+  "verdict": "adopted",
+  "verdict_scope": "S_sel meets the preregistered H-A2 rule. config.yaml defaults are not changed; inclusion in the main configuration is a human decision.",
+  "caveats": [
+   "The loss is small but not zero: the S_sel CI excludes 0 (McNemar p = 0.017).",
+   "After S_sel, attribution top-1 is still 0.592 (chance 1/30 = 0.033) and AUC 0.944, so the defense is weak in absolute terms.",
+   "mask_rare_terms_k5 (top-1 0.585, no DP) missed the dev hit@3 threshold by 0.00018 (drop 0.01018).",
+   "Halving top-1 (S_half) costs -0.045 V2 accuracy on H4, beyond delta = 0.02."
+  ]
+ },
+ "reported_alongside": {
+  "crag": {"base": 0.57153905645785, "sel": 0.5622583139984532, "half": 0.51430781129157,
+   "delta_sel": -0.009280742459396751, "delta_sel_ci95": [-0.017014694508894045, -0.0015467904098994587],
+   "delta_half": -0.05723124516627997, "delta_half_ci95": [-0.07308584686774942, -0.04176334106728538]},
+  "fabricated": {"base": 0.2045630317092034, "sel": 0.20765661252900233, "half": 0.21655065738592422,
+   "delta_sel_ci95": [-0.0007733952049497294, 0.0069605568445475635],
+   "delta_half_ci95": [0.004253673627223511, 0.019721577726218097]},
+  "E_any": {"base": 0.35110882177519925, "sel": 0.352071246543404, "half": 0.3517188093043431},
+  "requests_per_question": {"base": 27, "sel": 27, "half": 27}
+ }
+}

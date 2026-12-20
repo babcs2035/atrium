@@ -1,0 +1,5 @@
+[2026-12-20_16:11:09] hosts dropped for the rest of the stage: 
+[2026-12-20_16:11:11] cool after 0s
+[2026-12-20_16:11:14] attempt 1: replay-generate
+[2026-12-20_16:52:28] attempt 1: exit 0, n_missing=0
+[2026-12-20_16:52:28] DONE

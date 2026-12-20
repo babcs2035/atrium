@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 49,
-  "iteration_name": "中央との差を本質の代償と設計の代償に書き分ける",
+  "iteration": 50,
+  "iteration_name": "公開する語の統計に雑音を入れて持ち主の特定と精度を測る",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.E4_cost_taxonomy=document",
-  "experiment_dir": null,
-  "experiment_deadline": null,
-  "updated_at": 1797746554,
+  "current_lever": "d0010.A2_dp_adverts=dev_selected(laplace_df|gaussian_centroid|mask_rare_terms)",
+  "experiment_dir": "results/d0010_a2_dp_adverts",
+  "experiment_deadline": 1797776930,
+  "updated_at": 1797761125,
   "last_slack_ts": "1794339317.159299",
-  "iteration_thread_ts": "1797746588.076439",
+  "iteration_thread_ts": "1797747386.664509",
   "notion_toggle_created": true,
-  "last_commit": "ec71c5a"
+  "last_commit": "07f1b19"
 }
