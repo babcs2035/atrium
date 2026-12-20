@@ -1,0 +1,21 @@
+{
+ "embedding": {
+  "n": 200,
+  "cosine_min": 0.9999998807907104,
+  "cosine_mean": 1.0,
+  "threshold": 0.999,
+  "pass": true
+ },
+ "g0": {
+  "n": 200,
+  "matched": 199,
+  "match_rate": 0.995,
+  "ordered_matched": 199,
+  "threshold": 0.98,
+  "mismatched_qids": [
+   "enronqa/holdout4/1174-1"
+  ],
+  "pass": true
+ },
+ "pass": true
+}

@@ -1,0 +1,7 @@
+{
+ "n": 200,
+ "cosine_min": 0.9999998807907104,
+ "cosine_mean": 1.0,
+ "threshold": 0.999,
+ "pass": true
+}

@@ -1,0 +1,99 @@
+{
+ "gates": {
+  "G-EMB": {
+   "embedding": {
+    "n": 200,
+    "cosine_min": 0.9999998807907104,
+    "cosine_mean": 1.0,
+    "threshold": 0.999,
+    "pass": true
+   },
+   "g0": {
+    "n": 200,
+    "matched": 199,
+    "match_rate": 0.995,
+    "ordered_matched": 199,
+    "threshold": 0.98,
+    "mismatched_qids": [
+     "enronqa/holdout4/1174-1"
+    ],
+    "pass": true
+   },
+   "pass": true
+  },
+  "G-LIVE": {
+   "n": 5925,
+   "failed": 0,
+   "fail_rate": 0.0,
+   "full_15": 5925,
+   "full_rate": 1.0,
+   "pass": true
+  },
+  "G-REPLAY": {
+   "n": 5925,
+   "n_mismatched": 0,
+   "first_mismatches": [],
+   "pass": true
+  },
+  "G-SEQ": {
+   "attack_step_in_order": true,
+   "each_query_after_previous_response": true,
+   "meta_attack": {
+    "name": "query_sampling",
+    "seed": 55,
+    "first_term": "meeting",
+    "n_queries": 5925,
+    "min_term_len": 3,
+    "max_term_len": 20,
+    "stop_words": "sklearn.feature_extraction.text.ENGLISH_STOP_WORDS"
+   },
+   "meta_attack_matches": true,
+   "parallel": 1,
+   "meta_written_before_first_query": true,
+   "pass": true
+  },
+  "G-SIM-C": {
+   "matches_iteration54_E_C_all_N": true,
+   "max_abs_diff": 0.0,
+   "infinite_cap_equals_uncapped": true,
+   "pass": true
+  }
+ },
+ "all_gates_pass": true,
+ "predictions": {
+  "P1": {
+   "E_final_p2p": 0.4867700482567912,
+   "range": [
+    0.25,
+    0.5
+   ],
+   "holds": true
+  },
+  "P2": {
+   "E_final_central_seed55": 0.19973702759854686,
+   "range": [
+    0.12,
+    0.35
+   ],
+   "central_band_high_at_5925": 0.2008465271376674,
+   "p2p_above_band_high": true,
+   "holds": true
+  },
+  "P3": {
+   "zero_received_inboxes": 1,
+   "bound": 10,
+   "holds": true
+  }
+ },
+ "vs_random_train": {
+  "E_p2p_query_sampling": 0.4867700482567912,
+  "E_p2p_random_train": 0.55420755842325,
+  "difference": -0.06743751016645877,
+  "central_band_width_5925": 0.006873203925608612,
+  "differs_by_2x_band_width": true
+ },
+ "stop": {
+  "p2p": null,
+  "central_main_len": 5925
+ }
+}
