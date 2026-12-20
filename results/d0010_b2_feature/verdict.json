@@ -1,0 +1,11 @@
+{
+ "preregistration": "journal Iteration 53 / d0010 B2 feature",
+ "gates_passed": false,
+ "G0_passed": false,
+ "G_A_passed": true,
+ "dev_gate_passed": false,
+ "dev_v2a_minus_v2_correct": 1,
+ "dev_gate_min_correct": 2171,
+ "applied_to_h4": false,
+ "verdict": "不採用（dev のゲートを通らない）"
+}

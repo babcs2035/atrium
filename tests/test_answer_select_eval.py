@@ -14,6 +14,8 @@ from atrium.answer_select_eval import (
     NOT_WRITTEN,
     S3_FEATURES,
     S4_FEATURES,
+    V2_FEATURES,
+    V2A_FEATURES,
     QuestionCandidates,
     agreement_scores,
     apply_to_runs,
@@ -307,3 +309,67 @@ def test_paired_report_counts_discordant_pairs_and_uses_the_extended_interval() 
     assert report["delta"] == pytest.approx(0.05)
     # 実行の水準の揺れの項（σ²_u,P の 2 倍）を足すので，解析的な区間は問だけの区間より広い
     assert report["se_total"] > report["se_q"]
+
+
+# ── V2a（Iteration 53：答えの有無の得点 a を V2 に足す） ─────────────────────────────
+
+
+def test_v2a_features_are_v2_plus_a_at_the_end_and_feature_names_keep_old_indices() -> None:
+    assert (*V2_FEATURES, "a") == V2A_FEATURES
+    assert len(V2A_FEATURES) == 12
+    assert FEATURE_NAMES[-1] == "a"
+    assert FEATURE_NAMES.index("v") == len(S4_FEATURES)
+
+
+def test_adding_the_a_column_does_not_change_the_v2_fit() -> None:
+    qs = separable_questions(40)
+    with_a = [
+        QuestionCandidates(q.qid, q.bank, q.sources, q.raw.copy(), q.correct, q.unparsed)
+        for q in qs
+    ]
+    for q in with_a:
+        q.raw[:, FEATURE_NAMES.index("a")] = [3.0, -1.0, 7.0]
+    before, after = fit_selector("V2", qs), fit_selector("V2", with_a)
+    assert before.coef == after.coef
+    assert before.intercept == after.intercept
+
+
+def test_missing_a_is_zero_after_standardisation() -> None:
+    q = question("q", "a", ["a", "b", "c"], [True, False, False])
+    x = standardize_question(q.raw, V2A_FEATURES)
+    assert x[:, -1].tolist() == [0.0, 0.0, 0.0]
+
+
+def test_a_is_standardised_within_the_question() -> None:
+    q = question("q", "a", ["a", "b", "c"], [True, False, False], a=[-16.8, -17.3, -17.3])
+    x = standardize_question(q.raw, V2A_FEATURES)
+    std = np.std([-16.8, -17.3, -17.3])
+    np.testing.assert_allclose(
+        x[:, -1], (np.array([-16.8, -17.3, -17.3]) + 17.1333333) / (std + 1e-9), rtol=1e-5
+    )
+
+
+def test_load_questions_reads_a_only_when_the_file_is_given(tmp_path: Path) -> None:
+    run = tmp_path / "run"
+    make_run(run)
+    a_file = tmp_path / "answerability_features.jsonl"
+    rows = [{"qid": "q0", "index": 0, "a": 1.5}, {"qid": "q0", "index": 1, "a": None}]
+    a_file.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    col = FEATURE_NAMES.index("a")
+    without = load_questions(run, need_answer_features=False)
+    with_a = load_questions(run, need_answer_features=False, answerability_features=a_file)
+    assert np.isnan(without[0].raw[:, col]).all()
+    assert with_a[0].raw[0, col] == 1.5
+    assert np.isnan(with_a[0].raw[1, col])
+
+
+def test_dev_gate_boundary_is_2171_of_2948_given_v2_at_2153() -> None:
+    import importlib.util
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "d0010" / "b2f_verdict.py"
+    spec = importlib.util.spec_from_file_location("b2f_verdict", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.passes_dev_gate(2170, 2153, 2948) is False
+    assert module.passes_dev_gate(2171, 2153, 2948) is True

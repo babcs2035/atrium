@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 52,
-  "iteration_name": "答えが文脈に書かれているかを別に問い，選択と棄権に使う",
+  "iteration": 53,
+  "iteration_name": "答えの有無の得点を V2 の特徴量に足して回答の選択に使う",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.B2_answerability_check=abstain",
-  "experiment_dir": "results/d0010_b2_answerability",
+  "current_lever": "d0010.B2_answerability_check=feature",
+  "experiment_dir": null,
   "experiment_deadline": null,
   "updated_at": 1797784296,
-  "last_slack_ts": "1797784338.337599",
-  "iteration_thread_ts": "1797772649.656459",
+  "last_slack_ts": "1797784554.664839",
+  "iteration_thread_ts": "1797784935.929899",
   "notion_toggle_created": true,
-  "last_commit": "bd33ccb"
+  "last_commit": "22a499b"
 }

@@ -152,7 +152,9 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 判定の骨子：(a) は正答率の改善（d0009 B3 と同じゲート：dev の増分 +0.006 以上で H4 へ），(b) は信頼性の得点の改善と，正答率の低下が δ 以内であること．
 - 費用：2〜3 日（wafl500〜509 で判定の呼び出し）．
 - 着手：Iteration 52（事前登録は journal の Iteration 52）．値は (b) の `abstain` だけを動かし，(a) の `feature` は次の Iteration に残す．答えの有無の得点は gemma4-12b-it-qat に回答を見せずに問う a = logP(yes) − logP(no) で，問の得点は 3 候補の最大．閾値 τ は dev（V2 の交差検証の外側の予測）の CRAG 式の得点（λ = 1）が最大の値（棄権しないを含む）．H4 で CRAG 式の差の下端 > 0 と正答率の差の下端 > −0.02 の両方で採用．中央 C* にも同じ棄権を入れ，P2P と中央の差は H3 の記述だけにする（運用ルール 17）．
-- 完了（値 `abstain`）：Iteration 52（2026-12-21．不採用（δ を超えて正答を失う）．`results/d0010_b2_answerability/{verdict.json,tau.json,describe.json,gates.json}`，棄権を当てはめた派生は `results/d0010_b2_h4_abstain_V2/`，得点は `results/d0010_b2_scores/`）．dev の τ* は A(q) の 10% 点．H4（2,586 問）の棄権あり − なし：CRAG 式 +0.0325 [+0.0209, +0.0441]，正答率 −0.0298 [−0.0363, −0.0232]（棄権 279 問：正解 77・わからない 41・誤答 161）．V2 の確率だけで棄権する対照は CRAG 式 +0.0186・正答率 −0.0174．F1 の R_none の作り話 0.108 → 0.007．値 `feature` は未着手（次の Iteration）．
+- 完了（値 `abstain`）：Iteration 52（2026-12-21．不採用（δ を超えて正答を失う）．`results/d0010_b2_answerability/{verdict.json,tau.json,describe.json,gates.json}`，棄権を当てはめた派生は `results/d0010_b2_h4_abstain_V2/`，得点は `results/d0010_b2_scores/`）．dev の τ* は A(q) の 10% 点．H4（2,586 問）の棄権あり − なし：CRAG 式 +0.0325 [+0.0209, +0.0441]，正答率 −0.0298 [−0.0363, −0.0232]（棄権 279 問：正解 77・わからない 41・誤答 161）．V2 の確率だけで棄権する対照は CRAG 式 +0.0186・正答率 −0.0174．F1 の R_none の作り話 0.108 → 0.007．
+- 着手（値 `feature`）：Iteration 53（事前登録は journal の Iteration 53）．V2 の 11 特徴量に答えの有無の得点 a（Iteration 52 の値．1 問の中で標準化）を足した `V2a` を，V2 と同じ設定のロジスティック回帰で学習する．dev の交差検証の外側の予測で V2 より +0.006 以上（2,171/2,948 問以上）なら，判定の集合 H4（再使用．V2a の選択は H4 で未使用）で正答率の差の 2 つの区間の下端 > 0 かつ作り話の増分 ≤ +0.005 で採用．ゲートを通らなければ H4 に当てはめない．中央 C* は 1 候補で選択が無いので対応する改良は無く，H3 で P2P と C* の差の前後を記述だけにする（運用ルール 17）．
+- 完了（値 `feature`）：Iteration 53（2026-12-21．不採用（dev のゲートを通らない）．`results/d0010_b2_feature/{dev.json,gates.json,verdict.json}`）．dev（2,948 問．交差検証の外側）の正解は V2 2,153・V2a 2,154（+1 問．通過ライン 2,171），差の区間 [−0.0014, +0.0020]，McNemar b : c ＝ 4 : 3．候補の AUROC は 0.9304 → 0.9308 で，a の信号は V2 の予測確率にほぼ含まれている．H4・H3 には当てはめていない．G0 の H4 の部分の 1 問のずれは，sanitize が候補の回答の文字列を置き換えて `not_written` などの特徴量が変わったためで，dev の結論には影響しない．このレバーの値は全て閉じた．
 
 ### d0010 B3. 確信度の較正（再集計．優先度：低）
 
@@ -325,7 +327,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 6 | d0010 E4 | `d0010.E4_cost_taxonomy` | 文書 | 完了（Iteration 49．`docs/d0008` 付録 C.10・§8.1） |
 | 7 | d0010 A2 | `d0010.A2_dp_adverts` | オフライン＋再生 | 完了（Iteration 50．`results/d0010_a2_dp_adverts/`．採用） |
 | 8 | d0010 F1 | `d0010.F1_permission_exposure` | オフライン＋実機 | 完了（Iteration 51．`results/d0010_f1_permission/`．H-F0 成立） |
-| 9 | d0010 B2 | `d0010.B2_answerability_check` | オフラインの再生 | abstain は完了（Iteration 52．`results/d0010_b2_answerability/`．不採用：δ を超えて正答を失う）．feature は未着手 |
+| 9 | d0010 B2 | `d0010.B2_answerability_check` | オフラインの再生 | 完了．abstain（Iteration 52．`results/d0010_b2_answerability/`．不採用：δ を超えて正答を失う），feature（Iteration 53．`results/d0010_b2_feature/`．不採用：dev のゲートを通らない） |
 | 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 未着手 |
 | 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 未着手 |
 | 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | 未着手 |

@@ -13,6 +13,7 @@
 | S4 | S3 の特徴量に `ce_qa_max`・`ce_ans` を足した 12 個 | dev |
 | V1 | 検証の LLM の得点 `v`（`atrium verify-features`）の最大．差 ≤ 1e-6 は同点で `ce_max` の大きい方（Iteration 28） | なし |
 | V2 | S3 の 10 特徴量に 1 問の中で標準化した `v` を足した 11 個のロジスティック回帰（Iteration 28） | dev |
+| V2a | V2 の 11 特徴量に 1 問の中で標準化した答えの有無の得点 `a` を足した 12 個（Iteration 53．`load_questions` の `answerability_features`） | dev |
 
 特徴量は 1 問の 3 候補の中で標準化する（平均・母標準偏差．分母に 1e-9．特徴量の無い候補は 0）．「書かれていない」型の表現は
 標準化しない 0/1．一致は他の候補との語の集合の F1 の最大（正規化は `atrium.merge.normalize_answer`）．
@@ -112,6 +113,9 @@ S4_FEATURES = (*S3_FEATURES, "ce_qa_max", "ce_ans")
 # 検証の LLM の得点（Iteration 28．欠損は選択では −inf，V2 の特徴量としては標準化後に 0）
 V_FEATURE = "v"
 V2_FEATURES = (*S3_FEATURES, V_FEATURE)
+# 答えの有無の得点（Iteration 53．`atrium.answerability` の a．欠損は標準化後に 0．V2 に足した V2a で使う）
+A_FEATURE = "a"
+V2A_FEATURES = (*V2_FEATURES, A_FEATURE)
 V_RULES = ("V1", "V2")
 # 標準化しない特徴量（0/1）
 UNSTANDARDIZED = frozenset({"not_written"})
@@ -137,7 +141,7 @@ class QuestionCandidates:
     unparsed: int
 
 
-FEATURE_NAMES = (*S4_FEATURES, V_FEATURE)
+FEATURE_NAMES = (*S4_FEATURES, V_FEATURE, A_FEATURE)
 
 
 def word_f1(a: str, b: str) -> float:
@@ -185,16 +189,25 @@ def read_verify_scores(path: Path) -> dict[tuple[str, int], float | None]:
     return {k: row.get("v") for k, row in read_verify_rows(path).items()}
 
 
+def read_answerability_scores(path: Path) -> dict[tuple[str, int], float | None]:
+    """（質問 ID，候補の番号）→ a（answerability_features.jsonl．得点の無い候補は None．同じ候補は後の行が優先）．"""
+    from atrium.answer_verify import read_verify_rows
+
+    return {k: row.get("a") for k, row in read_verify_rows(path).items()}
+
+
 def load_questions(
     run_dir: Path,
     need_labels: bool = True,
     need_answer_features: bool = True,
     verify_features: Path | None = None,
+    answerability_features: Path | None = None,
 ) -> list[QuestionCandidates]:
     """実行の全問の候補の特徴量（と，need_labels なら候補の正誤）を読む．失敗した問は候補なしにする．
 
     need_answer_features が False なら ce_answer_features.jsonl を読まず，ce_qa_max・ce_ans は欠損にする（R3′ だけを使う G-R 用）．
     verify_features があれば検証の得点 v を読む（無ければ v は欠損）．
+    answerability_features（Iteration 53．answerability_features.jsonl）があれば答えの有無の得点 a を読む（無ければ a は欠損）．
     """
     rows = read_results(run_dir / "results.jsonl")
     ce_max = read_ce_features(run_dir / CE_FEATURES)
@@ -202,6 +215,11 @@ def load_questions(
     answer = read_answer_features(run_dir / CE_ANSWER_FEATURES) if need_answer_features else {}
     judged = read_candidate_judgements(run_dir / CANDIDATE_JUDGEMENTS) if need_labels else {}
     verify = read_verify_scores(verify_features) if verify_features is not None else {}
+    answerability = (
+        read_answerability_scores(answerability_features)
+        if answerability_features is not None
+        else {}
+    )
     out = []
     for row in rows:
         cands = (
@@ -225,6 +243,7 @@ def load_questions(
                 "not_written": float(bool(NOT_WRITTEN.search(answers[i]))),
                 **answer.get(key, {"ce_qa_max": None, "ce_ans": None}),
                 V_FEATURE: verify.get(key),
+                A_FEATURE: answerability.get(key),
             }
             for j, name in enumerate(FEATURE_NAMES):
                 v = values[name]
@@ -300,7 +319,7 @@ def fit_selector(rule: str, questions: Sequence[QuestionCandidates]) -> LinearSe
     """候補の行（正解か否か）にロジスティック回帰（L2．C = LR_C．種 LR_SEED．class_weight なし）を当てはめる．"""
     from sklearn.linear_model import LogisticRegression
 
-    names = {"S3": S3_FEATURES, "S4": S4_FEATURES, "V2": V2_FEATURES}[rule]
+    names = {"S3": S3_FEATURES, "S4": S4_FEATURES, "V2": V2_FEATURES, "V2a": V2A_FEATURES}[rule]
     usable = [q for q in questions if q.sources]
     x = np.concatenate([standardize_question(q.raw, names) for q in usable])
     y = np.asarray([float(c) for q in usable for c in q.correct])

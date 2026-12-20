@@ -1,0 +1,37 @@
+{
+ "G0": {
+  "dev_v2_correct": 2153,
+  "dev_v2_correct_expected": 2153,
+  "dev_v2_cv_matches_reference": true,
+  "h4_fixed_v2_vs_base_V2": {
+   "n": 2586,
+   "n_differ": 1,
+   "identical": false
+  },
+  "h3_fixed_v2_vs_base_V2_description_only": {
+   "n": 2684,
+   "n_differ": 0,
+   "identical": true
+  },
+  "passed": false
+ },
+ "G_A": {
+  "dev": {
+   "n_candidates": 8844,
+   "n_no_score": 0,
+   "no_score_rate": 0.0,
+   "passed": true
+  },
+  "h4": {
+   "n_candidates": 7758,
+   "n_no_score": 0,
+   "no_score_rate": 0.0,
+   "passed": true
+  },
+  "prompt_sha256": "ff4b436073dc7ddd873d01eab6acc55197dd1de0f8f42ff3ff0bd8d7b71c0d9d",
+  "prompt_sha256_expected": "ff4b436073dc7ddd873d01eab6acc55197dd1de0f8f42ff3ff0bd8d7b71c0d9d",
+  "passed": true
+ },
+ "dev_gate_passed": false,
+ "passed": false
+}
