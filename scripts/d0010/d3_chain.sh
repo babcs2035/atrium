@@ -20,7 +20,6 @@ INTERVAL_S=60
 MAX_WAIT_S=7200
 IDLE_S=60
 HOT_C=83
-HOT_POLL_S=15
 HOT_WAIT_MAX_S=1800
 FAIL_RATE_MAX=0.01
 CTRL=wafl-ctrl5
@@ -38,9 +37,9 @@ DEFAULT_ROUNDS=(
   "r3:c8_r3,c60_r3,c30_r3,c1_r3,p8_r3,p60_r3,p30_r3,p1_r3"
 )
 if [ "$#" -gt 0 ]; then ROUNDS=("$@"); else ROUNDS=("${DEFAULT_ROUNDS[@]}"); fi
-HOT_WATCH_PID=
+HOT_WATCH_PIDS=()
 cleanup() {
-  [ -n "$HOT_WATCH_PID" ] && kill "$HOT_WATCH_PID" 2> /dev/null
+  [ "${#HOT_WATCH_PIDS[@]}" -gt 0 ] && kill "${HOT_WATCH_PIDS[@]}" 2> /dev/null
   git checkout -- config.yaml
 }
 trap cleanup EXIT
@@ -96,17 +95,22 @@ runner_check() {
   timeout 120 ssh -q "$CTRL" bash -s < $E/d3_runner_check.sh > "$1" 2>&1
 }
 
-# 実行中に GPU が HOT_C 度以上になったら，その実行の質問者の container を止める（失敗率の規則と同じく，ラウンドの最後に 1 回だけ流し直す）
+# 実行中の熱の確かめ：GPU の PC ごとに ssh を 1 本張り，ホストの記録（load_log.sh）が GPU 83 度以上の印 HOT を置くか記録が止まるまで待つ．
+# 温度を定期的に問い合わせる ssh を使わない（その通信が測る NIC に載り，通信量の小さい C の B_q を歪めたため）．この接続は待つだけで，流す通信は keepalive だけ．
+# 印が出たらその実行の質問者の container を止める（失敗率の規則と同じく，ラウンドの最後に 1 回だけ流し直す）
+HOT_WATCH_PIDS=()
 hot_watch() {
-  local run=$1 t
-  while :; do
-    sleep "$HOT_POLL_S"
-    t=$(max_temp)
-    if [ "$t" -ge "$HOT_C" ]; then
-      echo "$(date +%s) max GPU temperature ${t}C >= ${HOT_C}C; stopped atrium-run-$run" > "results/$run/hot_abort.txt"
-      ssh -n -q "$CTRL" "docker stop atrium-run-$run" > /dev/null 2>&1
-      return 0
-    fi
+  local run=$1 h
+  for h in "${GPU_HOSTS[@]}"; do
+    (
+      out=$(ssh -n -q -o BatchMode=yes -o ServerAliveInterval=60 "$h" \
+        "d=$REMOTE_DIR/load/$run; while [ ! -e \$d/HOT ] && kill -0 \$(cat \$d/sampler.pid) 2> /dev/null; do sleep 5; done; [ -e \$d/HOT ] && echo HOT" 2> /dev/null | grep -v '^\*\*')
+      if [ "$out" = HOT ]; then
+        echo "$(date +%s) $h GPU temperature >= ${HOT_C}C; stopped atrium-run-$run" >> "results/$run/hot_abort.txt"
+        ssh -n -q "$CTRL" "docker stop atrium-run-$run" > /dev/null 2>&1
+      fi
+    ) &
+    HOT_WATCH_PIDS+=("$!")
   done
 }
 
@@ -164,19 +168,21 @@ run_one() {
   # 1 秒ごとの記録を始め，60 秒の空き（問を流さない）を置く
   retry "$LOG.$run.load_start" bash scripts/tasks/remote.sh load_log start "$run" "${LOAD_HOSTS[@]}" || { say "$run LOAD START FAILED"; exit 1; }
   local idle_start idle_end
+  HOT_WATCH_PIDS=()
+  hot_watch "$run"
   idle_start=$(date +%s.%N)
   sleep "$IDLE_S"
   idle_end=$(date +%s.%N)
-  hot_watch "$run" &
-  HOT_WATCH_PID=$!
   t0=$(date +%s.%N)
   mise run start "$run" > "$LOG.$run.start" 2>&1 < /dev/null; rc=$?
   t1=$(date +%s.%N)
-  kill "$HOT_WATCH_PID" 2> /dev/null; HOT_WATCH_PID=
   inner=$(grep -oE '\(exit [0-9]+\)' "$LOG.$run.start" | tail -1 | tr -dc '0-9')
   say "$run start=$rc inner=${inner:-?}"
   # 記録を止めて取り戻す（制御点の results/<run>/load・access から操作端末へ）
   bash scripts/tasks/remote.sh load_log stop "$run" "${LOAD_HOSTS[@]}" > "$LOG.$run.load_stop" 2>&1 < /dev/null
+  # 記録が止まれば待ちの接続は 5 秒以内に終わる
+  wait "${HOT_WATCH_PIDS[@]}"
+  HOT_WATCH_PIDS=()
   bash scripts/tasks/remote.sh load_log access "$run" "$(printf '%.0f' "$idle_start")" "$(printf '%.0f' "$(echo "$t1 + 5" | bc)")" "${EXPERTS[@]}" > "$LOG.$run.access" 2>&1 < /dev/null
   rsync -az "$CTRL:$REMOTE_DIR/results/$run/load" "$CTRL:$REMOTE_DIR/results/$run/access" "results/$run/" >> "$LOG" 2>&1
   printf '{"idle_start": %s, "idle_end": %s, "run_start": %s, "run_end": %s}\n' "$idle_start" "$idle_end" "$t0" "$t1" > "results/$run/load/markers.json"

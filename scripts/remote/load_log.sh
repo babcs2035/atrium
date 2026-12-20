@@ -9,7 +9,7 @@
 # CSV の先頭の `# nics=` の行は合計した物理 NIC の名前（/sys/class/net/<if>/device があるもの）．列は次のとおり
 #   ts,cpu_busy,cpu_total,n_cpu,loadavg1,rx_bytes,tx_bytes,gpu_util,gpu_mem_mib,gpu_power_w,gpu_temp_c,sw_thermal,hw_slowdown
 # cpu_busy・cpu_total は /proc/stat の先頭行の累計（jiffies．atrium.cpu_stat.parse_proc_stat と同じ定義），rx・tx は物理 NIC の合計の累計．
-# GPU の無いホストでは gpu_* の列が空欄．
+# GPU の無いホストでは gpu_* の列が空欄．GPU の温度が 83 度以上になったら記録のディレクトリに HOT のファイルを置く（熱の確かめ．d3_chain.sh）．
 # access は専門家ノードの container（atrium-node-1）の uvicorn のアクセスの記録と，GPU の PC の Ollama（atrium-ollama-1）の GIN の記録から，
 # 時刻・道・状態の番号だけ（本文は取らない）を results/<out_name>/access/<host>.tsv へ書く（since・until は UNIX 秒）．
 source "$(dirname "$0")/lib.sh"
@@ -37,9 +37,12 @@ LOCAL_LOAD_DIR="results/$OUT/load"
 SAMPLER_SCRIPT='
 dir=$1; interval=$2
 mkdir -p "$dir"
+rm -f "$dir/HOT"
 if [ -f "$dir/sampler.pid" ]; then kill "$(cat "$dir/sampler.pid")" 2> /dev/null || true; fi
 cat > "$dir/sampler.sh" <<"EOS"
 interval=$1
+dir=$(dirname "$0")
+HOT_C=83
 nics=""
 for d in /sys/class/net/*; do
   n=$(basename "$d")
@@ -62,6 +65,9 @@ while :; do
     g=$(nvidia-smi --query-gpu=utilization.gpu,memory.used,power.draw,temperature.gpu,clocks_event_reasons.sw_thermal_slowdown,clocks_event_reasons.hw_slowdown --format=csv,noheader,nounits 2> /dev/null | head -n 1 | tr -d " ")
   fi
   echo "$EPOCHREALTIME,$busy,$total,$n_cpu,$l1,$net,$g"
+  # GPU の温度が HOT_C 度以上になったら印のファイル HOT を置く（ホストの中だけで見る．実行中に温度を ssh で問い合わせると，その通信が測る NIC に載るため．d3_chain.sh が接続を 1 本張って待つ）
+  IFS=, read -r _ _ _ temp _ <<< "$g"
+  if [[ "$temp" =~ ^[0-9]+$ ]] && [ "$temp" -ge "$HOT_C" ]; then touch "$dir/HOT"; fi
   target=$((target + interval * 1000000))
   delay=$((target - ${EPOCHREALTIME/./}))
   if [ "$delay" -gt 0 ]; then
