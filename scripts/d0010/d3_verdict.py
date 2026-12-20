@@ -159,7 +159,7 @@ def gpu_window(s: HostSeries, start: float, end: float) -> dict[str, float] | No
 
 
 def sampling_quality(s: HostSeries, start: float, end: float) -> dict[str, float]:
-    """区間に丸ごと入る秒（UNIX 秒の整数の区切り）のうち標本のある秒の割合と，最大の欠け（秒）．"""
+    """区間の標本の数 ÷ 区間の秒数（切り捨て．1 を上限）と，最大の欠け（秒）．"""
     sp = s.span(start, end)
     if sp is None:
         return {"coverage": 0.0, "max_gap_s": float("inf")}
@@ -168,9 +168,9 @@ def sampling_quality(s: HostSeries, start: float, end: float) -> dict[str, float
     gaps = [b - a for a, b in zip(ts, ts[1:], strict=False)]
     # 区間の端と最初・最後の標本の間も欠けに数える
     gaps += [ts[0] - start, end - ts[-1]]
-    first_sec, last_sec = math.ceil(start), math.floor(end)
-    seconds_in_window = max(last_sec - first_sec, 1)
-    covered = len({int(x) for x in ts if first_sec <= x < last_sec})
+    # 1 秒ごとの標本は区間の秒数（切り捨て）以上の数が入る．標本の時刻は 1 秒おきでも秒の区切りとずれて揺れるので，秒の区切りでは数えず標本の数で数える
+    seconds_in_window = max(math.floor(end - start), 1)
+    covered = len(ts)
     return {"coverage": min(covered / seconds_in_window, 1.0), "max_gap_s": max(gaps)}
 
 
