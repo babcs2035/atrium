@@ -211,3 +211,19 @@ def test_live_arctic_embedder_returns_a_normalized_vector_keyed_by_the_encoder_n
     assert calls == {"name": "enc", "device": "cpu", "queries": ["meeting"]}
     assert list(out) == ["enc"]
     assert float(np.linalg.norm(out["enc"])) == pytest.approx(1.0)
+
+
+def test_central_top_docs_treats_float64_noise_between_identical_documents_as_a_tie() -> None:
+    """同じ本文の文書の得点が float64 では 1e-14 違っても，float32 では同点として番号の小さい方を先にする（Iteration 54 の中央と同じ）．"""
+    from atrium.extraction_eval import CENTRAL_TOP_K, central_top_docs
+
+    @dataclass
+    class Noisy:
+        def scores(self, question: str) -> Any:
+            base = np.zeros(10)
+            base[:CENTRAL_TOP_K] = 5.0
+            base[CENTRAL_TOP_K:] = 4.0
+            # 番号の大きい方がわずかに高い（float64 だけで選ぶと並びが入れ替わる）
+            return base + np.arange(10) * 1e-14
+
+    assert central_top_docs(Noisy(), "x") == [0, 1, 2, 3, 4]

@@ -497,10 +497,15 @@ def received_curve(per_query: Sequence[QueryDocs], total: int) -> dict[str, Any]
 
 
 def central_top_docs(central: Any, text: str) -> list[int]:
-    """中央 C*（CentralIndexView）の，質問文 text に対する BM25 の上位 CENTRAL_TOP_K 通の文書の番号．"""
-    from atrium.hybrid import ranked_indices
+    """中央 C*（CentralIndexView）の，質問文 text に対する BM25 の上位 CENTRAL_TOP_K 通の文書の番号．
 
-    return [int(i) for i in ranked_indices(central.scores(text), CENTRAL_TOP_K)]
+    Iteration 54 の中央（central_eval.bm25_top_k）と同じく float32 の得点を top_k_indices で選ぶ．float64 のまま選ぶと，同じ本文の文書が
+    作る同点（float64 では 1e-14 ほど違う）の順が変わり，上位 5 通が入れ替わる問がある（1,500 問のうち 11 問）．
+    """
+    from atrium.central_eval import top_k_indices
+
+    scores = np.asarray(central.scores(text), dtype=np.float32)[None, :]
+    return [int(i) for i in top_k_indices(scores, CENTRAL_TOP_K)[0]]
 
 
 def central_query_sampling(
