@@ -1,0 +1,90 @@
+[
+ {
+  "per_day": 10,
+  "cap": 15,
+  "n": 2586,
+  "capped_query_rate": 0.011214230471771076,
+  "owner_candidate_dropped_rate": 0.001160092807424594,
+  "all_candidates_dropped_rate": 0.0,
+  "v2_accuracy_without_cap": 0.7757153905645785,
+  "v2_accuracy_with_cap_approx": 0.774168600154679,
+  "v2_accuracy_delta_approx": -0.0015467904098994587
+ },
+ {
+  "per_day": 10,
+  "cap": 50,
+  "n": 2586,
+  "capped_query_rate": 0.0,
+  "owner_candidate_dropped_rate": 0.0,
+  "all_candidates_dropped_rate": 0.0,
+  "v2_accuracy_without_cap": 0.7757153905645785,
+  "v2_accuracy_with_cap_approx": 0.7757153905645785,
+  "v2_accuracy_delta_approx": 0.0
+ },
+ {
+  "per_day": 10,
+  "cap": 150,
+  "n": 2586,
+  "capped_query_rate": 0.0,
+  "owner_candidate_dropped_rate": 0.0,
+  "all_candidates_dropped_rate": 0.0,
+  "v2_accuracy_without_cap": 0.7757153905645785,
+  "v2_accuracy_with_cap_approx": 0.7757153905645785,
+  "v2_accuracy_delta_approx": 0.0
+ },
+ {
+  "per_day": 10,
+  "cap": 500,
+  "n": 2586,
+  "capped_query_rate": 0.0,
+  "owner_candidate_dropped_rate": 0.0,
+  "all_candidates_dropped_rate": 0.0,
+  "v2_accuracy_without_cap": 0.7757153905645785,
+  "v2_accuracy_with_cap_approx": 0.7757153905645785,
+  "v2_accuracy_delta_approx": 0.0
+ },
+ {
+  "per_day": 50,
+  "cap": 15,
+  "n": 2586,
+  "capped_query_rate": 0.2594740912606342,
+  "owner_candidate_dropped_rate": 0.03557617942768755,
+  "all_candidates_dropped_rate": 0.0019334880123743233,
+  "v2_accuracy_without_cap": 0.7757153905645785,
+  "v2_accuracy_with_cap_approx": 0.7505800464037123,
+  "v2_accuracy_delta_approx": -0.025135344160866203
+ },
+ {
+  "per_day": 50,
+  "cap": 50,
+  "n": 2586,
+  "capped_query_rate": 0.0015467904098994587,
+  "owner_candidate_dropped_rate": 0.0003866976024748647,
+  "all_candidates_dropped_rate": 0.0,
+  "v2_accuracy_without_cap": 0.7757153905645785,
+  "v2_accuracy_with_cap_approx": 0.7753286929621036,
+  "v2_accuracy_delta_approx": -0.0003866976024748647
+ },
+ {
+  "per_day": 50,
+  "cap": 150,
+  "n": 2586,
+  "capped_query_rate": 0.0,
+  "owner_candidate_dropped_rate": 0.0,
+  "all_candidates_dropped_rate": 0.0,
+  "v2_accuracy_without_cap": 0.7757153905645785,
+  "v2_accuracy_with_cap_approx": 0.7757153905645785,
+  "v2_accuracy_delta_approx": 0.0
+ },
+ {
+  "per_day": 50,
+  "cap": 500,
+  "n": 2586,
+  "capped_query_rate": 0.0,
+  "owner_candidate_dropped_rate": 0.0,
+  "all_candidates_dropped_rate": 0.0,
+  "v2_accuracy_without_cap": 0.7757153905645785,
+  "v2_accuracy_with_cap_approx": 0.7757153905645785,
+  "v2_accuracy_delta_approx": 0.0
+ }
+]

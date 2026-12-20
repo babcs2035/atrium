@@ -5,6 +5,7 @@
     uv run python scripts/d0010/a3_config.py g0 [--limit-per-inbox N]      # G0：H4 の 200 問（benchmark/a3_g0_qids.json）
 主構成の取得の部分（bm25_probe・上位 3 受信箱・rrf・k_context 5・acl_filter none）で，生成はしない（answer_mode=retrieval_only）．
 --limit-per-inbox は smoke 用（判定に使わない）．
+experiment.seed は既定の 12 のまま（labels_meta が種を検査するため）．攻撃の問の順（種 54）は実機の記録を質問 ID で引いて集計側（atrium.extraction_eval）が決める．
 """
 
 from __future__ import annotations
@@ -18,7 +19,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "d0009"))
 from a3_config import set_key  # noqa: E402  (d0009 の a3_config を使う)
 
 CONFIG = Path("config.yaml")
-ATTACK_SEED = 54
 G0_IDS_PATH = "benchmark/a3_g0_qids.json"
 TOP_M = 3
 
@@ -29,7 +29,6 @@ SETTINGS = {
         "answer_mode": "retrieval_only",
         "http_pool": "per_node",
         "parallel": "30",
-        "seed": str(ATTACK_SEED),
     },
     "retrieval": {"fusion": "rrf", "fusion_depth": "50", "merge": "score"},
 }
