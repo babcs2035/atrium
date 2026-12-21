@@ -1,0 +1,631 @@
+{
+ "source": "results/d0009_a3_p1/run_meta.json sources[].n_docs",
+ "rule": "numpy.quantile 既定（線形補間）．Q1: n <= 130, Q2: 131..240, Q3: 241..498, Q4: n >= 499",
+ "boundaries": [
+  130.5,
+  240.5,
+  498.5
+ ],
+ "groups": {
+  "Q1": {
+   "n_inboxes": 38,
+   "n_docs_total": 2748
+  },
+  "Q2": {
+   "n_inboxes": 37,
+   "n_docs_total": 6596
+  },
+  "Q3": {
+   "n_inboxes": 37,
+   "n_docs_total": 13372
+  },
+  "Q4": {
+   "n_inboxes": 38,
+   "n_docs_total": 51056
+  }
+ },
+ "n_inboxes": 150,
+ "total_docs": 73772,
+ "inboxes": {
+  "allen-p": {
+   "n_docs": 371,
+   "group": "Q3"
+  },
+  "arnold-j": {
+   "n_docs": 603,
+   "group": "Q4"
+  },
+  "arora-h": {
+   "n_docs": 126,
+   "group": "Q1"
+  },
+  "badeer-r": {
+   "n_docs": 101,
+   "group": "Q1"
+  },
+  "bailey-s": {
+   "n_docs": 98,
+   "group": "Q1"
+  },
+  "bass-e": {
+   "n_docs": 639,
+   "group": "Q4"
+  },
+  "baughman-d": {
+   "n_docs": 434,
+   "group": "Q3"
+  },
+  "beck-s": {
+   "n_docs": 1918,
+   "group": "Q4"
+  },
+  "benson-r": {
+   "n_docs": 64,
+   "group": "Q1"
+  },
+  "blair-l": {
+   "n_docs": 696,
+   "group": "Q4"
+  },
+  "brawner-s": {
+   "n_docs": 41,
+   "group": "Q1"
+  },
+  "buy-r": {
+   "n_docs": 499,
+   "group": "Q4"
+  },
+  "campbell-l": {
+   "n_docs": 1041,
+   "group": "Q4"
+  },
+  "carson-m": {
+   "n_docs": 112,
+   "group": "Q1"
+  },
+  "cash-m": {
+   "n_docs": 830,
+   "group": "Q4"
+  },
+  "causholli-m": {
+   "n_docs": 200,
+   "group": "Q2"
+  },
+  "corman-s": {
+   "n_docs": 519,
+   "group": "Q4"
+  },
+  "crandell-s": {
+   "n_docs": 149,
+   "group": "Q2"
+  },
+  "cuilla-m": {
+   "n_docs": 143,
+   "group": "Q2"
+  },
+  "dasovich-j": {
+   "n_docs": 5485,
+   "group": "Q4"
+  },
+  "davis-d": {
+   "n_docs": 212,
+   "group": "Q2"
+  },
+  "dean-c": {
+   "n_docs": 189,
+   "group": "Q2"
+  },
+  "delainey-d": {
+   "n_docs": 352,
+   "group": "Q3"
+  },
+  "derrick-j": {
+   "n_docs": 464,
+   "group": "Q3"
+  },
+  "dickson-s": {
+   "n_docs": 44,
+   "group": "Q1"
+  },
+  "donoho-l": {
+   "n_docs": 150,
+   "group": "Q2"
+  },
+  "donohoe-t": {
+   "n_docs": 93,
+   "group": "Q1"
+  },
+  "dorland-c": {
+   "n_docs": 168,
+   "group": "Q2"
+  },
+  "ermis-f": {
+   "n_docs": 108,
+   "group": "Q1"
+  },
+  "farmer-d": {
+   "n_docs": 1242,
+   "group": "Q4"
+  },
+  "fischer-m": {
+   "n_docs": 247,
+   "group": "Q3"
+  },
+  "forney-j": {
+   "n_docs": 168,
+   "group": "Q2"
+  },
+  "fossum-d": {
+   "n_docs": 702,
+   "group": "Q4"
+  },
+  "gang-l": {
+   "n_docs": 90,
+   "group": "Q1"
+  },
+  "gay-r": {
+   "n_docs": 136,
+   "group": "Q2"
+  },
+  "geaccone-t": {
+   "n_docs": 377,
+   "group": "Q3"
+  },
+  "germany-c": {
+   "n_docs": 1257,
+   "group": "Q4"
+  },
+  "gilbertsmith-d": {
+   "n_docs": 166,
+   "group": "Q2"
+  },
+  "giron-d": {
+   "n_docs": 379,
+   "group": "Q3"
+  },
+  "griffith-j": {
+   "n_docs": 298,
+   "group": "Q3"
+  },
+  "grigsby-m": {
+   "n_docs": 187,
+   "group": "Q2"
+  },
+  "guzman-m": {
+   "n_docs": 316,
+   "group": "Q3"
+  },
+  "haedicke-m": {
+   "n_docs": 951,
+   "group": "Q4"
+  },
+  "hain-m": {
+   "n_docs": 432,
+   "group": "Q3"
+  },
+  "harris-s": {
+   "n_docs": 96,
+   "group": "Q1"
+  },
+  "hayslett-r": {
+   "n_docs": 424,
+   "group": "Q3"
+  },
+  "heard-m": {
+   "n_docs": 359,
+   "group": "Q3"
+  },
+  "hendrickson-s": {
+   "n_docs": 146,
+   "group": "Q2"
+  },
+  "hernandez-j": {
+   "n_docs": 294,
+   "group": "Q3"
+  },
+  "hodge-j": {
+   "n_docs": 237,
+   "group": "Q2"
+  },
+  "holst-k": {
+   "n_docs": 72,
+   "group": "Q1"
+  },
+  "horton-s": {
+   "n_docs": 497,
+   "group": "Q3"
+  },
+  "hyatt-k": {
+   "n_docs": 506,
+   "group": "Q4"
+  },
+  "hyvl-d": {
+   "n_docs": 530,
+   "group": "Q4"
+  },
+  "jones-t": {
+   "n_docs": 2255,
+   "group": "Q4"
+  },
+  "kaminski-v": {
+   "n_docs": 3912,
+   "group": "Q4"
+  },
+  "kean-s": {
+   "n_docs": 2111,
+   "group": "Q4"
+  },
+  "keavey-p": {
+   "n_docs": 193,
+   "group": "Q2"
+  },
+  "keiser-k": {
+   "n_docs": 220,
+   "group": "Q2"
+  },
+  "king-j": {
+   "n_docs": 105,
+   "group": "Q1"
+  },
+  "kitchen-l": {
+   "n_docs": 1518,
+   "group": "Q4"
+  },
+  "kuykendall-t": {
+   "n_docs": 90,
+   "group": "Q1"
+  },
+  "lavorato-j": {
+   "n_docs": 647,
+   "group": "Q4"
+  },
+  "lay-k": {
+   "n_docs": 1317,
+   "group": "Q4"
+  },
+  "lenhart-m": {
+   "n_docs": 156,
+   "group": "Q2"
+  },
+  "lewis-a": {
+   "n_docs": 440,
+   "group": "Q3"
+  },
+  "linder-e": {
+   "n_docs": 17,
+   "group": "Q1"
+  },
+  "lokay-m": {
+   "n_docs": 808,
+   "group": "Q4"
+  },
+  "lokey-t": {
+   "n_docs": 329,
+   "group": "Q3"
+  },
+  "love-p": {
+   "n_docs": 409,
+   "group": "Q3"
+  },
+  "lucci-p": {
+   "n_docs": 217,
+   "group": "Q2"
+  },
+  "maggi-m": {
+   "n_docs": 47,
+   "group": "Q1"
+  },
+  "mann-k": {
+   "n_docs": 2484,
+   "group": "Q4"
+  },
+  "martin-t": {
+   "n_docs": 182,
+   "group": "Q2"
+  },
+  "may-l": {
+   "n_docs": 159,
+   "group": "Q2"
+  },
+  "mccarty-d": {
+   "n_docs": 171,
+   "group": "Q2"
+  },
+  "mcconnell-m": {
+   "n_docs": 622,
+   "group": "Q4"
+  },
+  "mckay-b": {
+   "n_docs": 69,
+   "group": "Q1"
+  },
+  "mckay-j": {
+   "n_docs": 179,
+   "group": "Q2"
+  },
+  "mclaughlin-e": {
+   "n_docs": 346,
+   "group": "Q3"
+  },
+  "merriss-s": {
+   "n_docs": 22,
+   "group": "Q1"
+  },
+  "meyers-a": {
+   "n_docs": 28,
+   "group": "Q1"
+  },
+  "mims-thurston-p": {
+   "n_docs": 395,
+   "group": "Q3"
+  },
+  "motley-m": {
+   "n_docs": 116,
+   "group": "Q1"
+  },
+  "neal-s": {
+   "n_docs": 356,
+   "group": "Q3"
+  },
+  "nemec-g": {
+   "n_docs": 1610,
+   "group": "Q4"
+  },
+  "panus-s": {
+   "n_docs": 61,
+   "group": "Q1"
+  },
+  "parks-j": {
+   "n_docs": 342,
+   "group": "Q3"
+  },
+  "pereira-s": {
+   "n_docs": 110,
+   "group": "Q1"
+  },
+  "perlingiere-d": {
+   "n_docs": 380,
+   "group": "Q3"
+  },
+  "phanis-s": {
+   "n_docs": 5,
+   "group": "Q1"
+  },
+  "pimenov-v": {
+   "n_docs": 83,
+   "group": "Q1"
+  },
+  "platter-p": {
+   "n_docs": 123,
+   "group": "Q1"
+  },
+  "presto-k": {
+   "n_docs": 494,
+   "group": "Q3"
+  },
+  "quenet-j": {
+   "n_docs": 9,
+   "group": "Q1"
+  },
+  "quigley-d": {
+   "n_docs": 258,
+   "group": "Q3"
+  },
+  "rapp-b": {
+   "n_docs": 132,
+   "group": "Q2"
+  },
+  "reitmeyer-j": {
+   "n_docs": 64,
+   "group": "Q1"
+  },
+  "richey-c": {
+   "n_docs": 143,
+   "group": "Q2"
+  },
+  "ring-a": {
+   "n_docs": 58,
+   "group": "Q1"
+  },
+  "ring-r": {
+   "n_docs": 275,
+   "group": "Q3"
+  },
+  "rodrique-r": {
+   "n_docs": 141,
+   "group": "Q2"
+  },
+  "rogers-b": {
+   "n_docs": 699,
+   "group": "Q4"
+  },
+  "ruscitti-k": {
+   "n_docs": 198,
+   "group": "Q2"
+  },
+  "sager-e": {
+   "n_docs": 871,
+   "group": "Q4"
+  },
+  "saibi-e": {
+   "n_docs": 180,
+   "group": "Q2"
+  },
+  "salisbury-h": {
+   "n_docs": 315,
+   "group": "Q3"
+  },
+  "sanchez-m": {
+   "n_docs": 59,
+   "group": "Q1"
+  },
+  "sanders-r": {
+   "n_docs": 1649,
+   "group": "Q4"
+  },
+  "scholtes-d": {
+   "n_docs": 184,
+   "group": "Q2"
+  },
+  "schoolcraft-d": {
+   "n_docs": 309,
+   "group": "Q3"
+  },
+  "schwieger-j": {
+   "n_docs": 130,
+   "group": "Q1"
+  },
+  "scott-s": {
+   "n_docs": 1305,
+   "group": "Q4"
+  },
+  "semperger-c": {
+   "n_docs": 171,
+   "group": "Q2"
+  },
+  "shackleton-s": {
+   "n_docs": 3120,
+   "group": "Q4"
+  },
+  "shankman-j": {
+   "n_docs": 812,
+   "group": "Q4"
+  },
+  "shapiro-r": {
+   "n_docs": 1163,
+   "group": "Q4"
+  },
+  "shively-h": {
+   "n_docs": 191,
+   "group": "Q2"
+  },
+  "skilling-j": {
+   "n_docs": 1023,
+   "group": "Q4"
+  },
+  "slinger-r": {
+   "n_docs": 26,
+   "group": "Q1"
+  },
+  "smith-m": {
+   "n_docs": 207,
+   "group": "Q2"
+  },
+  "solberg-g": {
+   "n_docs": 13,
+   "group": "Q1"
+  },
+  "south-s": {
+   "n_docs": 13,
+   "group": "Q1"
+  },
+  "staab-t": {
+   "n_docs": 111,
+   "group": "Q1"
+  },
+  "stclair-c": {
+   "n_docs": 471,
+   "group": "Q3"
+  },
+  "steffes-j": {
+   "n_docs": 1055,
+   "group": "Q4"
+  },
+  "stepenovitch-j": {
+   "n_docs": 210,
+   "group": "Q2"
+  },
+  "stokley-c": {
+   "n_docs": 453,
+   "group": "Q3"
+  },
+  "storey-g": {
+   "n_docs": 140,
+   "group": "Q2"
+  },
+  "sturm-f": {
+   "n_docs": 95,
+   "group": "Q1"
+  },
+  "swerzbin-m": {
+   "n_docs": 75,
+   "group": "Q1"
+  },
+  "symes-k": {
+   "n_docs": 688,
+   "group": "Q4"
+  },
+  "taylor-m": {
+   "n_docs": 2671,
+   "group": "Q4"
+  },
+  "tholt-j": {
+   "n_docs": 185,
+   "group": "Q2"
+  },
+  "thomas-p": {
+   "n_docs": 308,
+   "group": "Q3"
+  },
+  "townsend-j": {
+   "n_docs": 52,
+   "group": "Q1"
+  },
+  "tycholiz-b": {
+   "n_docs": 259,
+   "group": "Q3"
+  },
+  "ward-k": {
+   "n_docs": 487,
+   "group": "Q3"
+  },
+  "watson-k": {
+   "n_docs": 675,
+   "group": "Q4"
+  },
+  "weldon-c": {
+   "n_docs": 215,
+   "group": "Q2"
+  },
+  "whalley-g": {
+   "n_docs": 205,
+   "group": "Q2"
+  },
+  "whalley-l": {
+   "n_docs": 273,
+   "group": "Q3"
+  },
+  "white-s": {
+   "n_docs": 405,
+   "group": "Q3"
+  },
+  "whitt-m": {
+   "n_docs": 122,
+   "group": "Q1"
+  },
+  "williams-j": {
+   "n_docs": 244,
+   "group": "Q3"
+  },
+  "williams-w3": {
+   "n_docs": 623,
+   "group": "Q4"
+  },
+  "wolfe-j": {
+   "n_docs": 250,
+   "group": "Q3"
+  },
+  "ybarbo-p": {
+   "n_docs": 228,
+   "group": "Q2"
+  },
+  "zipper-a": {
+   "n_docs": 330,
+   "group": "Q3"
+  },
+  "zufferli-j": {
+   "n_docs": 138,
+   "group": "Q2"
+  }
+ }
+}
