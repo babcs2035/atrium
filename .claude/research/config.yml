@@ -628,7 +628,12 @@ levers:
   - {name: d0010.D3_per_node_load, values: [parallel_1_8_30_60],
      note: "d0010 D3（中．実機）．主構成と中央を同じ時間帯に交互に流し（d0009 A6 の手順），各ホストの CPU・GPU・送受信バイト・要求数を 1 秒ごとに記録する．
             着手：Iteration 56（事前登録は journal の Iteration 56．backlog B163）．P（A6 の P の形．文脈 15 通を返し R3′ は表）と C*（E3 の rb．生成は gpu_nodes）を H4 の先頭 4 問（524 問）で p ∈ {1, 8, 30, 60} × 3 ラウンド（random.Random(56) の順）．
-            記録は scripts/remote/load_log.sh（各ホストの REMOTE_DIR/load/ の下）．H4 の P の表 holdout4_owner.jsonl を追加だけで作る．runner は止めて記録する"}
+            記録は scripts/remote/load_log.sh（各ホストの REMOTE_DIR/load/ の下）．H4 の P の表 holdout4_owner.jsonl を追加だけで作る．runner は止めて記録する．
+            測定の終了：Iteration 56（2026-12-21．事前登録の判定は完了の条件を満たさない：C の p = 1・p = 60 の有効ラウンドが 1．G-NET（Σtx と Σrx の差 10%）が C の 5 実行で不通過で，
+            原因は C の小さな通信量（1 実行約 6.4 MB）に対する外との通信の揺れ）．results/d0010_d3_load/（verdict.json・load.json・per_host.json・analysis_report.md），
+            事後の感度（G-NET を有効性に使わない）は results/d0010_d3_load/verdict_revised/ で 8 セル全て 3 ラウンド．X（問/秒．p = 1・8・30・60）P 0.269・0.857・1.136・1.171，C* 0.465・3.184・3.863・3.883．
+            B_q P 約 576 KB/問・C* 約 12 KB/問（41〜50 倍．予測 P1 の 3〜10 倍は外れ）．完了とみなすか・C の欠けたセルを測り直すかは人間の判断（backlog B165 [needs-human]）．
+            次は d0010.F2_tls_auth_cost（backlog B166）"}
   - {name: d0010.F2_tls_auth_cost, values: [tls, tls_token],
      note: "d0010 F2（中．実機）．質問者とノード・委託先の間を TLS にし，要求ごとの署名付きトークンを加えた費用（待ち時間・処理量・CPU）．追加だけの設定キー"}
   - {name: d0010.C1_enronqa_internal, values: [inbox_size, duplicated_evidence],

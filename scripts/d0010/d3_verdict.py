@@ -2,6 +2,7 @@
 
 使い方（リポジトリの直下．sanitize_results.py を通した後に）:
     uv run python scripts/d0010/d3_verdict.py --out-dir results/d0010_d3_load [--prefix d0010_d3_] [--rounds 1 2 3]
+    事後の感度（事前登録の判定ではない）: --ignore-gates G-NET --out-dir results/d0010_d3_load/verdict_revised
 入力は results/<prefix>{c,p}<p>_r<k>[x]/（results.jsonl・load/<host>.csv・load/markers.json・access/<host>.tsv）．`x` は流し直した実行．
 出力は <out-dir>/{verdict.json,load.json,per_host.json,analysis_report.md}．定義は journal.md の Iteration 56 の「定義」「成功条件」のとおり
 （窓 W・CPU の空きの基準・送受信の空きの基準・I_x・s_x・B_q・X・ゲート G-SAMP/G-F/G-SAME/G-REQ/G-NET/G-LITTLE）．
@@ -280,6 +281,8 @@ def analyze_run(run_dir: Path, kind: str, par: int, hosts: list[str]) -> dict[st
     access = {h: read_access(run_dir / "access" / f"{h}.tsv") for h in hosts if h != REQUESTER}
 
     cpu, cpu_base, tx_full, rx_full, net_w, gpu = {}, {}, {}, {}, {}, {}
+    base_rx: dict[str, float] = {}
+    base_tx: dict[str, float] = {}
     samp = {}
     for h, s in series.items():
         c, b = cpu_cores(s, w0, w1), cpu_cores(s, idle0, idle1)
@@ -291,6 +294,7 @@ def analyze_run(run_dir: Path, kind: str, par: int, hosts: list[str]) -> dict[st
             net_bytes_rate(s, w0, w1),
         )
         if idle_net and full_net:
+            base_rx[h], base_tx[h] = idle_net[0] * full_net[2], idle_net[1] * full_net[2]
             rx_full[h] = max((full_net[0] - idle_net[0]) * full_net[2], 0.0)
             tx_full[h] = max((full_net[1] - idle_net[1]) * full_net[2], 0.0)
         if idle_net and win_net:
@@ -380,6 +384,9 @@ def analyze_run(run_dir: Path, kind: str, par: int, hosts: list[str]) -> dict[st
             "ok": bool(rx_full)
             and abs(n_tx_total - n_rx_total) <= NET_BALANCE_MAX * max(n_tx_total, n_rx_total)
             and b_q >= statistics.fmean(app_bytes),
+            # 空きの基準として引いた量（Σtx と Σrx の差が基準の揺れに由来するかを見るため）
+            "baseline_sum_tx": sum(base_tx.values()),
+            "baseline_sum_rx": sum(base_rx.values()),
             "sum_tx": n_tx_total,
             "sum_rx": n_rx_total,
             "B_q": b_q,
@@ -457,6 +464,9 @@ def main() -> None:
     parser.add_argument("--prefix", default="d0010_d3_")
     parser.add_argument("--results-dir", default="results")
     parser.add_argument("--rounds", type=int, nargs="+", default=[1, 2, 3])
+    # 事後の感度（verdict_revised）用．指定したゲートは記録に残すが，実行の有効性の判定に使わない．
+    # 事前登録の判定（verdict.json）は指定なしで出し，別の --out-dir に書くこと．
+    parser.add_argument("--ignore-gates", nargs="*", default=[])
     args = parser.parse_args()
     results = Path(args.results_dir)
     hosts = [REQUESTER] + [f"192.168.1{s}.10{n}" for n in range(10) for s in (3, 4, 5)]
@@ -493,7 +503,9 @@ def main() -> None:
             frac = sum(same(r, ref[r["qid"]]) for r in cmp_rows) / max(len(ref), 1)
             run["gates"]["G-SAME"] = {"ok": frac >= floor, "fraction": frac, "reference": ref_name}
     for run in runs.values():
-        run["valid"] = all(g["ok"] for g in run["gates"].values())
+        run["valid"] = all(
+            g["ok"] for name, g in run["gates"].items() if name not in args.ignore_gates
+        )
     # (構成 × p × ラウンド) ごとに，通常の実行が有効ならそれを，無効なら流し直し（x）が有効ならそれを使う
     for key in chosen:
         kind, par, rnd = key
@@ -617,6 +629,7 @@ def main() -> None:
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     verdict = {
+        "ignored_gates": args.ignore_gates,
         "complete": complete,
         "cells": cells,
         "predictions": predictions,
@@ -660,6 +673,11 @@ def write_report(
         "# d0010 D3：同時の質問の数と PC ごとの負荷・通信量（自動生成．scripts/d0010/d3_verdict.py）",
         "",
     ]
+    if verdict["ignored_gates"]:
+        lines.append(
+            f"**事後の感度（verdict_revised）**：ゲート {verdict['ignored_gates']} を有効性の判定に使わない．事前登録の判定ではない．"
+        )
+        lines.append("")
     lines.append(f"完了（8 セルの全てで有効なラウンド 2 以上）: **{verdict['complete']}**")
     lines += [
         "",
