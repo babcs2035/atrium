@@ -643,7 +643,10 @@ levers:
             取得だけの R は下がる（q 0.935〜0.947．質問者の CPU が 1 コアで飽和），P の p ＝ 1 の e2e の増分 11.4 ms（5% 未満）．
             通信量の増分の主は接続の作り直しごとの握手．値 tls_token は Iteration 58（backlog B168）．
             着手：Iteration 58（値 tls_token．事前登録は journal の Iteration 58．backlog B169）．キーは experiment.transport に値 tls_token を足す
-            （tls の上に要求ごとの HMAC-SHA256 の署名付きトークン．本文の全体の SHA-256 を含め，時刻の幅 ±300 秒・nonce）．tls 対 tls_token を同じ 4 セルで 3 ラウンド交互（種 58）"}
+            （tls の上に要求ごとの HMAC-SHA256 の署名付きトークン．本文の全体の SHA-256 を含め，時刻の幅 ±300 秒・nonce）．tls 対 tls_token を同じ 4 セルで 3 ラウンド交互（種 58）．
+            完了（値 tls_token）：Iteration 58（results/d0010_f2_tls_token/．journal の Iteration 58「実行済み」）．P・C* の処理量は差なし（q 0.987〜1.006），
+            取得だけの R は 5% の段で決まらない（q 0.947・0.983・0.949）が 1.5% を超えて下がる（約 4%．質問者の CPU +3.5 ms/問），P の p ＝ 1 の e2e の増分 3.9 ms（5% 未満）．
+            1 要求の署名 65〜69 µs・検証 60〜97 µs・頭の欄 約 300 B．このレバーの値は全て閉じた．次は d0010.C1_enronqa_internal（backlog B171）"}
   - {name: d0010.C1_enronqa_internal, values: [inbox_size, duplicated_evidence],
      note: "d0010 C1（中．再集計＋小さな実機）．受信箱の大きさ別の記述と，除外した 3.0% の問（根拠が複数の受信箱にある）を主構成と中央で流す記述．統合の質問ではないと明記"}
   - {name: d0010.D1_scale_emulation, values: [devices_15, devices_60, devices_150],

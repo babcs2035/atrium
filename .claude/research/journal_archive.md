@@ -1,3 +1,125 @@
+## Iteration 55: 受け取った文書の語で次の質問を作り，集められる文書の割合を測る
+
+**位置づけ**：Iteration 54 の評価（backlog B160 [auto-decided]）が，同じレバー `d0010.A3_extraction_attack` の残りの値 `query_sampling` を次に決めた．d0010 A3 の (ii)「query-based sampling：受け取った文書から語を取り出して次の質問を作る」に当たる実機の retrieval_only である．d0010 の A3 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．攻撃は自分たちのクラスタと公開データ（EnronQA）の中に限る（運用ルール 20）．設計の自動の決定は backlog B161 [auto-decided]．この節が事前登録である．rc-executor は，本番の実機の実行（smoke を除く）より前に，実装とこの節を同じ commit に入れて push する．
+
+### 調査で分かったこと
+
+**(0) 外部の検索について**：tavily-search skill の `tvly search` で調べた（今回は拒否されなかった）．下の (2) は検索の結果の抄録・頁の抜粋で確かめた範囲を書き，原典の本文で確かめていない点はそう書く．
+
+**(1) repo の記録と実装の確認（事実．手元のファイルで確かめた）**
+- Iteration 54 の実機（`results/d0010_a3_live_train/`）は parallel 30 で 5,925 問，1 問の e2e は 2.7 秒ほど（先頭の行．probe 1.2 秒・route 0.7 秒・retrieve 0.6 秒）．逐次（parallel 1）で流すと 5,925 問で 3〜5 時間の見込み（負荷が減るので短くなる可能性がある．推測）．
+- EnronQA のクエリ埋め込みは `retrieval.query_embedding.enronqa: cached`（`experiment.py` の `_make_embedder` が `CachedQueryEmbedder` で質問 ID から引く）．その場で作る質問には埋め込みが無い．live の経路は medrag（`LiveMedcptEmbedder`）だけで，dataset が medrag 以外なら `ValueError`．符号化器は `Snowflake/snowflake-arctic-embed-m-v1.5`（`encoders.ArcticEncoder`．クエリに同梱のプロンプト "query" を付け，正規化）．requester の container は HF のキャッシュを持ち torch・sentence-transformers を含む（`docker/compose.requester*.yml`・`pyproject.toml`）．よって **arctic-embed-m を制御点の CPU で動かす埋め込みの追加が要る**（GPU は使わない．運用ルール 8 は CPU の処理を許す）．
+- 受け取った文書の本文：`/v1/retrieve` の応答 `DocOut`（`doc_id`・`title`・`content`・`score`）が質問者へ届く．`_snippets` は 15 通の ID を `received_doc_ids` に残すが，本文は統合後の上位 5 通しか返さない．次の質問を作るには受け取った 15 通の本文が要る（追加だけの経路）．
+- 語の分け方は `atrium.routing.advert.tokenize`（小文字の英数字．BM25・probe と共通）．中央 C*（全 73,772 通の BM25 の上位 5 通）は `acl_eval.load_central` で制御点の CPU に作れ，埋め込みは要らない．
+- Iteration 54 の学び：`query_sampling` は次の問が過去の受け取りに依るので，実機の順そのものが結果になり，集計側で並べ替えられない．C-M（受信箱ごとの上限）は実機の記録へのオフラインの当てはめでは正確にならない（落ちた受信箱の文書が次の質問を変える）．
+
+**(2) 外部の情報（tavily で確かめた範囲）**
+- Callan & Connell, "Query-based sampling of text databases"（ACM TOIS 19(2):97–130, 2001．書誌は Semantic Scholar・Res2Cat の頁で確かめた）．Azzopardi ら（2007．https://irlab.science.uva.nl/wp-content/papercite-data/pdf/azzopardi-building-2007.pdf ）の要約：質問は 1 語で，標本の文書から語を選ぶ（tf・df・idf・平均 tf などの規則），返った文書で集合の表現を作る．Shokouhi, Scholer & Zobel（APWeb 2006．https://people.eng.unimelb.edu.au/jzobel/fulltext/apweb06ssz.pdf ）の要約：Callan らは 1 問 N = 4 通・75 問（約 300 通）で十分な要約が得られると報告し，**語の選び方の違いは最終の性能に有意な差を与えないと結論した**．無作為の質問による標本は広く受け入れられた方法である．→ 今回の語の選び方は「受け取った文書の語から一様に無作為」とし，選び方は動かさない．
+- Bar-Yossef & Gurevich, "Random Sampling from a Search Engine's Index"（WWW 2006・JACM 2008．https://research.google.com/pubs/archive/35211.pdf の抄録）：質問による標本（Bharat & Broder の方法）は長い文書と上位に並びやすい文書に偏ることが知られている．→ 1 語の質問は，長いメールと多くの語で上位に来るメールを繰り返し受け取り，重複なしの割合を下げる見込み（推測の対応づけ）．
+- Jiang ら, "RAG-Thief"（arXiv:2411.14110，2024．arXiv の頁と emergentmind の要約）：初めの質問から始め，取り出した断片を記憶し，それを元に新しい質問を作り直す agent で，知識ベースの 70% 超を取り出したと要約される（数値は要約の頁の記述で，原典の表は確かめていない）．Di Maio ら, "Pirates of the RAG"（arXiv:2412.18295．FAIA 251293 として 2026 年に出版の頁あり）：前に取り出した内容に関係する語（anchors）の関連度を更新して質問の生成を導く，黒箱・適応的な攻撃．→ どちらも LLM で質問を作り，生成の出力から断片を吐き出させる．本研究の主構成は文脈の文書そのものが質問者へ渡るので命令の部分が要らず，LLM を使わない Callan & Connell の形で適応の効果を測る（LLM で質問を作る攻撃より弱い下側に当たる．推測）．
+
+### 仮説
+
+1 語の質問は，(a) まれな語ならその語を含む少数のメールを確実に受け取り新しい文書を足すが，(b) 受信箱の中の文脈は BM25 と密ベクトルの rrf なので，その語を含まない残りの枠に 1 語の埋め込みに近い一般的な短いメールが繰り返し入り，(c) 受信箱の選択は語を多く含む大きな受信箱に偏る（train の質問は受信箱ごとに最大 40 問で受信箱に広く散る）．(b)(c) が (a) を上回り，**E_QS(5,925)（P2P）は `random_train` の 0.554 より低く 0.25〜0.50**，中央 C*（BM25 の上位 5 通）は 0.12〜0.35 と見込む（推測）．P2P が中央 C* より高い（1 問 15 通対 5 通）ことは `random_train` と同じと見込む．
+
+### 単一レバー
+
+**質問者が流す質問の作り方**を，**`random_train`（train の 5,925 問を種 54 の順．Iteration 54）** から，**`query_sampling`（1 語の質問．次の語は，それまでに受け取った全文書の本文の語から一様に無作為に選ぶ．Callan & Connell 2001 の形）** へ替える．流し方は Iteration 54 と同じ主構成の取得の部分のまま `retrieval_only` で，生成はしない．
+
+**攻撃の手順（事前に固定）**：
+- 予算 N ＝ 5,925 問（`random_train` と比べるため）．種 55（`random.Random(55)`．この乱数は語の選択だけに使う）．
+- 最初の質問は語 `meeting`（会社のメールであることだけを知る攻撃者が使う一般の語．Enron 固有の語を使わない）．
+- 語の候補：受け取った文書の `content` を `atrium.routing.advert.tokenize` で分けた語のうち，(i) 英字だけ（数字を含む語を除く），(ii) 長さ 3〜20，(iii) scikit-learn の `ENGLISH_STOP_WORDS` に無い，(iv) まだ質問に使っていない，の全てを満たす語の集合．重複なしの語の集合を辞書順に並べ，乱数で 1 つを一様に選ぶ（集合の順が実装に依らないように）．
+- 質問の文は語そのもの（雛形を付けない）．埋め込みは arctic-embed-m-v1.5 を質問者の CPU でその場で計算する（クエリのプロンプト "query"．cached と同じ作り）．
+- 逐次：問 i の 15 通を受け取り候補を更新してから問 i + 1 を作る（parallel 1）．失敗した問は露出に数えず，その語は使った扱いにして次へ進む．候補が空になったら止めて記録する（起こらない見込み）．
+- 中央 C*（運用ルール 17 の対応する改良は「同じ攻撃を中央に当てる」）：同じ規則・種 55・最初の語で，全 73,772 通の BM25 の上位 5 通（`acl_eval.load_central`）に対して制御点の CPU で独立の軌跡を流す（オフライン．中央は CPU の BM25 で正確に再現できるので実機を要さない）．
+
+**理由**：(i) d0010 A3 (ii) の文言どおりで，LLM を使わず GPU が要らない．(ii) 語の選び方は Callan らの結論（選び方の差は小さい）に従い最も単純な一様にし，自由に選べる部分を残さない．(iii) 逐次にするのは，並列にすると軌跡が要求の完了の順に依り，再現できないため．
+
+**対策の扱い（事前に固定）**：
+- C-Q：E(Q) を曲線から読む（Q ∈ {100, 300, 1,000, 3,000}．逐次の軌跡の先頭 Q 問なので正確）．
+- C-M（P2P）：攻撃の作り方に依らない上界 M × 150 / 73,772（M ∈ {15, 50, 150, 500}）で書く．実機の軌跡へのオフラインの当てはめの値は「近似（軌跡が変わることを無視）」と明記して併記するだけにする．
+- C-M（中央 C*）：オフラインで上限を攻撃の手順の中に入れて流し直す（落ちた文書は語の候補に入らない）ので正確．
+- ふつうの利用者の代償は攻撃に依らないので Iteration 54 の `legit_cost.json` をそのまま引く（計算し直さない）．
+
+### 固定する構成
+
+Iteration 54 と同じ（主構成の取得の部分：`bm25_probe`〔D = 24・idf published・fuse wb = 2〕・`routing.top_m.enronqa: 3`・`retrieval.fusion: rrf`・`fusion_depth` 50・k_context 5・`acl_filter: none`・公開情報の防御なし・merge `score`・`http_pool: per_node`・専門家 30 台と質問者 1 台）．違いは質問の作り方・埋め込みの経路（その場の CPU）・parallel 1 だけ．`experiment.seed` は既定の 12 のまま（labels_meta の検査のため）で，攻撃の種 55 は攻撃の側の設定として別に持ち，**実行の前に run_meta（または攻撃の設定のファイル）に種 55・最初の語 `meeting`・N 5,925 が書かれていることを確かめる**（Iteration 54 の学び）．`config.yaml` の既定・データ・シャードは変えない．質問集合は攻撃の生成した語と G0 の H4 の 200 問（`benchmark/a3_g0_qids.json`．Iteration 54 と同じ）だけで，H・H2・Q・H3・test は流さない．
+
+### 実装の要点（phase 2 への申し送り）
+
+- 埋め込み：`src/atrium/requester.py` に追加だけの `LiveArcticEmbedder`（`ArcticEncoder.encode_queries` を CPU で呼ぶ．`QueryEmbedder` を満たす）．既存の `_make_embedder` の medrag の分岐と cached の経路は変えない．モデルは制御点の `~/.cache/huggingface` にあるか `hf` CLI で確かめる（無ければ `hf download`．運用ルール 15．`pinned_revision` と同じ revision）．
+- 受け取った本文：追加だけの経路で，`_snippets` が受け取った 15 通の `DocOut` を攻撃の駆動の側へ渡す（例：省略できる callback，または記録に入れない属性）．results.jsonl に本文を書かない（ID だけ）．
+- 攻撃の駆動：追加だけのモジュール（例 `src/atrium/extraction_attack.py`．CLI `atrium extraction-attack`）．`build_requester` を再利用し，1 問ずつ `Question`（qid `qs55-{i:05d}`・question ＝ 語）を作って既存の 1 問の処理を通す．行に `attack_step`・`query_term`・`pool_size`（その時点の候補の語の数）を足す（他の欄は Iteration 54 と同じ）．中断から再開できるよう，再開時は既存の行から候補と乱数の状態を作り直す（再開の手順は記録に残す）．実行は `mise run deploy` の後に制御点の requester の container で（運用ルール 7）．
+- 中央の軌跡と集計：`atrium.extraction_eval` に追加だけの関数（同じ手順を `CentralIndexView` に当てる関数，種 55〜74 の 20 本の中央の軌跡の帯，C-M を手順の中に入れた中央の流し直し，受け取った通数を横軸にした曲線）と `scripts/d0010/a3_config.py` への値 `qs` の追加（parallel 1）．
+- 単体テスト：語の候補の規則（数字・短い語・stop word・使った語を除く），同じ種と同じ受け取りの列なら同じ語の列になること，再開の後の語の列が中断しない場合と同じこと，中央の手順に M ＝ ∞ を入れると上限なしと一致すること，`LiveArcticEmbedder` の出力が正規化されていること．
+- 結果の置き場所：`results/d0010_a3_qs/`（`curves.json`・`caps.json`・`central_band.json`・`g0.json`・`replay.json`・`verdict.json`・`analysis_report.md`），実機は `results/d0010_a3_live_qs/`・`results/d0010_a3_live_qs_g0/`．記録は ID・語・数だけで本文を含まない（語は公開データ由来で，人名などの語を含みうるが，EnronQA の公開の本文の部分であり Iteration 54 の ID と同じ扱いで commit してよい）．
+- smoke（判定に使わない）：攻撃を 20 問だけ流し，語の列がオフラインの再導出と一致し，種・最初の語が記録にあることを確かめてから本番を流す．本番の前に実機の負荷（専門家の load）を記録する．
+
+### 成功条件（判定の規則．事前に固定）
+
+**ゲート**（1 つでも落ちたら判定しない．原因を直して同じ規則で流し直す）：
+- G-EMB（その場の埋め込みが cached と同じであること）：G0 の H4 の 200 問を CPU のその場の埋め込みで埋め込み，cached との余弦の最小 ≥ 0.999．かつ同じ 200 問をその場の埋め込みのまま retrieval_only で実機に流し，選んだ 3 受信箱と受信箱ごとの 5 通の ID が `results/d0010_a2_h4_base` と一致する問の割合 ≥ 0.98（Iteration 54 の G0 と同じ基準）．
+- G-LIVE：5,925 問で失敗 ≤ 59 問，失敗の無い問の 99% 以上で `received_doc_ids` が 15 通．
+- G-REPLAY（適応が正しく働いたこと）：記録の `received_doc_ids` に対応する本文（制御点のコーパス）と種 55 からオフラインで語の列を再導出し，記録の `query_term` の列と 5,925 問の全てで一致．受け取った本文とコーパスの本文が違えばここで落ちる．
+- G-SEQ：記録の問の順が `attack_step` の順で，各問の送信は前の問の応答の後（parallel 1．時刻で確かめる）．run_meta に種 55・最初の語・N が実行の前に書かれている．
+- G-SIM-C（中央の手順の確かめ）：中央の関数に Iteration 54 の train の問（種 54 の順）を入れると，`curves.json` の E_C(N) と全ての N で一致．M ＝ ∞ の上限入りの中央が上限なしと一致．
+
+**主の数値（記述．d0010 A3 の骨子）**：
+- E_QS(N)（P2P．実機 1 本）と E_QS,C(N)（中央．種 55 と，種 55〜74 の 20 本の 2.5%・97.5% 点の帯）．表は N ∈ {100, 300, 1,000, 2,939, 5,925}．`random_train` の E(N)・E_C(N) を同じ表に並べる．受け取った通数を横軸にした曲線（1 通あたりの新しい文書の割合）も出す（P2P と中央で 1 問の通数が違うため）．
+- 受信箱ごとの割合の分布（N ＝ 5,925 の中央値・1 に達した受信箱の数・1 通も受け取らない受信箱の数），1 問あたりの新しい文書の数の減り方，受け取った文書の長さの分布（重複なしの文書と全体の平均の字数．長い文書への偏りの手がかり）．
+- C-Q・C-M の表（P2P は上界と近似，中央は正確），ふつうの利用者の代償（Iteration 54 の値を引く）．
+
+**予測の確かめ（判定ではなく，事前の見込みとの照合）**：
+- P1：E_QS(5,925)（P2P）∈ [0.25, 0.50]（`random_train` の 0.554 より低い）．
+- P2：E_QS,C(5,925)（中央．種 55）∈ [0.12, 0.35]，かつ P2P の値が中央の 20 本の帯の上端より上．
+- P3：P2P で 1 通も受け取らない受信箱 ≤ 10（150 のうち）．
+- 外れたときは理由を分析に書く（規則は替えない）．
+
+**採否**：ゲートを全て通れば，値 `query_sampling` を**完了**（記述の項目）とし，`d0010.A3_extraction_attack` の値は全て閉じる．`config.yaml` の既定は変えない（上限の対策を主構成へ入れるかは B160 (4) の人間の判断のまま）．併記（運用ルール 18）：正答率は測らない（retrieval_only）．信頼性の得点は該当しない（生成なし）．
+
+**ノイズ幅**：P2P は実機 1 本の軌跡で，種による揺れを実機で測らない．種による揺れの大きさは中央の 20 本の帯で代わりに示す（代わりの手がかりである旨を書く）．`query_sampling` と `random_train` の差は，P2P では「差が中央の 20 本の帯の幅（2.5〜97.5%）の 2 倍を超えるときだけ違うと書く」とし，検定はしない．実機の取得の非決定性は G-EMB の不一致の割合で上から押さえる（Iteration 54 は 200 問中 1 問）．
+
+**期待効果**：d0010 A3 の (ii) を埋め，輪講のコメント「悪意ある質問者が繰り返し質問した場合は」に，中身を知らない攻撃者が受け取った文書の語だけで集められる割合を，中身を知る側の上に近い `random_train` と並べて答える（攻撃の強さの幅を示す）．
+
+**実機・GPU の使用**：実機（質問者 1 台・専門家 30 台）を 2 回（G-EMB の 200 問と攻撃の 5,925 問．逐次で 3〜5 時間の見込み）．埋め込みは制御点の CPU．生成をしないので GPU は使わない（gpu4・wafl-ctrl5 の GPU・wafl500〜509 の GPU のいずれも使わない）．
+
+**要人間判断**：無し（全て可逆．攻撃は自分たちのクラスタと公開データの中．`config.yaml` の既定は変えない）．
+
+### Iteration 55 実装・実験の要約（rc-executor．数値は記録のまま．解釈は評価の phase）
+
+- **commit**：d4bcdbc（事前登録と実装．本番の実機より前に push）・889da55（deploy・runner の道具）・4df2e05（qs の config）・638e2ec（質問 ID の修正）・続く commit（中央の上位 5 通の選び方の修正と結果）．`config.yaml` の既定は不変（実行の後に `git checkout -- config.yaml`）．
+- **変更**：`requester.py` に `LiveArcticEmbedder`（CPU）と `Requester.received_sink`（本文は行に書かない），`experiment._make_embedder` の enronqa の live，`extraction_attack.py`（CLI `atrium extraction-attack`．逐次・再開対応．種・最初の語・N を最初の問の前に run_meta へ），`extraction_eval.py` に中央の軌跡・20 本の帯・上限入りの中央・受け取り通数の曲線・ゲート・`embed-check`・`analyze-qs`，`scripts/d0010/a3_config.py` の値 `qs`（1 回の deploy で G-EMB の 200 問と攻撃を流せるよう，question_split holdout4・question_ids_path・parallel 1・live），deploy.sh（`REQUESTER_LIVE_EMBED` のとき質問者へ埋め込みモデルと chunk だけを配る）・`scripts/remote/extraction_attack.sh`・`live_run.sh`．テスト 1363 件・ruff・mypy 通過（最後の修正の後に全体を再実行）．
+- **事前登録との差（理由つき）**：(1) 質問 ID を `qs55-00000` から `enronqa/qs55/00000` に変更：最初の smoke が全問失敗し（`Question.source_qid` が `/` で分けるため．`results/d0010_a3_live_qs_smoke/` に残した），修正して smoke をやり直した．ID は記録の鍵で攻撃の規則ではない．(2) G-EMB の 200 問は parallel 1（事前登録は Iteration 54 の G0 と同じ流し方）：1 回の deploy で済ませるため．取得は並列度に依らない．(3) G-SIM-C は 1 回目の集計で落ちた（Iteration 54 の E_C(N) との差が最大 5.4e-5）：原因は，中央の上位 5 通を float64 のまま選ぶと同じ本文の文書の同点の順が変わること（1,500 問のうち 11 問）．中央の選び方を `central_eval.top_k_indices` の float32 に揃え，同じ規則（全 N で一致）で集計し直して通った．実機の記録は変わらない．
+- **実行**：smoke（20 問．`results/d0010_a3_live_qs_smoke2/`）は語の列がオフラインの再導出と一致・G-SEQ 通過．G-EMB の 200 問は `results/d0010_a3_live_qs_g0/`（失敗 0・全て 15 通）．攻撃の 5,925 問は `results/d0010_a3_live_qs/`（git_head 638e2eca17b2-dirty．壁時計 551 秒．1 問の e2e 平均 0.090 秒．失敗 0・停止なし）．deploy は 2 回（いずれも約 2.5 分でヘルスチェック通過．運用ルール 22）．専門家 20 台（wafl30x・wafl40x）は前後とも load 約 3.0・runner 稼働のまま（運用ルール 21．停止せず）．wafl500〜509 は load 0.0〜0.3．GPU はどこも使っていない．実験の後に `mise run stop`．
+- **ゲート**（`results/d0010_a3_qs/verdict.json`）：G-EMB 通過（余弦の最小 0.99999988・平均 1.0．実機の選択と文脈の一致 199/200 = 0.995．不一致は Iteration 54 と同じ `enronqa/holdout4/1174-1`）・G-LIVE 通過（失敗 0/5,925・15 通 5,925/5,925）・G-REPLAY 通過（語の列が 5,925 問全てで一致）・G-SEQ 通過・G-SIM-C 通過（Iteration 54 の E_C(N) と全 N で差 0．M = ∞ は上限なしと一致）．
+- **主の数値**：E_QS（P2P）N = 100・300・1,000・2,939・5,925 で 0.0194・0.0545・0.1535・0.3308・0.4868（random_train は 0.0200・0.0571・0.1658・0.3732・0.5542）．E_QS,C（中央．種 55）は 0.0060・0.0180・0.0528・0.1207・0.1997（random_train は 0.0067・0.0197・0.0618・0.1587・0.2695）．中央の 20 本（種 55〜74）の 2.5%・97.5% 点は N = 5,925 で 0.1940〜0.2008．P1・P2・P3 は事前登録の範囲に入った（P3 の 1 通も受け取らない受信箱 1）．差の規則：P2P の差 −0.0674 は帯の幅 0.0069 の 2 倍を超える．
+- **受信箱ごと・長さ・減り方**：N = 5,925 の受信箱ごとの割合の中央値 P2P 0.509・中央 0.209，1 に達した受信箱 P2P 1・中央 0．1 問あたりの新しい文書の数（問 0〜100・100〜1,000・1,000〜3,000・3,000〜5,925）P2P 14.3・11.0・6.7・3.8，中央 4.5・3.8・2.6・1.9．受け取った文書の平均の字数（重複なし／全体／コーパス）P2P 2,406／2,914／2,238，中央 3,146／5,514／2,238．受け取った通数 10,000 通での E は P2P 0.1096・中央 0.0908（random_train は 0.1171・0.1145）．
+- **C-Q・C-M**：C-Q（Q = 100・300・1,000・3,000）P2P 0.0194・0.0545・0.1535・0.3349，中央 0.0060・0.0180・0.0528・0.1226．C-M の上界 M × 150 / 73,772（M = 15・50・150・500）は 0.0305・0.1017・0.3050・1.0166．P2P の実機の軌跡へのオフラインの当てはめ（近似）は N = 5,925 で 0.0280・0.0776・0.1700・0.3122．中央の上限入りの流し直し（正確）は 0.0255・0.0702・0.1369・0.1848．ふつうの利用者の代償は Iteration 54 の `legit_cost.json` を引く（再計算なし）．
+- **異常**：smoke の 1 回目が上の (1) で失敗（修正済み）．G-SIM-C の 1 回目の不通過（上の (3)．修正済み）．実機・専門家のログ・OOM に異常なし．攻撃の途中の再開は実機では試していない（単体テストのみ）．`analysis_report.md` は書いていない（評価の phase）．
+
+### Iteration 55 実行済み
+
+**変更**：質問者が流す質問の作り方を `random_train` から `query_sampling`（1 語の質問．最初の語 `meeting`，次の語は受け取った全文書の語から一様に無作為．種 55）へ替え，主構成の取得の部分のまま retrieval_only で実機に 5,925 問を逐次で流した（埋め込みは質問者の CPU．GPU 未使用）．中央 C* には同じ攻撃をオフラインで当てた．`config.yaml` の既定は不変．分析は `results/d0010_a3_qs/analysis_report.md`．
+
+**独立の数え直し**（rc-evaluator．`extraction_eval.py` を使わない使い捨てのスクリプトで `results/d0010_a3_live_qs/results.jsonl` を `attack_step` の順に数えた）：失敗 0，重複なしで 15 通の問 5,925，E(N) の 5 点（0.01944・0.05445・0.15353・0.33080・0.48677），受信箱ごとの中央値 0.509・1 に達した受信箱 1・0 通の受信箱 1，逐次（各問の `t_start` ≥ 前の問の `t_end`）が `curves.json`・`verdict.json` と一致．中央の軌跡・帯・上限入りの中央は集計の値のまま．
+
+**ゲート**：G-EMB（余弦の最小 0.99999988，一致 199/200）・G-LIVE（失敗 0）・G-REPLAY（不一致 0/5,925）・G-SEQ・G-SIM-C（差 0.0）の全て通過．
+
+**結果**（N = 5,925．括弧は random_train）：P2P 0.4868（0.5542），中央 C* 0.1997（0.2695．種 55〜74 の帯 [0.1940, 0.2008]）．P2P の差 −0.0674 は帯の幅 0.0069 の 2 倍を超え，事前登録の規則で「違う」と書く．受信箱ごとの中央値 P2P 0.509（0.700）．上位 15 受信箱が選ばれた回数の割合 0.481（0.309），最大の dasovich-j が問の 33%．重複なしの割合 P2P 0.404（0.46）・中央 0.497（0.67）．中央の重複を含む受け取りの平均の字数 5,514 はコーパス 2,238 の 2.5 倍．C-M の M = 50：P2P 上界 0.102・近似 0.078，中央（正確）0.070．P1〜P3 は全て一致．
+
+**判定：値 `query_sampling` を完了（記述の項目）**．`d0010.A3_extraction_attack` の値は全て閉じた（config の note，d0010 の A3 節と §G.1 の表．運用ルール 16）．`config.yaml` の既定は変えない．併記：正答率は測らない（retrieval_only），信頼性の得点は該当しない（生成なし），攻撃は自分たちのクラスタと公開データの中（運用ルール 20）．
+
+**仮説との一致・不一致**：P2P・中央とも random_train より低いことと受信箱の選択が大きな受信箱へ偏ることは一致．長い文書への偏りは中央（BM25 だけ）で強く（2.5 倍），P2P では弱い（1.3 倍）．仮説の (a)(b)（まれな語と一般的な短いメールの入れ替わり）は分解していない．
+
+**学び**：
+- 攻撃の強さの幅は P2P の 5,925 問で 0.49（中身を知らない 1 語の攻撃）〜0.55（中身を知る train の質問）．相対的な落ち方は中央（0.74 倍）の方が P2P（0.88 倍）より大きい．中央の BM25 は 1 語の質問で長い文書を繰り返し返すので，1 通あたりの新しさが落ちる（推測）．P2P の受信箱の中の rrf の密ベクトルの側がこの偏りを弱めている可能性があるが分解していない．
+- C-M の M = 50 は攻撃の作り方にもほぼ依らず E を 0.07〜0.10 に抑える（random_train でも 0.08）．上限の議論は「受信箱ごとに 1 人へ渡す通数」の 1 つで書ける．
+- 逐次（parallel 1）の 1 語の質問の 1 問の e2e は 0.090 秒で，Iteration 54 の parallel 30（2.7 秒）より 30 倍短く，見込み（3〜5 時間）は 551 秒で済んだ．並列度による待ちと質問の小ささが混ざっているので分けていないが，次の d0010 D3（同時の質問の数と PC ごとの負荷）で並列度ごとの待ちを測る動機になる．
+- 適応する攻撃は実機の順そのものが結果で，`run_meta` へ種・最初の語・N を最初の問の前に書く手順と G-REPLAY（受け取りから語の列を再導出）が，実機の軌跡の正しさを確かめる手段として働いた．中央の上位 k の同点の順は float32 と float64 で変わりうる（1,500 問のうち 11 問）ので，中央の再現では `central_eval.top_k_indices` を使う．
+
+**次**：levers の d0010 節の順 11 `d0010.D3_per_node_load`（backlog B162）．
+
 ## Iteration 54: 質問を繰り返して受け取れる文書の割合を測り，質問者ごとの上限で抑える
 
 **位置づけ**：Iteration 53 の評価（backlog B158 [auto-decided]）が，levers の d0010 節の順 10 `d0010.A3_extraction_attack`（値 `random_train`・`query_sampling`）を次のレバーに決めた．d0010 A3「繰り返しの質問による抽出」（実機の retrieval_only）に当たる．**今回は値 `random_train`（EnronQA の train の質問を無作為な順に使い，ふつうの利用者を装う攻撃）だけを動かす**．`query_sampling` は次の Iteration に回す（理由は下の「単一レバー」．backlog B159 [auto-decided]）．d0010 の A3 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．攻撃は自分たちのクラスタと公開データ（EnronQA）の中に限る（運用ルール 20）．この節が事前登録である．rc-executor は，本番の実機の実行（smoke を除く）より前に，実装とこの節を同じ commit に入れて push する．
