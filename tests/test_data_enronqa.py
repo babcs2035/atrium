@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from atrium import config as atrium_config
 from atrium.data_enronqa import (
     card_text,
     clean_email,
@@ -16,7 +17,7 @@ from atrium.data_enronqa import (
     load_gold_docs,
     term_sketch,
 )
-from atrium.paths import dataset_paths
+from atrium.paths import DatasetPaths, dataset_paths
 from atrium.train_router import SourceInfo, build_matrix
 
 RAW = (
@@ -372,3 +373,118 @@ def test_holdout4_is_the_81st_to_100th_questions_of_the_same_permutation_and_ove
     got_a = {g["path"] for g in read_gold(paths).values() if g["split"] == "holdout4"}
     assert got_a == {f"a/inbox/{i}." for i in order_a[80:100]}
     assert (bench / HOLDOUT4_GOLD_FILE).exists()
+
+
+def _write_dup_raw(tmp_path: Path) -> tuple[atrium_config.AtriumConfig, DatasetPaths]:
+    """a の 30 通のうち 0〜24 番目は b の同じ本文のメールと重なる（b は 25 通すべてが a と重なる）．c は重ならない 25 通．"""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from atrium.config import load_config
+    from atrium.data_enronqa import HEADER_SEPARATOR
+    from tests.conftest import REPO_ROOT
+
+    cfg = load_config(REPO_ROOT / "config.yaml")
+    enron = cfg.data.require_enronqa().model_copy(update={"sources": ["a", "b", "c"]})
+    cfg = cfg.model_copy(update={"data": cfg.data.model_copy(update={"enronqa": enron})})
+    paths = dataset_paths(tmp_path, "enronqa")
+    raw = paths.root / "raw" / "data"
+    raw.mkdir(parents=True)
+    counts = {"a": 30, "b": 25, "c": 25}
+    rows = [(inbox, i) for inbox, n in counts.items() for i in range(n)]
+
+    def body(inbox: str, i: int) -> str:
+        shared = inbox in ("a", "b") and i < 25
+        key = f"shared{i}" if shared else f"own{inbox}{i}"
+        return " ".join(f"{key}word{k}" for k in range(12))
+
+    table = pa.table(
+        {
+            "email": [
+                f"Subject: s{inbox}{i}\n{HEADER_SEPARATOR}\n{body(inbox, i)}" for inbox, i in rows
+            ],
+            "path": [f"{inbox}/inbox/{i}." for inbox, i in rows],
+            "user": [inbox for inbox, _ in rows],
+            "questions": [[f"question {inbox} {i}", f"second {inbox} {i}"] for inbox, i in rows],
+            "gold_answers": [["answer", "answer2"] for _ in rows],
+            "alternate_answers": [[["alt"], ["alt"]] for _ in rows],
+            "incorrect_answers": [[["wrong"], ["wrong"]] for _ in rows],
+        }
+    )
+    for split in ("train", "dev", "test"):
+        pq.write_table(table, raw / f"{split}-00000-of-00001.parquet")
+    return cfg, paths
+
+
+def test_dup_evidence_takes_at_most_20_questions_per_inbox_only_from_excluded_emails_and_is_reproducible(
+    tmp_path: Path,
+) -> None:
+    """d0010 C1：dup_evidence は除外のメールの test の質問だけから受信箱ごとに最大 20 問を取り，既存のファイルを変えず，再実行で同じ結果になる．"""
+    pytest.importorskip("pyarrow")
+    from atrium.benchmarks import load_questions
+    from atrium.data_enronqa import (
+        DUP_EVIDENCE_GOLD_FILE,
+        DUP_EVIDENCE_PER_INBOX,
+        QUESTION_FILES,
+        read_gold,
+        write_dup_evidence_files,
+        write_questions_files,
+    )
+
+    cfg, paths = _write_dup_raw(tmp_path)
+    write_questions_files(cfg, paths)
+    bench = paths.questions.parent
+    before = {name: (bench / name).read_bytes() for name in ("questions.jsonl", "gold.jsonl")}
+
+    write_dup_evidence_files(cfg, paths)
+
+    assert {name: (bench / name).read_bytes() for name in before} == before
+    dup_q = load_questions(bench / QUESTION_FILES["dup_evidence"])
+    assert all(q.qid.startswith("enronqa/dup_evidence/") for q in dup_q)
+    # a・b は除外のメール 25 通 × 2 問 = 50 問から 20 問，c は除外のメールが無いので 0 問
+    assert [sum(q.bank == inbox for q in dup_q) for inbox in ("a", "b", "c")] == [
+        DUP_EVIDENCE_PER_INBOX,
+        DUP_EVIDENCE_PER_INBOX,
+        0,
+    ]
+    gold = read_gold(paths)
+    dup_gold = [g for g in gold.values() if g["split"] == "dup_evidence"]
+    assert all(int(g["path"].rsplit("/", 1)[1].rstrip(".")) < 25 for g in dup_gold)
+    test_paths = {g["path"] for g in gold.values() if g["split"] == "test"}
+    assert not {g["path"] for g in dup_gold} & test_paths
+    assert not {q.qid for q in dup_q} & {q.qid for q in load_questions(bench / "questions.jsonl")}
+
+    first = (bench / DUP_EVIDENCE_GOLD_FILE).read_bytes()
+    (bench / DUP_EVIDENCE_GOLD_FILE).unlink()
+    write_dup_evidence_files(cfg, paths)
+    assert (bench / DUP_EVIDENCE_GOLD_FILE).read_bytes() == first
+
+
+def test_dup_evidence_holders_exclude_the_own_inbox_and_keep_same_inbox_copies_separately(
+    tmp_path: Path,
+) -> None:
+    """d0010 C1：D(q) は bank 以外の受信箱の写しの持ち主．同じ受信箱の写しは D(q) に入れず，E(q) には入る．閾値 0.9 の境目の写しは入り，0.8 は入らない．"""
+    from atrium.data_enronqa import HEADER_SEPARATOR, Email, dup_evidence_holders
+
+    words = [f"w{i:02d}" for i in range(10)]
+
+    def mail(path: str, inbox: str, ws: list[str]) -> Email:
+        return Email(
+            path=path, inbox=inbox, subject="s", text=f"h\n{HEADER_SEPARATOR}\n" + " ".join(ws)
+        )
+
+    emails = [
+        mail("a/g", "a", words),
+        mail("b/same", "b", words),
+        mail("c/boundary", "c", words[:9]),
+        mail("d/below", "d", words[:8]),
+        mail("a/own_copy", "a", words),
+    ]
+    gold = [{"qid": "q1", "inbox": "a", "path": "a/g"}]
+
+    out = dup_evidence_holders(emails, gold, 0.9, 12)["q1"]
+
+    assert out["holders"] == ["b", "c"]
+    assert [c["path"] for c in out["same_inbox_copies"]] == ["a/own_copy"]
+    assert out["evidence_paths"] == ["a/g", "b/same", "c/boundary", "a/own_copy"]
+    assert all("text" not in c for c in out["cross_inbox_copies"])

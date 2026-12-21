@@ -1,7 +1,7 @@
 """d0010 E3（Iteration 48）：config.yaml を，E3 の腕（P2P の主構成・中央の 4 規則・oracle）の条件にする（コメントを保つため文字列で書き換える）．
 
 使い方（リポジトリの直下で．実行の後は `git checkout -- config.yaml` で元へ戻し，commit しない）:
-    uv run python scripts/d0010/e3_config.py <arm> --split <dev|holdout3> [--limit-per-inbox N]
+    uv run python scripts/d0010/e3_config.py <arm> --split <dev|holdout3|dup_evidence> [--limit-per-inbox N]
 arm:
     p_rrf / p_bm25  P2P の主構成（scripts/d0009/a3_config.py の P．受信箱の中の文脈 inbox_context = rrf / bm25）
     ra              中央の規則 R_A：RRF の上位 50 通の cross-encoder の並べ替えの上位 5 通（今の C1-RRF-CE．表を引く）
@@ -60,7 +60,7 @@ def main() -> None:
     """腕の条件を config.yaml に書く（COMMON は fusion: rrf・EnronQA・per_node・parallel 30．質問の分割を足す）．"""
     parser = argparse.ArgumentParser()
     parser.add_argument("arm", choices=sorted(ARMS))
-    parser.add_argument("--split", choices=["holdout3", "dev"], required=True)
+    parser.add_argument("--split", choices=["holdout3", "dev", "dup_evidence"], required=True)
     parser.add_argument(
         "--limit-per-inbox", type=int, default=None, help="smoke 用（受信箱ごとの先頭の数）"
     )

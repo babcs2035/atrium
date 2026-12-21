@@ -15,6 +15,8 @@
     holdout3-queries  holdout3 のクエリ埋め込みを queries/holdout3/ へ書く
     holdout4   test の受信箱ごとの並べ替えの 81〜100 番目の質問（holdout4．d0010 A2．判定専用）を別のファイルへ追加する
     holdout4-queries  holdout4 のクエリ埋め込みを queries/holdout4/ へ書く
+    dup-evidence  除外した問（根拠のメールが別の受信箱にもある test の問）から受信箱ごとに最大 20 問を取る質問集合 dup_evidence（HD．d0010 C1）を別のファイルへ追加する
+    dup-evidence-queries  dup_evidence のクエリ埋め込みを queries/dup_evidence/ へ書く
     holdout-q  holdout と holdout2 を連結した質問集合 holdout_q（質問とクエリ埋め込みを queries/holdout_q/ へ．d0009 B3）
     labels     関連ラベル（質問 → 正解のメールの受信箱）と分割（train / val / test）
     shards     受信箱ごとのシャード（本文と埋め込みは corpus への symlink）と，公開情報（Advert）
@@ -40,6 +42,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 from atrium.arrays import F32Array
 from atrium.benchmarks import Question, write_questions
@@ -75,6 +78,8 @@ QUESTION_FILES = {
     "holdout3": "holdout3_questions.jsonl",
     # holdout4（d0010 A2．Iteration 50）：同じ並べ替えの 81〜100 番目
     "holdout4": "holdout4_questions.jsonl",
+    # dup_evidence（HD．d0010 C1 の duplicated_evidence．Iteration 60）：除外した（根拠が別の受信箱にもある）問
+    "dup_evidence": "dup_evidence_questions.jsonl",
 }
 GOLD_FILE = "gold.jsonl"
 # holdout（d0009 A3）：新しく分けた質問．gold.jsonl は変えず，別のファイルに足す（質問の ID は enronqa/holdout/<行>-<番号>）
@@ -85,6 +90,9 @@ HOLDOUT2_GOLD_FILE = "holdout2_gold.jsonl"
 HOLDOUT3_GOLD_FILE = "holdout3_gold.jsonl"
 # holdout4（d0010 A2．Iteration 50）：holdout3 の次の 20 問（添字 80〜99）
 HOLDOUT4_GOLD_FILE = "holdout4_gold.jsonl"
+# dup_evidence（d0010 C1．Iteration 60）：除外のメールの test の質問を受信箱ごとに最大 DUP_EVIDENCE_PER_INBOX 問（test・H の受信箱あたりの数と同じ）
+DUP_EVIDENCE_GOLD_FILE = "dup_evidence_gold.jsonl"
+DUP_EVIDENCE_PER_INBOX = 20
 # holdout は test の並べ替えの先頭 test_per_inbox 問を飛ばし，次の HOLDOUT_PER_INBOX 問を取る（20 問に満たない受信箱は取れる分だけ）．
 # holdout2 はさらに HOLDOUT_PER_INBOX 問を飛ばした次の HOLDOUT_PER_INBOX 問（添字 40〜59）
 HOLDOUT_PER_INBOX = 20
@@ -94,6 +102,7 @@ EXTRA_SPLIT_GOLD_FILES = {
     "holdout2": HOLDOUT2_GOLD_FILE,
     "holdout3": HOLDOUT3_GOLD_FILE,
     "holdout4": HOLDOUT4_GOLD_FILE,
+    "dup_evidence": DUP_EVIDENCE_GOLD_FILE,
 }
 EXTRA_SPLIT_SKIPPED_BLOCKS = {"holdout": 0, "holdout2": 1, "holdout3": 2, "holdout4": 3}
 # 分割の名前 → labels/split.json のキー（既存の train_router・分析と同じ名前）
@@ -229,13 +238,8 @@ def embed_corpus(cfg: AtriumConfig, paths: DatasetPaths) -> None:
         logger.info("embedded %s (%d emails, %d/%d)", inbox, len(docs), n, len(todo))
 
 
-def find_cross_inbox_duplicates(
-    token_sets: Sequence[set[str]], inboxes: Sequence[str], threshold: float, seed: int
-) -> set[int]:
-    """他の受信箱に Jaccard 類似度 threshold 以上のメールがあるメールの番号を返す．
-
-    MinHash（MINHASH_PERMS 個）と LSH（LSH_BANDS 帯）で候補の組を出し，正確な Jaccard で確かめる．
-    """
+def _minhash_signatures(token_sets: Sequence[set[str]], seed: int) -> NDArray[np.uint64]:
+    """メールごとの MinHash の署名（MINHASH_PERMS 個．語が空のメールは最大値のまま）．種 seed で置換を引く．"""
     rng = np.random.default_rng(seed)
     prime = np.uint64(MERSENNE_PRIME)
     a = rng.integers(1, MERSENNE_PRIME, MINHASH_PERMS, dtype=np.uint64)
@@ -246,6 +250,17 @@ def find_cross_inbox_duplicates(
         if ts:
             ids = np.array([vocab.setdefault(t, len(vocab)) for t in ts], dtype=np.uint64)
             sigs[i] = ((np.outer(ids, a) + b) % prime).min(axis=0)
+    return sigs
+
+
+def find_cross_inbox_duplicates(
+    token_sets: Sequence[set[str]], inboxes: Sequence[str], threshold: float, seed: int
+) -> set[int]:
+    """他の受信箱に Jaccard 類似度 threshold 以上のメールがあるメールの番号を返す．
+
+    MinHash（MINHASH_PERMS 個）と LSH（LSH_BANDS 帯）で候補の組を出し，正確な Jaccard で確かめる．
+    """
+    sigs = _minhash_signatures(token_sets, seed)
     rows = MINHASH_PERMS // LSH_BANDS
     dup: set[int] = set()
     for band in range(LSH_BANDS):
@@ -268,6 +283,36 @@ def find_cross_inbox_duplicates(
                         dup.add(x)
                         break
     return dup
+
+
+def find_duplicate_partners(
+    token_sets: Sequence[set[str]], threshold: float, seed: int, targets: Sequence[int]
+) -> dict[int, dict[int, float]]:
+    """targets の各メールについて，Jaccard 類似度 threshold 以上の他のメール（同じ受信箱の写しも含む）の番号と Jaccard を返す（d0010 C1 の D(q)・E(q)）．
+
+    候補の出し方は find_cross_inbox_duplicates と同じ（同じ種の MinHash と LSH の帯）で，候補は正確な Jaccard で確かめる．
+    受信箱の区別は返さない（呼び出し側が受信箱で分ける）．同じ受信箱の写しを含めるのは，E(q) を作るため．
+    """
+    wanted = set(targets)
+    sigs = _minhash_signatures(token_sets, seed)
+    rows = MINHASH_PERMS // LSH_BANDS
+    found: dict[int, dict[int, float]] = {t: {} for t in wanted}
+    for band in range(LSH_BANDS):
+        buckets: dict[bytes, list[int]] = defaultdict(list)
+        part = sigs[:, band * rows : (band + 1) * rows]
+        for i, ts in enumerate(token_sets):
+            if ts:
+                buckets[part[i].tobytes()].append(i)
+        for members in buckets.values():
+            for x in (m for m in members if m in wanted):
+                for y in members:
+                    if y == x or y in found[x]:
+                        continue
+                    union = len(token_sets[x] | token_sets[y])
+                    jaccard = len(token_sets[x] & token_sets[y]) / union if union else 0.0
+                    if jaccard >= threshold:
+                        found[x][y] = jaccard
+    return found
 
 
 def _per_inbox_limit(e: EnronqaDataConfig, split: str) -> int:
@@ -297,11 +342,13 @@ def _pick_questions(
     qid_split: str,
     skip: int,
     take: int,
+    only_duplicates: bool = False,
 ) -> tuple[list[Question], list[dict[str, Any]]]:
     """分割の質問を受信箱ごとに種 experiment.seed で並べ替え，skip 番目から take 問を取る（質問・正解の情報）．
 
     並べ替えは分割ごとに種から作り直し，受信箱の順に rng.permutation を引く．skip = 0 が従来の抜き出し，
     skip = test_per_inbox が holdout である（同じ並べ替えの続きなので，test と重ならない）．
+    only_duplicates=True は逆に dup_paths の質問だけを候補にする（d0010 C1 の dup_evidence．既存の分割には使わない）．
     """
     e = cfg.data.require_enronqa()
     rows = _read_split(
@@ -311,7 +358,7 @@ def _pick_questions(
     )
     candidates: dict[str, list[tuple[int, int]]] = defaultdict(list)
     for ri, r in enumerate(rows):
-        if r["path"] in dup_paths:
+        if (r["path"] in dup_paths) != only_duplicates:
             continue
         for qi in range(len(r["questions"])):
             candidates[r["user"]].append((ri, qi))
@@ -402,6 +449,74 @@ def write_holdout_files(cfg: AtriumConfig, paths: DatasetPaths, split: str = "ho
     logger.info("%s: %d questions", split, len(questions))
 
 
+def write_dup_evidence_files(cfg: AtriumConfig, paths: DatasetPaths) -> None:
+    """除外のメール（他の受信箱にほぼ同じメールがある）の test の質問を，受信箱ごとに種 experiment.seed の並べ替えの先頭 DUP_EVIDENCE_PER_INBOX 問取り，別のファイルへ書く（d0010 C1）．
+
+    既存の質問・gold は変えない．qid（enronqa/dup_evidence/<行>-<番号>）が既存の全ての質問集合と重なれば誤りとして止める．既に書いてあれば飛ばす．
+    """
+    from atrium.benchmarks import load_questions
+
+    bench = paths.questions.parent
+    if (bench / DUP_EVIDENCE_GOLD_FILE).exists():
+        return
+    questions, gold = _pick_questions(
+        cfg,
+        paths,
+        "test",
+        _duplicate_email_paths(cfg, paths),
+        "dup_evidence",
+        0,
+        DUP_EVIDENCE_PER_INBOX,
+        only_duplicates=True,
+    )
+    existing = [
+        QUESTION_FILES[s] for s in (*SPLITS, *EXTRA_SPLIT_GOLD_FILES) if s != "dup_evidence"
+    ]
+    used = {
+        q.qid for name in existing if (bench / name).exists() for q in load_questions(bench / name)
+    }
+    if used & {q.qid for q in questions}:
+        raise ValueError("dup_evidence qids overlap with the other splits' qids")
+    write_questions(bench / QUESTION_FILES["dup_evidence"], questions)
+    with (bench / DUP_EVIDENCE_GOLD_FILE).open("w", encoding="utf-8") as f:
+        for g in gold:
+            f.write(json.dumps(g, ensure_ascii=False) + "\n")
+    logger.info("dup_evidence: %d questions", len(questions))
+
+
+def dup_evidence_holders(
+    emails: Sequence[Email], gold: Sequence[dict[str, Any]], threshold: float, seed: int
+) -> dict[str, dict[str, Any]]:
+    """dup_evidence の問ごとに，根拠の持ち主の集合 D(q)・根拠の写しの全体 E(q) を返す（d0010 C1．本文は返さず path と Jaccard だけ）．
+
+    D(q) は，正解のメール g と Jaccard 類似度 threshold 以上のメール y を持つ，bank 以外の受信箱の集合．
+    同じ受信箱の中の写し（inbox(y) = bank）は D(q) に入れず same_inbox_copies に，E(q) は {g} と全ての写し（受信箱を問わない）の path．
+    """
+    index = {m.path: i for i, m in enumerate(emails)}
+    token_sets = [set(tokens(m.text.split(HEADER_SEPARATOR, 1)[-1])) for m in emails]
+    targets = sorted({index[g["path"]] for g in gold})
+    partners = find_duplicate_partners(token_sets, threshold, seed, targets)
+    holders: dict[str, dict[str, Any]] = {}
+    for g in gold:
+        gi = index[g["path"]]
+        copies = [(emails[y], j) for y, j in sorted(partners[gi].items())]
+        holders[g["qid"]] = {
+            "bank": g["inbox"],
+            "gold_path": g["path"],
+            "holders": sorted({m.inbox for m, _ in copies if m.inbox != g["inbox"]}),
+            "cross_inbox_copies": [
+                {"path": m.path, "inbox": m.inbox, "jaccard": round(j, 6)}
+                for m, j in copies
+                if m.inbox != g["inbox"]
+            ],
+            "same_inbox_copies": [
+                {"path": m.path, "jaccard": round(j, 6)} for m, j in copies if m.inbox == g["inbox"]
+            ],
+            "evidence_paths": [g["path"], *(m.path for m, _ in copies)],
+        }
+    return holders
+
+
 def read_gold(paths: DatasetPaths) -> dict[str, dict[str, Any]]:
     """質問 ID → 正解の情報（受信箱・メールの path・正解・別解・誤答）．holdout・holdout2 の gold があれば加える（d0009 A3・B3）．"""
     gold: dict[str, dict[str, Any]] = {}
@@ -458,7 +573,7 @@ def embed_queries(cfg: AtriumConfig, paths: DatasetPaths) -> None:
 
 
 def embed_holdout_queries(cfg: AtriumConfig, paths: DatasetPaths, split: str = "holdout") -> None:
-    """holdout〜holdout4 の質問のクエリ埋め込みを queries/<split>/ へ書く（既存の queries/ は変えない．query_ids.json の順）．"""
+    """holdout〜holdout4・dup_evidence の質問のクエリ埋め込みを queries/<split>/ へ書く（既存の queries/ は変えない．query_ids.json の順）．"""
     from atrium.benchmarks import load_questions
     from atrium.encoders import ArcticEncoder
 
