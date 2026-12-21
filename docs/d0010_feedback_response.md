@@ -187,6 +187,8 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
   3. 除外した 3.0% の問（受信箱をまたいでほぼ同じメールがある問）を，主構成と中央で流す（retrieval_only と生成）．根拠が複数の受信箱にある場合の，持ち主の特定と正答率の記述．**複数の持ち主にまたがる情報の統合ではない**（根拠の重複である）ことを明記する．
 - 判定：なし（記述）．
 - 費用：1〜2 日．
+- 着手：Iteration 59（値 inbox_size．1. の受信箱の大きさ別．事前登録は journal の Iteration 59．backlog B172）．主の集合は H3（P2P の rrf 腕の V2 と C* の各 3 回．d0010 E3 の実行），H4・H・H2 は記述の併記．4 分位の境界は 150 受信箱のメール数で 130.5・240.5・498.5 に固定．既存の results の再集計で，実機・GPU は使わない．3. は値 duplicated_evidence として次の Iteration．
+- 完了（値 inbox_size）：Iteration 59（判定：完了．記述の項目で構成の採否は無い）．結果の置き場所は `results/d0010_c1_inbox_size/`（`inbox_quartiles.json`・`c1_inbox_size.json`・`analysis_report.md`）で，集計は `scripts/d0010/c1_inbox_size.py`．評価は journal の Iteration 59「評価」．H3 の P-rrf V2 − C* は Q1 +0.0038・Q2 −0.0248・Q3 −0.0122・Q4 −0.0105（全体 −0.0125）で，Q4 − Q1 の差の差 −0.0143 [−0.0608, +0.0326] は 0 を含む（この大きさの集合では受信箱の大きさによる違いは見分けられない．検出の幅 約 0.05）．持ち主の特定 hit@3 は Q1 0.9257 → Q4 0.9578 で，Q4 − Q1 ＝ +0.0322 [+0.0044, +0.0611] は 0 を含まない（受信箱を単位にした事後の感度の確かめでは [+0.0015, +0.0647]．向きは H4・H・H2 の併記でも同じ）．外に出る割合 E_q は Q1 0.640 → Q4 0.294 と小さい受信箱ほど高い．限界：H3 の Q1 は 58〜130 通の 26 受信箱だけ（5〜52 通の 12 受信箱は質問が無い），受信箱の大きさと持ち主の他の性質の交絡（因果は言わない），V2 はオフラインの当てはめ．
 
 ### d0010 C2・C3（levers に入れない．人間の判断 U1）
 
@@ -362,7 +364,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 完了．random_train（Iteration 54．`results/d0010_a3_extraction/`．E(5,925) P2P 0.554・中央 C* 0.270，M ＝ 50 で 0.084），query_sampling（Iteration 55．`results/d0010_a3_qs/`．E(5,925) P2P 0.487・中央 C* 0.200，M ＝ 50 で上界 0.102・中央 0.070） |
 | 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 完了（Iteration 56．`results/d0010_d3_load/`．元の判定は C* の p ＝ 1・60 が G-NET で有効 1 ラウンドのため未完了．事後の感度 `verdict_revised/` は全セル 3 ラウンドで，人間の判断 B165 A1 により 2026-12-21 に完了とした．引くときは元の判定を併記） |
 | 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | tls は完了（Iteration 57．`results/d0010_f2_tls/`．P・C* の処理量は差なし，取得だけの R は約 6% 低下，P の p ＝ 1 の待ち時間 +11 ms）．tls_token は完了（Iteration 58．`results/d0010_f2_tls_token/`．P・C* の処理量は差なし，R は 5% の段で決まらず 1.5% を超えて下がる〔約 4%〕，P の p ＝ 1 の待ち時間 +3.9 ms） |
-| 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | 未着手 |
+| 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | inbox_size は完了（Iteration 59．記述．`results/d0010_c1_inbox_size/`）．duplicated_evidence は未着手（次の Iteration 60．backlog B173） |
 | 14 | d0010 D1 | `d0010.D1_scale_emulation` | 実機 | 未着手 |
 | 15 | d0010 B3 | `d0010.B3_calibration` | 再集計 | 未着手 |
 | − | d0010 C2・C3・D2 | levers に入れない | 人間の判断 U1・U2 | 保留 |

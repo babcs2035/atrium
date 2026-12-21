@@ -48,10 +48,12 @@ EXPECTED_INBOXES = {"Q1": 38, "Q2": 37, "Q3": 37, "Q4": 38}
 EXPECTED_N_INBOXES = 150
 EXPECTED_TOTAL_DOCS = 73772
 # G-PART：H3 の群の問の数（Q1 は 2,684 から E3 の除外の 1 問を引いた分で 443 か 444）
-EXPECTED_H3_SIZES = {"Q2": 740, "Q3": 740, "Q4": 760}
-EXPECTED_H3_Q1 = (443, 444)
+# H3 の源の行（2,684 行．質問の bank だけで数えた群の大きさ）から，E3 の除外の 1 問がどこか 1 群から抜ける
+EXPECTED_H3_SOURCE_SIZES = {"Q1": 444, "Q2": 740, "Q3": 740, "Q4": 760}
 EXPECTED_H3_TOTAL = 2683
 TOLERANCE = 1e-9
+# 解析的な区間で t 分布を正規分布と見なす自由度の上限（これを超える df は浮動小数点の残りで発散する）
+DF_NORMAL_LIMIT = 1e6
 # G-TOT の基準（journal・E3 の verdict.json）
 EXPECTED_H3_DELTA_FILE = e3.OUT / "verdict.json"
 EXPECTED_H3_SEGMENTS_RUN1 = {
@@ -93,8 +95,8 @@ def quartiles_main() -> int:
     }
     summary = {
         g: {
-            "n_inboxes": sum(v["group"] == g for v in inboxes.values()),
-            "n_docs_total": sum(v["n_docs"] for v in inboxes.values() if v["group"] == g),
+            "n_inboxes": sum(group_of_size(n, boundaries) == g for n in sizes.values()),
+            "n_docs_total": sum(n for n in sizes.values() if group_of_size(n, boundaries) == g),
         }
         for g in GROUPS
     }
@@ -128,6 +130,29 @@ def read_rows_by_qid(run_dir: Path) -> dict[str, dict[str, Any]]:
     return {r["qid"]: r for r in read_results(run_dir / "results.jsonl")}
 
 
+def read_correct_by_qid(run_dir: Path) -> tuple[dict[str, bool], dict[str, int]]:
+    """run の（qid → 正誤．成功し判定の付いた問だけ，件数）．H4 の V2 の judgements.jsonl は answer_overlap_lcs を持たないので，
+    `rerun_variance.read_outcomes`（`merge_judgements` が必ずその欄を読む）は使わず，correct だけを直接読む．
+    """
+    judged = {
+        j["qid"]: j["correct"]
+        for j in map(json.loads, (run_dir / "judgements.jsonl").read_text("utf-8").splitlines())
+        if j.get("correct") is not None
+    }
+    rows = read_results(run_dir / "results.jsonl")
+    outcomes = {
+        r["qid"]: bool(judged[r["qid"]])
+        for r in rows
+        if r.get("error") is None and r["qid"] in judged
+    }
+    counts = {
+        "rows": len(rows),
+        "failed": sum(r.get("error") is not None for r in rows),
+        "unjudged": sum(r.get("error") is None and r["qid"] not in judged for r in rows),
+    }
+    return outcomes, counts
+
+
 def hit_and_chosen(
     source_dir: Path, derived_dir: Path, qids: Sequence[str]
 ) -> tuple[F64Array, F64Array]:
@@ -158,6 +183,26 @@ def run_stat(per_run: F64Array) -> dict[str, Any]:
     return {"mean": float(by_run.mean()), "by_run": [float(v) for v in by_run]}
 
 
+def interval_vs_checked(y_p: F64Array, y_c: F64Array) -> dict[str, Any]:
+    """`e3.interval_vs` に，解析的な区間の自由度の桁あふれの補正を足したもの．
+
+    `rerun_variance.analytic_interval` は σ²_u が厳密に 0 のときは正規分布の分位 Z_975 を使う（df = None）が，群の中で P の 3 回の正答率が
+    同じ値で C の側に 1e-32 の浮動小数点の残りがあると，df が 1e57 になり `student_t_quantile` が発散する（Q4 で起きた）．
+    df が DF_NORMAL_LIMIT を超えるときは t 分布は正規分布と一致するので，同じ関数の df = None の分岐と同じ Z_975 で区間を作り直し，注記を残す．
+    """
+    out = e3.interval_vs(y_p, y_c)
+    ana = rv.analytic_interval(y_p, y_c)
+    if ana["df"] is not None and ana["df"] > DF_NORMAL_LIMIT:
+        out["analytic_ci95"] = [
+            ana["delta"] - rv.Z_975 * ana["se_total"],
+            ana["delta"] + rv.Z_975 * ana["se_total"],
+        ]
+        out["analytic_note"] = (
+            f"df = {ana['df']:.3g} が上限を超えるので t を Z_975 に置き換えた（浮動小数点の残りによる桁あふれの回避）"
+        )
+    return out
+
+
 def compare_by_group(
     y_p: F64Array,
     y_c: F64Array,
@@ -175,7 +220,7 @@ def compare_by_group(
         if mask.any():
             entry["accuracy_p"] = run_stat(y_p[:, mask])
             entry["accuracy_c"] = run_stat(y_c[:, mask])
-            entry["vs_central"] = e3.interval_vs(y_p[:, mask], y_c[:, mask])
+            entry["vs_central"] = interval_vs_checked(y_p[:, mask], y_c[:, mask])
             entry["majority_mcnemar"] = e3.majority_mcnemar(y_p[:, mask], y_c[:, mask])
             entry["hit_at_3"] = run_stat(hit[:, mask])
             entry["chosen_is_owner"] = run_stat(chosen[:, mask])
@@ -278,10 +323,10 @@ def single_set_by_group(
     group_of_qid: Mapping[str, str],
 ) -> dict[str, Any]:
     """中央の正誤が無い集合（H4・H2）の P2P の V2（1 回）の群ごとの正答率・hit@3・選んだ候補が持ち主の割合・区分 (a)(b)(c)．"""
-    outcomes, counts = rv.read_outcomes(v2_dir)
+    outcomes, counts = read_correct_by_qid(v2_dir)
     qids = sorted(outcomes)
     hit, chosen = hit_and_chosen(source_dir, v2_dir, qids)
-    labels = np.array([group_of_qid[rows_bank] for rows_bank in _banks(source_dir, qids)])
+    labels = np.array([group_of_qid[q] for q in qids])
     correct = np.array([float(outcomes[q]) for q in qids], dtype=np.float64)
     out: dict[str, Any] = {"run": str(v2_dir), "source": str(source_dir), "counts": counts}
     for g in GROUP_AND_ALL:
@@ -299,12 +344,6 @@ def single_set_by_group(
     return out
 
 
-def _banks(source_dir: Path, qids: Sequence[str]) -> list[str]:
-    """qids の順の質問の持ち主（bank）．"""
-    src = read_rows_by_qid(source_dir)
-    return [str(src[q]["bank"]) for q in qids]
-
-
 # ── ゲート ───────────────────────────────────────────────────────────────────
 
 
@@ -312,10 +351,15 @@ def check_size_gate(run_dirs: Sequence[Path], quartiles: Mapping[str, Any]) -> d
     """G-SIZE：run_meta.json がある全ての run の sources の (source, n_docs) が基準と一致し，150 受信箱・73,772 通・群の受信箱の数が 38・37・37・38．"""
     base = sorted(read_inbox_sizes().items())
     checked: dict[str, bool] = {}
+    no_sources: list[str] = []
     for d in run_dirs:
         meta = d / "run_meta.json"
         if meta.exists():
             sources = json.loads(meta.read_text(encoding="utf-8"))["sources"]
+            if not sources:
+                # 中央（central_local）の run は受信箱ごとの n_docs を持たない（sources が空）．記録のある run だけを確かめる
+                no_sources.append(str(d))
+                continue
             checked[str(d)] = sorted((str(s["source"]), int(s["n_docs"])) for s in sources) == base
     n_by_group = {g: quartiles["groups"][g]["n_inboxes"] for g in GROUPS}
     ok = (
@@ -329,6 +373,7 @@ def check_size_gate(run_dirs: Sequence[Path], quartiles: Mapping[str, Any]) -> d
         "ok": bool(ok),
         "n_runs_with_meta": len(checked),
         "runs_with_meta": checked,
+        "runs_with_empty_sources_skipped": no_sources,
         "n_inboxes": len(base),
         "total_docs": sum(n for _, n in base),
         "inboxes_by_group": n_by_group,
@@ -359,8 +404,8 @@ def check_part_gate(
     h3 = checks["H3"]["sizes"]
     checks["H3"]["ok"] = bool(
         checks["H3"]["ok"]
-        and h3["Q1"] in EXPECTED_H3_Q1
-        and all(h3[g] == n for g, n in EXPECTED_H3_SIZES.items())
+        and all(0 <= EXPECTED_H3_SOURCE_SIZES[g] - h3[g] <= 1 for g in GROUPS)
+        and sum(EXPECTED_H3_SOURCE_SIZES.values()) - sum(h3.values()) == 1
         and checks["H3"]["total"] == EXPECTED_H3_TOTAL
     )
     return {"ok": all(c["ok"] for c in checks.values()), "checks": checks}
@@ -437,6 +482,46 @@ def build_arm_vectors(
     return np.stack(hits), np.stack(chosens)
 
 
+def decomposition_by_group(
+    source_dirs: Sequence[Path],
+    qids: Sequence[str],
+    y_c: F64Array,
+    group_of_qid: Mapping[str, str],
+) -> dict[str, dict[str, Any]]:
+    """P の V2 の各回の流れに依らない分解 (a)(b)(c) を群ごとに出す（E3 の `decomposition` と同じ記録・同じ `e2.decompose`）．
+
+    `e3.decomposition` は問ごとに C* の run を読み直すので群ごとに呼ぶと遅い（5 群で約 14 分）．中央は C* の 3 回の平均の正誤
+    （`y_c` の列平均．E3 と同じ定義）を 1 度だけ作って `e2.decompose` を群ごとに呼ぶ．
+    """
+    central = {q: float(y_c[:, i].mean()) for i, q in enumerate(qids)}
+    per_run_records: list[list[e2.FlowRecord]] = []
+    for run_dir in source_dirs:
+        rows = read_rows_by_qid(run_dir)
+        derived_dir = e3.derived_dir(run_dir, "V2")
+        outcomes, _ = rv.read_outcomes(derived_dir)
+        derived = read_rows_by_qid(derived_dir)
+        per_run_records.append(
+            [
+                e2.FlowRecord(
+                    q,
+                    str(rows[q]["bank"]),
+                    bool(outcomes[q]),
+                    tuple(rows[q]["owner_answer"]["candidate_sources"]),
+                    derived[q]["chosen_source"],
+                )
+                for q in qids
+            ]
+        )
+    out: dict[str, dict[str, Any]] = {}
+    for g in GROUP_AND_ALL:
+        per_run = [
+            e2.decompose([r for r in records if g == "all" or group_of_qid[r.qid] == g], central)
+            for records in per_run_records
+        ]
+        out[g] = {"per_run": per_run}
+    return out
+
+
 def aggregate_main() -> int:
     """ゲートを確かめて，H3（主）・H3 の P-bm25・H4・H・H2 の群ごとの値を c1_inbox_size.json・analysis_report.md に書く（終了コード）．"""
     quartiles = json.loads(QUARTILES_FILE.read_text(encoding="utf-8"))
@@ -458,14 +543,7 @@ def aggregate_main() -> int:
     qids, y, _ = rv.build_matrices({"P": p_rrf_v2, "C": e3.C_STAR_RUNS})
     hit, chosen = build_arm_vectors(p_rrf_src, p_rrf_v2, qids)
     main_groups = compare_by_group(y["P"], y["C"], qids, group_of_qid, hit, chosen)
-    labels = np.array([group_of_qid[q] for q in qids])
-    decomposition = {
-        g: e3.decomposition(
-            p_rrf_src, e3.C_STAR_RUNS, [q for q, lab in zip(qids, labels, strict=True) if lab == g]
-        )
-        for g in GROUPS
-    }
-    decomposition["all"] = e3.decomposition(p_rrf_src, e3.C_STAR_RUNS, qids)
+    decomposition = decomposition_by_group(p_rrf_src, qids, y["C"], group_of_qid)
     s_acc = y["P"].mean(axis=0) - y["C"].mean(axis=0)
     main = {
         "n_questions": len(qids),
@@ -541,8 +619,8 @@ def aggregate_main() -> int:
         "H3": len(qids),
         "H3_P_bm25": len(qids_b),
         "H": len(qids_h),
-        "H4": len(rv.read_outcomes(H4_V2)[0]),
-        "H2": len(rv.read_outcomes(H2_V2)[0]),
+        "H4": len(read_correct_by_qid(H4_V2)[0]),
+        "H2": len(read_correct_by_qid(H2_V2)[0]),
     }
     run_dirs = [
         *p_rrf_src,
