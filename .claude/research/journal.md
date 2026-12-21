@@ -3,6 +3,97 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 60: 受信箱をまたぐ重複の根拠を持つ問で，持ち主の特定と正答率を記述する
+
+**位置づけ**：Iteration 59 の評価（backlog B173 [auto-decided]）が，同じレバー `d0010.C1_enronqa_internal` の残りの値 `duplicated_evidence`（d0010 C1 の 3.）を次に決めた（config の levers の d0010 節の順 13 に登録済みを確かめた．levers は使い切っていない．C1 の後に D1・B3 が残る）．**小さな実機の記述**（運用ルール 13）で，判定・構成の採否は無い．単一レバー原則により値 `duplicated_evidence` だけを扱い，`inbox_size` の結果（Iteration 59）は変えない．d0010 C1 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B174 [auto-decided]．**この節が事前登録である**．rc-executor は，実機を流す前に，質問の選び方の実装・試験・`results/d0010_c1_dup_evidence/dup_questions_summary.json`（数だけ）・`dup_holders.json`（メールの path だけ．本文は入れない）をこの節と同じか後の commit に入れて push し，その後に実機を流す（Iteration 59 の「集計の前に割り当てを commit」と同じ形）．
+
+**報告での明記（d0010 C1 の 3.）**：この項目の問は「根拠のメールとほぼ同じメール（Jaccard ≥ 0.9）が別の受信箱にもある」問であり，**複数の持ち主にまたがる情報の統合を要する質問ではない（根拠の重複である）**．全ての報告（`analysis_report.md`・journal・d0010）にこの 1 文を書く．
+
+### 調査で分かったこと
+
+**(0) 外部の検索について**：tavily-search skill の `tvly search`・`tvly extract` で調べた．(2) は検索の抄録と抜粋で確かめた範囲で，論文の本文の全体は読んでいない．
+
+**(1) repo の記録とコードの確認（事実．手元のファイルで確かめた）**
+- **除外の規則**：`src/atrium/data_enronqa.py` の `find_cross_inbox_duplicates`（本文〔区切り線より後〕の語の集合の Jaccard ≥ `data.enronqa.duplicate_jaccard`＝0.9 のメールが**別の受信箱に**あるメールの番号．MinHash 128・LSH 32 帯・種 `experiment.seed`＝12）と `_duplicate_email_paths` が除外のメールを決め，`_pick_questions` はそのメールの質問を全ての分割（test・dev・train・holdout〜holdout4）の候補から除く．重複のメールそのものは**コーパス・シャード・中央の索引には残っている**（「検索の対象は全メール」）．したがって除外の問の根拠は，持ち主（ラベルの `bank`）の受信箱と，ほぼ同じメールを持つ別の受信箱の両方にある．
+- **数（EQ0．`results/20261009_eq0_data_check/`）**：該当するメールは 2,250 通（73,772 通の 3.0%），そこに付く test の質問は 2,722 問（89,316 問の 3.0%）．`v3_duplicate_paths.json` に path の一覧がある．これを受信箱ごとに数えると，**141 受信箱**に 1〜101 通（最多 shackleton-s 101・dasovich-j 90・jones-t 79）．ただし EQ0 の `check_script.py` は語の切り方（正規表現 `TOKEN`）が `data_enronqa.tokens` と違いうるので，実際の除外の集合（`_duplicate_email_paths`）と同じかは確かめていない（ゲート G-DSET で確かめる）．
+- **問の数の見込み**：1 通あたりの test の質問は 2,722 ÷ 2,250 ≈ 1.21．受信箱ごとに最大 20 問を取ると Σ min(20, 1.21 × 通数) ≈ **1,750 問**（推定．20 問に達する受信箱は約 43）．全 2,722 問では大きい受信箱に偏る．
+- **記録の形**：P2P の主構成の実行の `results.jsonl` には `owner_answer.candidate_sources`・`chosen_source`・候補ごとの `context_doc_ids`（`multi_requester_eval.candidate_doc_ids`）・`probe_selected_scores` があり，中央の実行には `top_doc_ids`（上位 5 通）がある．取得の段の値（持ち主が候補に入るか，根拠のメールが文脈に入るか）は生成の実行の記録から出せる．
+- **使える部品**：`scripts/d0010/e3_config.py`（腕 `p_rrf`・`rb`＝C*．`--split` は今 `holdout3`・`dev` だけ），`scripts/d0010/e3_post.sh`（判定・ce_features・検証の段），`scripts/d0010/e3_verdict.py`・`c1_inbox_size.py`（2 段の区間・分解・群の差の差・受信箱を単位にした感度），`atrium.rerun_variance`．C* は BM25 の上位 5 通（`central_context: bm25`）で cross-encoder の表は要らない．
+- **所要の実測（E3．Iteration 48）**：H3 の P2P の 1 回（2,684 問）約 54 分．中央の生成は `central_generation: gpu_nodes`（10 枚）．後処理（ce・判定・検証・派生・作り話・露出）は 2 腕で約 4.7 時間．1,750 問なら 1 回 約 35 分の見込み（推測）．
+
+**(2) 外部の情報（tavily で確かめた範囲）**
+- 協力の無い連合検索で集合が重なる（同じ文書を複数の集合が持つ）場合，重なりを考えない資源の選択は同じ結果を返す集合を選び，資源を無駄にし，統合した結果に重複の文書を持ち込む．重なりを見積もって選ぶ方法は重複を減らし効果を上げた（M. Shokouhi・J. Zobel，"Federated Text Retrieval From Uncooperative Overlapped Collections"，SIGIR 2007．https://people.eng.unimelb.edu.au/jzobel/fulltext/sigir07sz.pdf ．同じ著者らの "Distributed Text Retrieval From Overlapping Collections"，ADC 2007 も重複の下での選択と統合を扱う）．→ P2P の `bm25_probe` は最大値でまとめる（`fused_max`）ので，ほぼ同じメールを持つ受信箱は同じくらいの得点になり，上位 3 の枠を取り合うと見込む（推測）．
+- 短い答えの質問応答で，答えを含む文書の重複の写しや言い換えを文脈に足しても正答率は単一の文書の場合からほとんど上がらず，種類の違う文書を足すと上がった（"How retriever redundancy and diversity impact RAG effectiveness"，arXiv:2608.13956，2026．FictionalQA での実験．著者は抜粋で確かめられなかった）．→ 中央 C* の上位 5 通に同じメールの写しが複数入ると，文脈の枠を使うだけで正答率の得にはならないと見込む（推測．EnronQA で確かめた結果ではない）．
+
+### 仮説（記述．判定はしない．向きの予測だけを記録する）
+
+- P1（持ち主の特定）：ラベルの持ち主が候補の 3 受信箱に入る割合 hit@3_label は，重複の無い H3 の 0.9407 より低い（重複を持つ受信箱が枠を取り合う）．根拠を持つ受信箱のどれかが入る割合 hit@3_any は hit@3_label より 0.02 以上高い．
+- P2（選択）：V2 が選んだ候補が「ラベルの持ち主でない根拠の持ち主」である問は 5% 以上あり，その問の正答率はラベルの持ち主を選んだ問と同じ程度（根拠が同じなので）．
+- P3（中央の文脈）：C* の上位 5 通に根拠の写し（正解のメールか，そのほぼ同じメール）が 2 通以上入る問は 30% 以上ある．
+- P4（正答率の差）：P − C* は H3 の −0.0125 より負でない（P2P は根拠を持つ別の受信箱の候補でも答えられ，中央は写しで文脈の枠を使う）．弱い推測で，検出の幅（下）より小さい違いは見分けられない．
+- ノイズの見積り：P2P と中央の片方だけ正解の問を約 18% とすると，約 1,750 問で差の区間の半幅は 1.96·√(0.18 × 1,750)/1,750 ≈ ±0.020．H3 との差の差の区間の半幅は約 ±0.026（受信箱を単位にするとさらに広い）．hit@3 の半幅は約 ±0.012．
+
+### 単一レバー
+
+**`d0010.C1_enronqa_internal` の値 `duplicated_evidence`**：除外した問（根拠のメールが別の受信箱にもある問）から新しい質問集合 **HD**（`question_split: dup_evidence`）を追加だけで作り，P2P の主構成と中央 C* を実機で各 3 回流して，持ち主の特定・根拠の取得・正答率を記述する．`config.yaml` の既定・データ・シャード・既存の質問ファイル（test・dev・train・holdout〜holdout4・gold）・既存の results は変えない（運用ルール 10．追加だけ）．
+
+**質問集合 HD の作り方（結果を見る前に固定）**
+1. 除外のメールの集合 S_dup ＝ `_duplicate_email_paths(cfg, paths)`（今の `config.yaml`：閾値 0.9・種 12）．
+2. test の分割の行のうち path ∈ S_dup の行の全ての質問 (ri, qi) を，行の `user`（＝ラベルの `bank`）ごとに集める．
+3. 新しい `np.random.default_rng(12)` で，`e.sources` の順に受信箱ごとに `permutation` を引き，先頭から最大 **20 問**（定数 `DUP_EVIDENCE_PER_INBOX = 20`．test・H の受信箱あたりの数と同じ）を取る．20 問に満たない受信箱は全部．
+4. qid は `enronqa/dup_evidence/<ri>-<qi>`，質問ファイル `dup_evidence_questions.jsonl`，gold `dup_evidence_gold.jsonl`（既存の gold と同じ形．`split: dup_evidence`），クエリ埋め込み `queries/dup_evidence/`（arctic．GPU は wafl500〜509．運用ルール 8・14）．`write_labels` の対象には入れない（ルーターの学習・ラベルに使わない）．
+5. **根拠の持ち主の集合 D(q)**：正解のメール g について，`inbox(y) ≠ bank` かつ本文の語の集合の Jaccard(g, y) ≥ 0.9 のメール y を持つ受信箱の集合（候補は `find_cross_inbox_duplicates` と同じ MinHash・LSH・種で出し，正確な Jaccard で確かめる）．あわせて，同じ受信箱の中の写し（`inbox(y) = bank`）と，根拠の写しの path の全体 E(q) ＝ {g} ∪ {y}（受信箱を問わない）を記録する．`dup_holders.json`（qid → bank・g・D(q)・E(q) の path と Jaccard）に書く．本文は書かない（p0004 §2.3）．
+
+**比べる構成と実行**
+- 腕：P2P の主構成 **P-rrf**（d0010 §2.1．`e3_config.py p_rrf`．最終回答は V2 のオフラインの当てはめ．運用ルール 11 の併記：実機の選択との一致を確かめた範囲は `p0007_f6_agree` の 300 問だけ）と中央 **C\***（`e3_config.py rb`．BM25 の上位 5 通．`central_generation: gpu_nodes`．運用ルール 17）．各 **3 回**．
+- 順（交互に固定）：P r1 → C* r1 → P r2 → C* r2 → P r3 → C* r3．run_id は `d0010_c1_dup_p_rrf_r{1,2,3}`・`d0010_c1_dup_cstar_r{1,2,3}`．失敗した問（502・timeout）だけを同じ run_id で 1 回流し直してよい．回数は結果を見て増やさない．
+- **取得だけ（retrieval_only）の記述の読み方**：d0010 C1 の 3. の「retrieval_only と生成」は，取得の段の値と生成の値の両方を出すことと読む．取得の段は生成の実行と同じ経路で，E3 の G0 で 3 回の一致 ≥ 0.999 だったので，**別の retrieval_only の実行は流さず**，生成の実行の記録（候補の受信箱・候補ごとの文脈の doc ID・C* の `top_doc_ids`）から取得の値を出す．下の G0 で同じ性質を HD でも確かめる．
+- P-bm25 腕と oracle は流さない（限界に書く）．
+- 後処理（`e3_post.sh` と同じ順．wafl500〜509）：P の全候補の `ce_features` → 判定（qwen3:8b．P の最終回答・全候補と C* の最終回答を同じ採点の段で 1 回だけ）→ 検証（gemma4-12b-it-qat）→ V2・R3′ の派生 → 3 分類（`abstain-judge`．CRAG 式）→ 露出（`exposure-eval`）．
+
+**出すもの（`results/d0010_c1_dup_evidence/c1_dup_evidence.json`・`analysis_report.md`．集計は `scripts/d0010/c1_dup_evidence.py`）**
+1. **持ち主の特定（主は hit@3_any）**：hit@3_any（({bank} ∪ D(q)) ∩ 候補 ≠ ∅），hit@3_label（bank ∈ 候補），候補に入った根拠の持ち主の数の分布（0〜3），|D(q)| 別（1・2・3 以上）の hit．主を hit@3_any にする理由：HD ではどの持ち主も同じ根拠を持ち，ラベルはデータセットが 1 つを割り当てただけなので，「根拠を持つ受信箱を見つけたか」が問いに合う．hit@3_label は既存の集合（H3 の 0.9407）と同じ定義の比べる値として併記する．
+2. **選択**：V2 が選んだ候補の受信箱が bank・D(q) の要素・それ以外のどれかの割合と，その区分ごとの正答率．
+3. **根拠の取得**：P は全候補の文脈（15 通）と選んだ候補の文脈（5 通）に E(q) の要素が入る割合．C* は上位 5 通に E(q) の要素が入る割合と，入った写しの数（0・1・2 以上）の分布．
+4. **正答率**：P（V2）と C* の 3 回の平均，差 P − C*（2 段のブートストラップと解析的な区間．`rerun_variance` の既定の回数・種．解析的な区間は Iteration 59 と同じく df > 1e6 で Z_975 に替え `analytic_note` に残す），3 回の多数決の McNemar の正確検定（記述）．R3′ − C* を併記．
+5. **併記（運用ルール 18 に倣う．採用の判定ではない）**：CRAG 式の得点（λ ＝ 1）と P − C* の得点の差，露出 E_any（中央は構成上 1）．
+6. **比べる値（記述）**：重複の無い H3（E3 の既存の値．P-rrf V2 − C* ＝ −0.0125，hit@3 0.9407）と，H3 を HD と同じ受信箱に絞った値．HD − H3 の差の差（P − C*・hit@3_label）の参考の区間を，問の単位と受信箱の単位（Iteration 59 の学び）の両方の百分位ブートストラップ（10,000 回・種 12．各集合の中で独立に復元抽出）で出し，「0 を含むか」だけを書く．判定しない．
+
+### ゲート（どれかが通らなければ実機または集計の前に止まり，原因を記録する）
+
+- **G-T（互換）**：`mise run check`．既存の試験は変更なしで通る．新しい試験：HD の選び方（受信箱あたり最大 20 問・種 12 で同じ結果・既存の全ての質問ファイルと qid が重ならない・全ての問の正解のメールが S_dup にある），D(q) の計算（小さな手作りの例で，閾値の境目・同じ受信箱の写しを D に入れないこと）．
+- **G-DSET（除外の集合の一致）**：S_dup の数と，EQ0 の `v3_duplicate_paths.json`（2,250 通）との一致を記録する．集合の Jaccard ≥ 0.95 なら進む．下回れば止める（除外の定義が 2 つあることになり，「除外した問」が決まらないため）．
+- **G-HD-N（数）**：S_dup の test の質問の総数（EQ0 と同じなら 2,722），HD の問の数と受信箱の数を `dup_questions_summary.json` に書く．HD は 800〜2,820 問の範囲（範囲外なら止めて原因を記録）．
+- **G-DISJ（重なり）**：HD の qid と正解のメールの path が，既存の全ての質問・gold（test・dev・train・holdout〜holdout4）と重ならない（既存の質問の正解のメールは S_dup に無いことの確かめ）．
+- **G-HOLD（持ち主の集合）**：全ての問で |D(q)| ≥ 1（g は S_dup にあるので構成上 1 以上）．0 の問があれば止める（D(q) の計算が S_dup の定義とずれている）．
+- **G0（取得の決定性）**：P の 3 回で候補の受信箱の集合と文脈の doc ID の一致 ≥ 0.999，C* の 3 回で上位 5 通の一致 ≥ 0.999．
+- **G3（失敗）**：流し直しの後の各実行の失敗 ≤ 1%．超えた実行は除かず，全ての腕で成功し判定の付いた問に絞り，その数を記録する．
+- **G-QID**：組は qid で作り，重複した行は qid ごとに最後の行．
+- **G-DRIFT（判定の時点．記述）**：H3 の E3 の採点（2026-12-20）と今回の採点の時点が違うので，H3 の P-rrf r1 の最終回答から無作為の 200 問（種 12）を今回の採点の段で採点し直し，E3 の判定との一致率を記録する．≥ 0.97 でなければ食い違いの向きを書き，H3 と比べる値（出すもの 6.）に「時点の違いを含む」と添える（止めない）．
+
+### 固定する構成
+
+P2P の主構成（d0010 §2.1．E3 の P-rrf と同じ：`bm25_probe` D ＝ 24・`bm25_weight` 2・`owner_score: fused_max`・`owner_answer`・`owner_m` 3・`aggregate: max_score`・`save_candidates: true`・`fusion: rrf`・`inbox_context: rrf`・`k_context` 5・llama3.1:8b・温度 0・種 12・`http_pool: per_node`・`parallel: 30`・質問者 wafl-ctrl5・30 台），V2 の選択器（`results/d0009_b3_verify/answer_verifier_selector.json`．学習し直さない），中央 C*（E3 で dev から選んだ BM25 の上位 5 通），判定モデル qwen3:8b，検証の LLM gemma4-12b-it-qat．公開情報の防御（A2 の S_sel）と TLS（F2）は入れない（既定 `plain`）．`config.yaml` は実行の後に `git checkout -- config.yaml` で戻す．
+
+### 実機と運用
+
+- 制御点 wafl-ctrl5（CPU のみ）で HD の質問・gold を作り（raw の parquet が制御点にある），クエリ埋め込みは wafl500〜509 の 1 台の GPU（運用ルール 8・14．nvidia-smi で空きを確かめ，使用状況を記録）．gpu4 と wafl-ctrl5 の GPU は使わない．
+- 実機の前に既定の構成（`plain`）で `mise run deploy` を最後まで流してヘルスチェックの通過を確かめる（運用ルール 22．B173 (6) (v)）．deploy で `config.yaml` が変われば終了後に戻す．
+- 各実行の前後に専門家 20 台の load と `runner` の有無を記録する．正答率の記述なので，メモリや CPU の不足で失敗が出るときだけ範囲内で止める（運用ルール 21）．
+- 熱：E3 と同じく各腕の前に 10 台の温度を記録する（熱の減速は実行を無効にしない）．
+
+### 期待効果
+
+d0010 C1 の「EnronQA の中で一般性を点検する」のうち，主評価から除いていた 3.0% の問（根拠が複数の受信箱にある）での P2P と中央の振る舞いを区間付きで記述し，報告書で「除外した問でも代償の向きは同じか」「重複の持ち主がいると持ち主の特定はどう変わるか」を書けるようにする．d0010 C1 の 1.〜3. が揃い，C1 を閉じられる．
+
+### 成功条件（記述の完了の条件．構成の採否は無い）
+
+1. ゲート G-T・G-DSET・G-HD-N・G-DISJ・G-HOLD・G0・G3・G-QID を全て通る（G-DRIFT は記述）．
+2. HD で出すもの 1.〜5. の全ての値（hit@3_any・hit@3_label・選択の区分・根拠の取得・P と C* の正答率と差の 2 段の 95% 区間・CRAG 式・E_any）が `c1_dup_evidence.json` と `analysis_report.md` に埋まる．
+3. HD − H3 の差の差（P − C*・hit@3_label）の参考の区間を問の単位と受信箱の単位の両方で出し，「0 を含むか」だけを書く．0 を含むときは「この大きさの集合では見分けられない（見込みの検出の幅 約 0.03）」と書き，「違いが無い」とは書かない．仮説 P1〜P4 の向きが合うかを書く．
+4. 「複数の持ち主にまたがる情報の統合ではない（根拠の重複である）」を全ての報告に明記する．
+5. 限界を書く：HD は受信箱あたり最大 20 問で全 2,722 問ではない（大きい受信箱の問の一部だけ），HD の問は「ほぼ同じメール」の定義（語の集合の Jaccard ≥ 0.9）に依る，P-bm25 腕と oracle は流していない，V2 はオフラインの当てはめ（運用ルール 11），H3 との比較は質問集合と採点の時点が違う（G-DRIFT），受信箱の性質との交絡（因果は言わない）．
+
 ## Iteration 59: 受信箱の大きさ別に，正答率と持ち主の特定の差を記述する
 
 **位置づけ**：Iteration 58 の評価（backlog B171 [auto-decided]）が d0010 F2 を閉じ，levers の d0010 節の順 13 `d0010.C1_enronqa_internal` の値 `inbox_size` を次に決めた．d0010 C1 の 1.（受信箱の大きさ別．メール数の 4 分位）に当たる，既存の results の再集計（運用ルール 13）で，**判定の無い記述**である．単一レバー原則により値 `inbox_size` だけを扱い，値 `duplicated_evidence`（C1 の 3.）は次の Iteration に回す（B171 (4) (iv)）．d0010 C1 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B172 [auto-decided]．この節が事前登録である．rc-executor は，集計の結果を開く前に，`results/d0010_c1_inbox_size/inbox_quartiles.json`（下の境界と受信箱の割り当て）と集計のスクリプトをこの節と同じ commit に入れて push する．
