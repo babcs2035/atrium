@@ -26,7 +26,7 @@
 - 根拠: §G.1 の順に従う．D3 の扱い（B165）は F2 の実施と独立で，F2 の結果を変えない．
 - 要レビュー（可逆）: (a) B165 の答えが「C* の欠けたセルを測り直す」なら，F2 の後（または前）に D3 の追加の測定のイテレーションを入れる．(b) F2 は自己署名の証明書と追加だけの設定キーで，`config.yaml` の既定は変えない．鍵や証明書は repo に入れない．
 
-## B165 [needs-human 2026-12-21] d0010 D3（Iteration 56）を完了とみなすか：G-NET の相対の閾値が C* の小さな通信量で落ち，C* の p ＝ 1・60 が有効 1 ラウンド
+## B165 [human-decided 2026-12-21] d0010 D3（Iteration 56）を完了とみなすか：G-NET の相対の閾値が C* の小さな通信量で落ち，C* の p ＝ 1・60 が有効 1 ラウンド
 - 状況: 事前登録の完了の条件（8 セルの全てで有効なラウンド 2 以上）を，C* の p ＝ 1（有効は r2 だけ）と p ＝ 60（同）が満たさない．原因は G-NET（全ホストの Σtx と Σrx の差 ≤ 10%）の不通過（C* の 5 実行で 10.1〜22.4%）．rc-evaluator が `c1_r1` の 31 台の NIC の記録を台ごとに見た結果，C* の組織の中の通信は 1 実行約 6.4 MB と小さく，仕事に関係しない外との通信（31 台の合計で約 40 KB/秒）の空きと実行の区間の速さのずれ（1 台あたり約 0.05 KB/秒）で Σrx が 1〜2 MB 動くことが原因（仕事の無い CPU の専門家 20 台の rx も増えていた）．通信の取り逃しではない．P の 12 実行は差 2.5% 以下．C* の B_q は通った 7 実行で 11.6〜12.8 KB/問，落ちた 5 実行で 12.2〜14.0 KB/問．
 - 元の判定（`results/d0010_d3_load/verdict.json`．消さない）: 完了にしない．事後の感度（`results/d0010_d3_load/verdict_revised/`．G-NET を有効性に使わない）: 8 セル全て 3 ラウンドで完了の条件を満たし，予測は P2・P4・P5・P6 一致，P1（通信量の比 3〜10 倍．実際は 41〜50 倍）・P3（中央への CPU の集中）は外れ．P1・P3 の外れは元の判定の有効な実行だけでも同じ．
 - 研究の結論の確定に当たるので自分で決めない．Slack で @mention する（skill 本体が行う）．
@@ -35,7 +35,8 @@
   - A2 新しいイテレーションで C* の p ＝ 1・60 だけを測り直す（組織の中の宛先だけを数える計数，または空きの基準を前後 2 回にし，ゲートの規則を事前登録し直す）．メリット：事前登録の規則で完了にできる．デメリット：実機 1〜2 時間と GPU の PC の使用．P と同じ時間帯の交互の試行ではなくなる．
   - A3 未完了のまま記録し，D3 を閉じる（結果は記述として引くが「完了」とは書かない）．メリット：追加の作業なし．デメリット：報告書で D3 の数値を引くときに限定が付く．
 - それまでの扱い: 次のレバーは F2（B166）へ進める．d0010 の §G.1 の表と config の note は「測定は終了・完了の条件は満たさない」と書いた．
-- オーケストレータの待機の状態（2026-12-21）: Slack で @mention 済み（Iteration 56 のスレッド）．state.json は iteration 57・phase research・status blocked．watchdog が返信を中継できるよう，`iteration_thread_ts` は Iteration 56 のスレッドのままにしてある．人間の返信（`[Slack 返信]`）を受けたら，この B165 に `[human-decided]` を追記し，A2 なら B165 の測り直しを Iteration 57 の前に入れる．続行するときは `iteration_thread_ts` を null に，`notion_toggle_created` を false にしてから（後者は既に false），status を running に戻して Iteration 57 のフェーズ 1 を始める．
+- 人間の回答（2026-12-21．Slack のスレッドの返信「1」）: A1．`verdict_revised` を D3 の結果として受け入れ，完了（記述）とした．docs/d0010 の D3 節と §G.1 の表，config の note を「完了」へ直し，元の判定が未完了であることの併記を残した．続行して Iteration 57（F2）を始める．
+- オーケストレータの待機の状態（2026-12-21．回答の前の記録）: Slack で @mention 済み（Iteration 56 のスレッド）．state.json は iteration 57・phase research・status blocked．watchdog が返信を中継できるよう，`iteration_thread_ts` は Iteration 56 のスレッドのままにしてある．人間の返信（`[Slack 返信]`）を受けたら，この B165 に `[human-decided]` を追記し，A2 なら B165 の測り直しを Iteration 57 の前に入れる．続行するときは `iteration_thread_ts` を null に，`notion_toggle_created` を false にしてから（後者は既に false），status を running に戻して Iteration 57 のフェーズ 1 を始める．
 
 ## B164 [auto-decided 2026-12-21] Iteration 56 の d3_chain.sh が p1_r2 の deploy 直後に停止したため，事前登録の順序のまま続きから再開する
 - 状況: chain.log の最終行は 10:30:16 の `d0010_d3_p1_r2 deployed (p)`．チェーンと requester のプロセスが消えていた．wafl500（11:00）と wafl508（10:59）が再起動していた（原因は未確認）．r1 の 8 実行と r2 の C 側 4 実行は完了．r2 の P 側と r3 は未実行．p1_r2 は 1 問も流れていない．

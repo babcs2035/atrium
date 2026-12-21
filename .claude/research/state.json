@@ -3,13 +3,13 @@
   "iteration": 57,
   "iteration_name": "通信を TLS にし，要求ごとの認証を加えた費用を測る",
   "phase": "research",
-  "status": "blocked",
+  "status": "running",
   "current_lever": null,
   "experiment_dir": null,
   "experiment_deadline": null,
   "updated_at": 1797797559,
   "last_slack_ts": "1797833552.699889",
-  "iteration_thread_ts": "1797793382.558199",
+  "iteration_thread_ts": null,
   "notion_toggle_created": false,
   "last_commit": "f1ea181"
 }

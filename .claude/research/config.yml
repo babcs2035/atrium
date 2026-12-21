@@ -632,7 +632,8 @@ levers:
             測定の終了：Iteration 56（2026-12-21．事前登録の判定は完了の条件を満たさない：C の p = 1・p = 60 の有効ラウンドが 1．G-NET（Σtx と Σrx の差 10%）が C の 5 実行で不通過で，
             原因は C の小さな通信量（1 実行約 6.4 MB）に対する外との通信の揺れ）．results/d0010_d3_load/（verdict.json・load.json・per_host.json・analysis_report.md），
             事後の感度（G-NET を有効性に使わない）は results/d0010_d3_load/verdict_revised/ で 8 セル全て 3 ラウンド．X（問/秒．p = 1・8・30・60）P 0.269・0.857・1.136・1.171，C* 0.465・3.184・3.863・3.883．
-            B_q P 約 576 KB/問・C* 約 12 KB/問（41〜50 倍．予測 P1 の 3〜10 倍は外れ）．完了とみなすか・C の欠けたセルを測り直すかは人間の判断（backlog B165 [needs-human]）．
+            B_q P 約 576 KB/問・C* 約 12 KB/問（41〜50 倍．予測 P1 の 3〜10 倍は外れ）．完了とみなすか・C の欠けたセルを測り直すかは人間の判断（backlog B165）で，
+            2026-12-21 に A1（verdict_revised を結果として受け入れて完了とする．元の判定が未完了であることを併記する）と決まった．このレバーの値は全て閉じた．
             次は d0010.F2_tls_auth_cost（backlog B166）"}
   - {name: d0010.F2_tls_auth_cost, values: [tls, tls_token],
      note: "d0010 F2（中．実機）．質問者とノード・委託先の間を TLS にし，要求ごとの署名付きトークンを加えた費用（待ち時間・処理量・CPU）．追加だけの設定キー"}
