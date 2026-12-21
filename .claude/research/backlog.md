@@ -35,6 +35,7 @@
   - A2 新しいイテレーションで C* の p ＝ 1・60 だけを測り直す（組織の中の宛先だけを数える計数，または空きの基準を前後 2 回にし，ゲートの規則を事前登録し直す）．メリット：事前登録の規則で完了にできる．デメリット：実機 1〜2 時間と GPU の PC の使用．P と同じ時間帯の交互の試行ではなくなる．
   - A3 未完了のまま記録し，D3 を閉じる（結果は記述として引くが「完了」とは書かない）．メリット：追加の作業なし．デメリット：報告書で D3 の数値を引くときに限定が付く．
 - それまでの扱い: 次のレバーは F2（B166）へ進める．d0010 の §G.1 の表と config の note は「測定は終了・完了の条件は満たさない」と書いた．
+- オーケストレータの待機の状態（2026-12-21）: Slack で @mention 済み（Iteration 56 のスレッド）．state.json は iteration 57・phase research・status blocked．watchdog が返信を中継できるよう，`iteration_thread_ts` は Iteration 56 のスレッドのままにしてある．人間の返信（`[Slack 返信]`）を受けたら，この B165 に `[human-decided]` を追記し，A2 なら B165 の測り直しを Iteration 57 の前に入れる．続行するときは `iteration_thread_ts` を null に，`notion_toggle_created` を false にしてから（後者は既に false），status を running に戻して Iteration 57 のフェーズ 1 を始める．
 
 ## B164 [auto-decided 2026-12-21] Iteration 56 の d3_chain.sh が p1_r2 の deploy 直後に停止したため，事前登録の順序のまま続きから再開する
 - 状況: chain.log の最終行は 10:30:16 の `d0010_d3_p1_r2 deployed (p)`．チェーンと requester のプロセスが消えていた．wafl500（11:00）と wafl508（10:59）が再起動していた（原因は未確認）．r1 の 8 実行と r2 の C 側 4 実行は完了．r2 の P 側と r3 は未実行．p1_r2 は 1 問も流れていない．

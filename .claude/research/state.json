@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 56,
-  "iteration_name": "同時の質問の数を変えて，PC ごとの負荷と通信量を測る",
-  "phase": "evaluate",
-  "status": "running",
-  "current_lever": "d0010.D3_per_node_load=parallel_1_8_30_60（experiment.parallel を {1, 8, 30, 60}．P〔A6 の P の形〕と C*〔E3 の rb〕を H4 の 524 問で 3 ラウンド交互に流し，31 台の CPU・GPU・NIC・要求を 1 秒ごとに記録）",
-  "experiment_dir": "results/d0010_d3_load",
-  "experiment_deadline": 1797871359,
+  "iteration": 57,
+  "iteration_name": "通信を TLS にし，要求ごとの認証を加えた費用を測る",
+  "phase": "research",
+  "status": "blocked",
+  "current_lever": null,
+  "experiment_dir": null,
+  "experiment_deadline": null,
   "updated_at": 1797797559,
-  "last_slack_ts": "1797792879.378719",
+  "last_slack_ts": "1797833552.699889",
   "iteration_thread_ts": "1797793382.558199",
-  "notion_toggle_created": true,
-  "last_commit": "481b4fa"
+  "notion_toggle_created": false,
+  "last_commit": "f1ea181"
 }
