@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import resource
+import ssl
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -56,6 +57,7 @@ from atrium.routing import (
     with_card_embeddings,
 )
 from atrium.routing.central import CentralIndex
+from atrium.tls import client_ssl_context
 
 logger = logging.getLogger(__name__)
 
@@ -93,23 +95,32 @@ def read_image_git_head() -> str:
 
 
 def build_http_client(
-    http_pool: HttpPool, placement: Placement, keepalive_expiry_s: float | None = 5.0
+    http_pool: HttpPool,
+    placement: Placement,
+    keepalive_expiry_s: float | None = 5.0,
+    ssl_context: ssl.SSLContext | None = None,
 ) -> httpx.AsyncClient:
     """質問者の HTTP クライアントを作る．池の持ち方だけを変え，要求の内容と宛先は変えない．
 
     keepalive_expiry_s は待機中の接続を捨てるまでの秒数（既定 5.0 は httpx の既定と同じ）．ノード（uvicorn）が待機中の接続を
     閉じる 5 秒と同じなので，同じ時刻に作った接続の束が閉じた直後に再利用されて ReadError になる（p0007 C の freshness-run）．
     その測定では 5 秒より短くして，閉じられる前に質問者側で捨てる．
+
+    ssl_context は experiment.transport: tls のときの CA の SSLContext（atrium.tls.client_ssl_context）．None は httpx の既定
+    （従来の挙動）．mounts の transport は client の verify を引き継がないので，per_node では各 transport へ同じ値を渡す．
     """
+    verify: ssl.SSLContext | bool = True if ssl_context is None else ssl_context
     if http_pool == "shared":
         return httpx.AsyncClient(
             limits=httpx.Limits(
                 max_connections=MAX_CONNECTIONS, keepalive_expiry=keepalive_expiry_s
-            )
+            ),
+            verify=verify,
         )
     if http_pool == "shared_unlimited":
         return httpx.AsyncClient(
-            limits=httpx.Limits(max_connections=None, keepalive_expiry=keepalive_expiry_s)
+            limits=httpx.Limits(max_connections=None, keepalive_expiry=keepalive_expiry_s),
+            verify=verify,
         )
     # per_node：origin（scheme・host・port）ごとの mounts で別の AsyncHTTPTransport（別の池）へ振り分ける．
     # mounts に無い宛先（質問者の Ollama など）は既定の池（shared と同じ上限）に行く
@@ -117,7 +128,8 @@ def build_http_client(
         origin: httpx.AsyncHTTPTransport(
             limits=httpx.Limits(
                 max_connections=MAX_CONNECTIONS_PER_NODE, keepalive_expiry=keepalive_expiry_s
-            )
+            ),
+            verify=verify,
         )
         for origin in {
             str(httpx.URL(node.url).copy_with(path="/")).rstrip("/") for node in placement.nodes
@@ -126,6 +138,7 @@ def build_http_client(
     return httpx.AsyncClient(
         limits=httpx.Limits(max_connections=MAX_CONNECTIONS, keepalive_expiry=keepalive_expiry_s),
         mounts=mounts,
+        verify=verify,
     )
 
 
@@ -349,7 +362,9 @@ async def run_experiment(
     # httpx の部品を作る前に置く（質問者の経路の import の探索を省く．spawn の子は requester_procs が自分で置く）
     sniffio_installed = apply_sniffio_lookup(cfg.experiment.sniffio_lookup)
     httpcore_version = apply_pool_assign(cfg.experiment.pool_assign)
-    async with build_http_client(cfg.experiment.http_pool, placement) as client:
+    async with build_http_client(
+        cfg.experiment.http_pool, placement, ssl_context=client_ssl_context(cfg)
+    ) as client:
         requester, sources, discovery_s = await build_requester(
             cfg, data_dir, placement, client, ollama_url
         )

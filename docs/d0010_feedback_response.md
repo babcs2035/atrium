@@ -326,6 +326,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 方法：質問者とノード・委託先の間の HTTP を TLS にし（自己署名の証明書．追加だけの設定キー），要求ごとの認証（署名付きのトークン）を加えた場合と加えない場合を，d0009 A6 の手順（同じ時間帯に交互，parallel 30）で比べる．
 - 測るもの：待ち時間（p50・p95），処理量，CPU 使用率の増分．
 - 費用：1〜2 日．
+- 着手：Iteration 57（事前登録は journal の Iteration 57）．値 `tls` だけを動かす（`tls_token` は次の Iteration）．追加だけの設定キー `experiment.transport: plain | tls`（既定 `plain`）で，質問者 → ノード・ノード → 委託先・質問者 → GPU の PC（中央 C*）の HTTP を TLS（私設の CA の ECDSA P-256 の証明書．サーバの認証だけ）にする．P（D3 の P の形）の p ＝ 1・30，取得だけの R（p ＝ 30．H4 の全 2,586 問），中央 C*（p ＝ 30）を `plain` と `tls` で 3 ラウンド交互に流す（`random.Random(57)`）．主の判定は同じラウンドの組の比（処理量 ±5%）と p ＝ 1 の e2e の増分（5% 未満か）．CPU は container の cgroup，通信量は container の網だけで数え（D3 の G-NET の学び），要求の本文の大きさを道ごとに記録する．
 
 ---
 
@@ -349,7 +350,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 9 | d0010 B2 | `d0010.B2_answerability_check` | オフラインの再生 | 完了．abstain（Iteration 52．`results/d0010_b2_answerability/`．不採用：δ を超えて正答を失う），feature（Iteration 53．`results/d0010_b2_feature/`．不採用：dev のゲートを通らない） |
 | 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 完了．random_train（Iteration 54．`results/d0010_a3_extraction/`．E(5,925) P2P 0.554・中央 C* 0.270，M ＝ 50 で 0.084），query_sampling（Iteration 55．`results/d0010_a3_qs/`．E(5,925) P2P 0.487・中央 C* 0.200，M ＝ 50 で上界 0.102・中央 0.070） |
 | 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 完了（Iteration 56．`results/d0010_d3_load/`．元の判定は C* の p ＝ 1・60 が G-NET で有効 1 ラウンドのため未完了．事後の感度 `verdict_revised/` は全セル 3 ラウンドで，人間の判断 B165 A1 により 2026-12-21 に完了とした．引くときは元の判定を併記） |
-| 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | 未着手 |
+| 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | 着手（Iteration 57．値 `tls`） |
 | 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | 未着手 |
 | 14 | d0010 D1 | `d0010.D1_scale_emulation` | 実機 | 未着手 |
 | 15 | d0010 B3 | `d0010.B3_calibration` | 再集計 | 未着手 |

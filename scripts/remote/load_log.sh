@@ -7,7 +7,13 @@
 #   bash scripts/remote/load_log.sh access <out_name> <since_epoch> <until_epoch> <expert_host>...
 # start は各ホストの $REMOTE_DIR/load/<out_name>/sampler.{sh,pid,csv} へ記録を始める（運用ルール 15：記録は REMOTE_DIR の下だけに置く）．
 # CSV の先頭の `# nics=` の行は合計した物理 NIC の名前（/sys/class/net/<if>/device があるもの）．列は次のとおり
-#   ts,cpu_busy,cpu_total,n_cpu,loadavg1,rx_bytes,tx_bytes,gpu_util,gpu_mem_mib,gpu_power_w,gpu_temp_c,sw_thermal,hw_slowdown
+#   ts,cpu_busy,cpu_total,n_cpu,loadavg1,rx_bytes,tx_bytes,gpu_util,gpu_mem_mib,gpu_power_w,gpu_temp_c,sw_thermal,hw_slowdown,tcp_active_opens,tcp_passive_opens
+# 末尾の 2 列（d0010 F2 で追加）は /proc/net/snmp の Tcp の ActiveOpens・PassiveOpens の累計（ホスト全体．接続を開いた回数）．
+# 同じ記録のディレクトリの containers.csv（d0010 F2 で追加）は，名前が atrium- で始まる container ごとの 1 秒ごとの行
+#   ts,name,cgroup_usage_usec,eth0_rx_bytes,eth0_tx_bytes,tcp_active_opens,tcp_passive_opens,tcp_out_segs,tcp_retrans_segs
+# （cgroup v2 の cpu.stat の usage_usec の累計と，container の網の名前空間の /proc/<pid>/net/dev の eth0 と /proc/<pid>/net/snmp の Tcp の累計．root は要らない．
+# 接続を開いた回数は container の網の名前空間のものを使う（ホストの /proc/net/snmp は container の接続を数えない）．
+# container の集合は 5 秒ごとに docker ps で引き直す．実行の途中で起動する質問者の container は，起動からの累計がそのまま最初の標本になる）．
 # cpu_busy・cpu_total は /proc/stat の先頭行の累計（jiffies．atrium.cpu_stat.parse_proc_stat と同じ定義），rx・tx は物理 NIC の合計の累計．
 # GPU の無いホストでは gpu_* の列が空欄．GPU の温度が 83 度以上になったら記録のディレクトリに HOT のファイルを置く（熱の確かめ．d3_chain.sh）．
 # access は専門家ノードの container（atrium-node-1）の uvicorn のアクセスの記録と，GPU の PC の Ollama（atrium-ollama-1）の GIN の記録から，
@@ -37,7 +43,7 @@ LOCAL_LOAD_DIR="results/$OUT/load"
 SAMPLER_SCRIPT='
 dir=$1; interval=$2
 mkdir -p "$dir"
-rm -f "$dir/HOT"
+rm -f "$dir/HOT" "$dir/containers.csv"
 if [ -f "$dir/sampler.pid" ]; then kill "$(cat "$dir/sampler.pid")" 2> /dev/null || true; fi
 cat > "$dir/sampler.sh" <<"EOS"
 interval=$1
@@ -50,6 +56,36 @@ for d in /sys/class/net/*; do
   [ -e "$d/device" ] && nics="$nics $n"
 done
 n_cpu=$(nproc --all)
+# container ごとの記録（containers.csv．d0010 F2）．集合は REFRESH_EVERY 回ごとに引き直す
+REFRESH_EVERY=5
+ctr_ids=(); ctr_names=(); ctr_pids=()
+tick=0
+refresh_containers() {
+  local id name pid
+  ctr_ids=(); ctr_names=(); ctr_pids=()
+  while read -r id name; do
+    pid=$(docker inspect -f "{{.State.Pid}}" "$id" 2> /dev/null) || continue
+    ctr_ids+=("$id"); ctr_names+=("$name"); ctr_pids+=("$pid")
+  done < <(docker ps --no-trunc --filter name=atrium- --format "{{.ID}} {{.Names}}" 2> /dev/null)
+}
+sample_containers() {
+  local ts=$1 i k v usec ifn rx tx act pas osegs retr x y z w line out="" nl
+  printf -v nl "\n"
+  for i in "${!ctr_ids[@]}"; do
+    usec=""; rx=""; tx=""; act=""; pas=""; osegs=""; retr=""
+    while read -r k v; do
+      if [ "$k" = usage_usec ]; then usec=$v; break; fi
+    done < "/sys/fs/cgroup/system.slice/docker-${ctr_ids[$i]}.scope/cpu.stat" 2> /dev/null
+    while read -r line; do
+      case "$line" in *eth0:*) IFS=": " read -r ifn rx _ _ _ _ _ _ _ tx _ <<< "$line"; break ;; esac
+    done < "/proc/${ctr_pids[$i]}/net/dev" 2> /dev/null
+    while read -r k _ _ _ _ x y _ _ _ _ z w _; do
+      if [ "$k" = "Tcp:" ]; then act=$x; pas=$y; osegs=$z; retr=$w; fi
+    done < "/proc/${ctr_pids[$i]}/net/snmp" 2> /dev/null
+    out+="$ts,${ctr_names[$i]},$usec,$rx,$tx,$act,$pas,$osegs,$retr$nl"
+  done
+  printf "%s" "$out" >> "$dir/containers.csv"
+}
 gpu_ok=0
 command -v nvidia-smi > /dev/null 2>&1 && nvidia-smi -L > /dev/null 2>&1 && gpu_ok=1
 echo "# nics=${nics# }"
@@ -64,7 +100,15 @@ while :; do
   if [ "$gpu_ok" = 1 ]; then
     g=$(nvidia-smi --query-gpu=utilization.gpu,memory.used,power.draw,temperature.gpu,clocks_event_reasons.sw_thermal_slowdown,clocks_event_reasons.hw_slowdown --format=csv,noheader,nounits 2> /dev/null | head -n 1 | tr -d " ")
   fi
-  echo "$EPOCHREALTIME,$busy,$total,$n_cpu,$l1,$net,$g"
+  tcp=","
+  while read -r k _ _ _ _ a p _; do
+    if [ "$k" = "Tcp:" ]; then tcp="$a,$p"; fi
+  done < /proc/net/snmp
+  ts=$EPOCHREALTIME
+  echo "$ts,$busy,$total,$n_cpu,$l1,$net,$g,$tcp"
+  if [ $((tick % REFRESH_EVERY)) -eq 0 ]; then refresh_containers; fi
+  tick=$((tick + 1))
+  sample_containers "$ts"
   # GPU の温度が HOT_C 度以上になったら印のファイル HOT を置く（ホストの中だけで見る．実行中に温度を ssh で問い合わせると，その通信が測る NIC に載るため．d3_chain.sh が接続を 1 本張って待つ）
   IFS=, read -r _ _ _ temp _ <<< "$g"
   if [[ "$temp" =~ ^[0-9]+$ ]] && [ "$temp" -ge "$HOT_C" ]; then touch "$dir/HOT"; fi
@@ -93,6 +137,8 @@ stop_host() {
   nssh "$host" "[ -f $REMOTE_LOAD_DIR/sampler.pid ] && kill \$(cat $REMOTE_LOAD_DIR/sampler.pid) 2> /dev/null; true"
   if nssh "$host" "[ -f $REMOTE_LOAD_DIR/sampler.csv ]"; then
     nrsync -a "$(ssh_dest "$host"):$REMOTE_LOAD_DIR/sampler.csv" "$LOCAL_LOAD_DIR/$host.csv"
+    # container ごとの記録（d0010 F2．無ければ飛ばす）
+    nrsync -a "$(ssh_dest "$host"):$REMOTE_LOAD_DIR/containers.csv" "$LOCAL_LOAD_DIR/$host.containers.csv" 2> /dev/null || true
   else
     log "$host: no load record"
     return 1

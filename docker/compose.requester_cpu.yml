@@ -18,3 +18,5 @@ services:
       - ./data:/data:ro
       - ./results:/app/results
       - ./hf-cache:/cache/huggingface
+      # experiment.transport: tls のときだけ埋まる（CA の証明書．既定は空の行）
+      ${NODE_TLS_MOUNT}

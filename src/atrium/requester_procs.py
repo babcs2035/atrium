@@ -297,9 +297,12 @@ async def _run_worker(
     """自分の質問者を用意し，親の合図を待ってから，割り当てられた問を流す．"""
     # atrium.experiment はこのモジュールを読み込むので，循環を避けて子の中で読み込む
     from atrium.experiment import build_http_client, build_requester
+    from atrium.tls import client_ssl_context
 
     placement = read_placement(placement_path)
-    async with build_http_client(cfg.experiment.http_pool, placement) as client:
+    async with build_http_client(
+        cfg.experiment.http_pool, placement, ssl_context=client_ssl_context(cfg)
+    ) as client:
         requester, _, _ = await build_requester(cfg, data_dir, placement, client, ollama_url)
         ready.put(index)
         await asyncio.to_thread(start.wait)

@@ -32,8 +32,11 @@ def compose_values(
         "HOST_UID": str(uid),
         "HOST_GID": str(gid),
     }
+    # d0010 F2：transport: tls のときだけ，deploy が配った ./tls（CA の証明書．ノードは自分の証明書と鍵も）を /tls へ読み取り専用で mount する
+    tls_mount = "- ./tls:/tls:ro" if cfg.experiment.transport == "tls" else ""
     if role in ("requester", "requester_cpu", "requester_extra", "requester_llm"):
         values["REQUESTER_NUM_PARALLEL"] = str(cfg.llm.requester_num_parallel)
+        values["NODE_TLS_MOUNT"] = tls_mount
         return values
     if not node_id or not shard_ids:
         raise ValueError("role=node requires node_id and shard_ids")
@@ -53,6 +56,7 @@ def compose_values(
         values["NODE_IMAGE"] = "atrium-node"
         values["NODE_HF_MOUNT"] = ""
         values["NODE_ENVIRONMENT"] = ""
+    values["NODE_TLS_MOUNT"] = tls_mount
     values.update(
         NODE_PORT=str(cfg.cluster.node_port),
         NODE_ID=node_id,

@@ -79,6 +79,7 @@ from atrium.manifest import (
     write_json_model,
 )
 from atrium.paths import dataset_paths
+from atrium.tls import url_scheme
 from atrium.verdict import BOOTSTRAP_SAMPLES, BOOTSTRAP_SEED, NON_INFERIORITY_MARGIN
 
 # verify-features の Ollama の既定の URL（gpu4 の判定の container．`--url` を省略したとき）
@@ -130,6 +131,7 @@ def cmd_config(args: argparse.Namespace, cfg: AtriumConfig) -> int:
 def cmd_plan(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     """シャードを専門家へ割り当てる．"""
     manifest = read_manifest(Path(args.manifest))
+    scheme = url_scheme(cfg)
     if manifest.dataset == "enronqa":
         placement = plan_placement_balanced(
             manifest,
@@ -137,9 +139,12 @@ def cmd_plan(args: argparse.Namespace, cfg: AtriumConfig) -> int:
             cfg.cluster.node_port,
             cfg.experiment.seed,
             args.gpu_hosts,
+            scheme,
         )
     else:
-        placement = plan_placement(manifest, cfg.cluster.expert_hosts(), cfg.cluster.node_port)
+        placement = plan_placement(
+            manifest, cfg.cluster.expert_hosts(), cfg.cluster.node_port, scheme
+        )
     write_json_model(Path(args.out), placement)
     if args.tsv:
         for node in placement.nodes:

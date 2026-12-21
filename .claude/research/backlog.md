@@ -17,6 +17,17 @@
 
 ---
 
+## B167 [auto-decided 2026-12-21] Iteration 57（d0010 F2・値 tls）の事前登録で，値の順・設定キー・証明書・比べる条件・ゲートを自動で決めた
+- 状況: Iteration 57 の phase 1．B166 (3) の申し送り (i)〜(iii) と Iteration 56 の G-NET の学びを入れて，F2 の形を事前登録で決める必要があった．
+- 自動選択:
+  (1) **値の順**：`tls` を先，`tls_token` を次の Iteration（`tls` の上に足し，`tls` 対 `tls_token` で比べる）．
+  (2) **キー**：`experiment.transport: plain | tls`（既定 `plain`）．質問者 → ノード・ノード → 委託先・質問者 → GPU の PC の 3 本を HTTPS にし，同じホストの Ollama は変えない．
+  (3) **証明書**：制御点の `REMOTE_DIR/tls/` で `openssl` により私設の CA と 31 台の葉（ECDSA P-256．SAN は IP．30 日）を作り，deploy が各ホストの `remote_dir/tls/` へ配る．repo と gpu4 には鍵を置かない．サーバの認証だけ（mTLS にしない）．検証は有効（`verify=False` は使わない）．
+  (4) **比べる条件**：P（D3 の P）p ＝ 1・30，取得だけの R（p ＝ 30．H4 の全 2,586 問．質問者の CPU が律速），中央 C*（p ＝ 30）× plain・tls × 3 ラウンド（`random.Random(57)`）．24 実行，約 6〜6.5 時間．
+  (5) **ゲートの範囲**：通信量のゲート G-CNET（container の網の閉じ．相対 2% ＋絶対 1 MB）が落ちても，処理量・待ち時間・CPU は無効にしない．通信量は container の網の名前空間の `eth0` だけで数え，CPU は container の cgroup で数える（root 不要）．
+- 根拠: (1) トークンは平文では盗まれて再送されうるので TLS の上で使う形が普通で，`tls` を先に測ると 2 つの費用を分けられる．(4) D3 で P・C は p ＝ 30 で生成が律速と分かり（B166 (ii)），TLS の CPU の費用が処理量に出る経路として R を足した．C を入れるのは運用ルール 17 の対称な比較．(5) は Iteration 56 の学び (i)(iii)．
+- 要レビュー（可逆）: (a) p ＝ 1 の e2e の増分は生成の揺れに埋もれうる（その場合は「決まらない」）．`probe_s` の差を記述で併記する．(b) TLS のセッションの再開を使わないので，接続を作り直す回数が多ければ握手の費用が上に出る（ActiveOpens を記録する）．(c) R の H4 の全 2,586 問でも 1 実行が 1〜2 分と短い見込み（推測）．揺れが 10% を超えたら次の測定で問を増やすか p を変えるかを考える．(d) 証明書は 30 日で切れる．`tls_token` の Iteration で切れていれば作り直す．
+
 ## B166 [auto-decided 2026-12-21] Iteration 56（d0010 D3）の後の次のレバーは `d0010.F2_tls_auth_cost` とし，Iteration 57 とする
 - 状況: Iteration 56 の phase 3．D3 は事前登録の完了の条件を満たさず，扱いは B165 [needs-human] に回した．研究サイクルを止めないため，次のレバーを決める必要がある．
 - 自動選択:

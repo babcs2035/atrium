@@ -636,7 +636,9 @@ levers:
             2026-12-21 に A1（verdict_revised を結果として受け入れて完了とする．元の判定が未完了であることを併記する）と決まった．このレバーの値は全て閉じた．
             次は d0010.F2_tls_auth_cost（backlog B166）"}
   - {name: d0010.F2_tls_auth_cost, values: [tls, tls_token],
-     note: "d0010 F2（中．実機）．質問者とノード・委託先の間を TLS にし，要求ごとの署名付きトークンを加えた費用（待ち時間・処理量・CPU）．追加だけの設定キー"}
+     note: "d0010 F2（中．実機）．質問者とノード・委託先の間を TLS にし，要求ごとの署名付きトークンを加えた費用（待ち時間・処理量・CPU）．追加だけの設定キー．
+            着手：Iteration 57（値 tls．事前登録は journal の Iteration 57．backlog B167）．キーは experiment.transport: plain〔既定〕| tls．
+            P（D3 の P）の p ＝ 1・30，取得だけの R（p ＝ 30），中央 C*（p ＝ 30）を plain・tls で 3 ラウンド交互（種 57）．tls_token は次の Iteration で tls の上に足す"}
   - {name: d0010.C1_enronqa_internal, values: [inbox_size, duplicated_evidence],
      note: "d0010 C1（中．再集計＋小さな実機）．受信箱の大きさ別の記述と，除外した 3.0% の問（根拠が複数の受信箱にある）を主構成と中央で流す記述．統合の質問ではないと明記"}
   - {name: d0010.D1_scale_emulation, values: [devices_15, devices_60, devices_150],

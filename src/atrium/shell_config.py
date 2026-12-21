@@ -64,6 +64,8 @@ def shell_variables(raw: dict[str, Any]) -> dict[str, str]:
         "REQUESTER_LIVE_EMBED": (
             "1" if raw["retrieval"]["query_embedding"].get("enronqa") == "live" else ""
         ),
+        # d0010 F2：ホストをまたぐ HTTP の通信路（plain / tls．省略は plain）
+        "TRANSPORT": exp.get("transport", "plain"),
         "KIND": exp["kind"],
         "DATASET": exp["dataset"],
         "ROUTING": exp["routing"],

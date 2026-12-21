@@ -141,7 +141,9 @@ def combine_centroids(n_docs: Sequence[int], centroids: Sequence[Sequence[float]
     return combined.astype(np.float32)
 
 
-def plan_placement(manifest: Manifest, hosts: Sequence[str], port: int) -> Placement:
+def plan_placement(
+    manifest: Manifest, hosts: Sequence[str], port: int, scheme: str = "http"
+) -> Placement:
     """シャードを専門家ホストへ先頭から 1 個ずつ割り当てる．ホストが足りなければ巡回して重ねる．"""
     if not hosts:
         raise ValueError("no expert hosts are configured")
@@ -150,14 +152,19 @@ def plan_placement(manifest: Manifest, hosts: Sequence[str], port: int) -> Place
         host = hosts[i % len(hosts)]
         assigned.setdefault(host, []).append(shard.shard_id)
     nodes = [
-        NodeAssignment(host=host, url=f"http://{host}:{port}", shard_ids=shard_ids)
+        NodeAssignment(host=host, url=f"{scheme}://{host}:{port}", shard_ids=shard_ids)
         for host, shard_ids in assigned.items()
     ]
     return Placement(dataset=manifest.dataset, nodes=nodes)
 
 
 def plan_placement_balanced(
-    manifest: Manifest, hosts: Sequence[str], port: int, seed: int, gpu_hosts: Sequence[str]
+    manifest: Manifest,
+    hosts: Sequence[str],
+    port: int,
+    seed: int,
+    gpu_hosts: Sequence[str],
+    scheme: str = "http",
 ) -> Placement:
     """シャードを全ホストに同じ数ずつ，文書数がおおよそ均等になるよう配る（EnronQA の 150 受信箱．p0004 §8.1）．
 
@@ -187,7 +194,7 @@ def plan_placement_balanced(
         per_gpu = -(-len(cpus) // len(gpus))
         delegate_of = {cpu: gpus[i // per_gpu] for i, cpu in enumerate(cpus)}
     nodes = [
-        NodeAssignment(host=h, url=f"http://{h}:{port}", shard_ids=sorted(assigned[h]))
+        NodeAssignment(host=h, url=f"{scheme}://{h}:{port}", shard_ids=sorted(assigned[h]))
         for h in hosts
         if assigned[h]
     ]

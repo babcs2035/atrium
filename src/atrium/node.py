@@ -76,6 +76,7 @@ from atrium.protocol import (
     SummaryResponse,
 )
 from atrium.store import FaissShardStore, MailDoc, RetrievedDoc, ShardStore, load_shard
+from atrium.tls import client_ssl_context, uvicorn_tls_files
 
 logger = logging.getLogger(__name__)
 
@@ -302,7 +303,8 @@ def create_app(
     expert_model は宿る型で使う LLM（GPU を持つ専門家は llm.expert_model_gpu）．省略すると llm.expert_model．
     embedder は管理 API のメールの追加で使う埋め込み（省略すると最初に必要になったとき CPU で読み込む．テストでは軽い偽物を渡す）．
     """
-    client = llm_client or httpx.AsyncClient()
+    # 委託先（別のノード）の /v1/generate は transport: tls のとき https になるので，CA の SSLContext で検証する（Ollama の http には効かない）
+    client = llm_client or httpx.AsyncClient(verify=client_ssl_context(cfg) or True)
     model = expert_model or cfg.llm.expert_model
 
     @asynccontextmanager
@@ -712,7 +714,8 @@ def main(
     workers = cfg.experiment.node_workers
     if workers == 1:
         app = create_app(node_id, stores, cfg, ollama_url, expert_model=expert_model)
-        uvicorn.run(app, host=host, port=port)
+        ssl_keyfile, ssl_certfile = uvicorn_tls_files(cfg)
+        uvicorn.run(app, host=host, port=port, ssl_keyfile=ssl_keyfile, ssl_certfile=ssl_certfile)
         return
     # 親での読み込みは，シャードの検証と行の先頭位置のキャッシュ（*.offsets.npy）を 1 回だけ書くため
     # （W 個のプロセスが同時に同じキャッシュを書くと，読みかけのファイルを読みうる）．親は要求を受けないので手放す
@@ -777,7 +780,11 @@ def serve_one_worker(args: WorkerArgs) -> None:
     }
     app = create_app(args.node_id, stores, cfg, args.ollama_url, expert_model=args.expert_model)
     sock = open_reuseport_socket(args.host, args.port)
-    uvicorn.Server(uvicorn.Config(app, host=args.host, port=args.port)).run(sockets=[sock])
+    ssl_keyfile, ssl_certfile = uvicorn_tls_files(cfg)
+    config = uvicorn.Config(
+        app, host=args.host, port=args.port, ssl_keyfile=ssl_keyfile, ssl_certfile=ssl_certfile
+    )
+    uvicorn.Server(config).run(sockets=[sock])
 
 
 def serve_workers(args: WorkerArgs, workers: int) -> None:

@@ -3,6 +3,142 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 57: 通信を TLS にし，要求ごとの認証を加えた費用を測る
+
+**位置づけ**：Iteration 56 の評価（backlog B166 [auto-decided]）が，levers の d0010 節の順 12 `d0010.F2_tls_auth_cost`（値 `tls`・`tls_token`）を次に決めた．d0010 D3 は人間の判断（B165 A1．2026-12-21）で完了した．d0010 F2「暗号化と認証の費用」に当たる実機の測定で，主構成を選ばない記述と判定の項目である．単一レバー原則により，このイテレーションでは**値 `tls` だけ**を動かす（`tls_token` は次のイテレーション）．d0010 の F2 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B167 [auto-decided]．B166 (3) の申し送り (i)〜(iii) と，Iteration 56 の G-NET の学びは下の「比べる条件」「定義」「成功条件」に入れた．この節が事前登録である．rc-executor は，本番の実機の実行（証明書の作成・smoke を除く）より前に，実装とこの節を同じ commit に入れて push する．
+
+### 調査で分かったこと
+
+**(0) 外部の検索について**：tavily-search skill の `tvly search` で調べた．下の (2) は検索の結果の抄録・頁の抜粋で確かめた範囲で，原典の本文の全体は確かめていない．数値は他の環境の値で，この実験の見込みの桁を決めるためだけに使う．
+
+**(1) repo の記録と実装の確認（事実．手元のファイルで確かめた）**
+- ホストをまたぐ HTTP は 3 本だけである：(a) 質問者 → 専門家ノード（`/v1/probe`・`/v1/answer`・`/v1/retrieve`・発見の `/healthz`・`/v1/profile`．`src/atrium/experiment.py` の `build_http_client` の 1 つの `httpx.AsyncClient`．D3 の P は `http_pool: per_node` でノードの origin ごとに別の池），(b) CPU の専門家ノード → GPU の PC のノード（委託の `/v1/generate`．`src/atrium/node.py` の `create_app` の `httpx.AsyncClient()`．宛先は要求の `delegate_url`），(c) 質問者 → GPU の PC のノード（中央 C* の `central_generation: gpu_nodes` の `/v1/generate`．(a) と同じ client）．ノードから同じホストの Ollama（`http://ollama:11434`．compose の中の網）と質問者の手元の索引はホストをまたがない．
+- ノードの URL は `src/atrium/manifest.py` が `http://{host}:{port}` で作る（2 か所）．ノードは `uvicorn.run(app, host, port)`（`node_workers` 1）か `serve_one_worker` の `uvicorn.Server(uvicorn.Config(...))` で動く．deploy のヘルスチェックは `curl -fsS http://$host:$NODE_PORT/healthz`（`scripts/remote/deploy.sh`）．
+- 今の `config.yaml` の質問者の HTTP の設定は全て既定（`pool_assign: stock`・`probe_body: per_request`・`sniffio_lookup: search`・`retrieve_body: per_request`）で，D3 の P は `scripts/d0009/a3_config.py` の `COMMON` で `http_pool: per_node` を足しただけ．Iteration 13 の `pool_assign: lean`（生のソケットへの poll）は使っていないので，TLS の上での挙動の違いを考えなくてよい．
+- 接続の再利用：質問者の `keepalive_expiry` は 5 秒（httpx の既定），uvicorn の待機の接続の打ち切りも既定 5 秒．D3 の P の p ＝ 1 は 1 問約 3 秒なので，同じノードへの接続の多くは再利用され，一部は作り直される（推測．数は測っていない）．TLS では作り直すたびに握手が要るので，接続を開いた回数を記録する（下の定義）．
+- Python は 3.12（`pyproject.toml` の `requires-python`）．D3 の値（Iteration 56）：P の処理量は p ＝ 30 で飽和（1.136 問/秒．律速は GPU の PC の生成），1 問の通信は約 576 KB で 85% が質問者の送信（27 要求の本文に 768 次元の埋め込みを JSON の数の列で載せていると見込む．推測），C* は約 12 KB/問・3.86 問/秒．X のラウンドの範囲は P 0.3% 以下・C 2.6% 以下．
+- 制御点に `openssl` がある．`uv.lock` に `cryptography` は無い（証明書は `openssl` の CLI で作り，Python の依存は足さない）．
+
+**(2) 外部の情報（tavily で確かめた範囲）**
+- TLS の CPU の費用は小さいという報告：Adam Langley（Google，2010．"Overclocking SSL"．https://www.imperialviolet.org/2010/06/25/overclocking-ssl.html の引用を https://security.stackexchange.com/questions/127028 などで確かめた）は，Gmail の前段の機械で SSL/TLS は CPU の負荷の 1% 未満・1 接続 10 KB 未満のメモリ・2% 未満の通信の増加と書く．ただしこれは C で書かれた前段の値で，Python の asyncio の上の値ではない．
+- 間接の費用を含む測定：Naylor ら，"The Cost of the 'S' in HTTPS"（ACM CoNEXT 2014．https://www.cs.cmu.edu/~xia/resources/Documents/naylor_conext14.pdf ）は，HTTPS の費用を待ち時間（握手の往復）・データの量・電力などの直接と間接に分けて測った．→ 握手（接続の数）と量（暗号化の記録の分）を分けて記録する．
+- 相互認証の TLS（mTLS）の費用の実測：Technical Report "Performance Comparison of Service Mesh Frameworks: the mTLS Test Case"（arXiv:2411.02267，2024．https://arxiv.org/abs/2411.02267 ）は，mTLS の有無で p99 の待ち時間・client と server の CPU（コア）・メモリを並べる．抄録によると差の多くは暗号そのものよりも sidecar などの構成と隠れた機能から来る．Istio の公式の性能の頁の解説（https://lsdev.pl/posts/what-istio-mtls-actually-costs-benchmarks-that-settle-the-decision ，https://oneuptime.com/blog/post/2026-02-24-how-to-benchmark-istio-mtls-performance-impact/view ）は，接続を保ったまま（keepalive）なら握手の費用は均され，接続を作り直す負荷では握手が主な費用になるので両方を測るよう勧める．→ 同時の要求の数の大小（p ＝ 1・30）と，質問者の CPU が律速の点（retrieval_only）を分けて測る．
+- Python の asyncio の TLS：uvloop の issue #158（https://github.com/MagicStack/uvloop/issues/158 ）は，旧い `asyncio/sslproto.py` で TLS の接続が平文の 3〜4 倍遅かったと書き，書き直しの目標を「平文より 10% 以内の遅れ」とした．この書き直しは CPython に取り込まれた（bpo-44011．https://bugs.python.org/issue44011 ．Python 3.11）．httpx の issue #838（https://github.com/encode/httpx/issues/838 ）は，client を作るたびの `ssl.create_default_context()` が 1 要求の時間の大部分を占めた例を示す．→ 質問者とノードの client は SSLContext を 1 回だけ作って使い回す．Python 3.12 の質問者は Iteration 8〜14 で 1 要求に約 1.0〜1.2 ms の CPU を使っており，TLS の暗号化と記録の処理がこれにどれだけ足るかは測らないと分からない（推測で 10〜40%）．
+- 要求ごとの認証（次の値 `tls_token` の準備）：HMAC-SHA256 の付与と検証は 1 回 数 µs，Ed25519 の検証は数十 µs の桁という比較（https://ecdsa.com/compare/hmac-vs-signature ，https://shattered.io/hmac-vs-digital-signatures-2026 ．いずれも解説の頁）．本文を署名に含めるなら RFC 9421（HTTP Message Signatures）と RFC 9530（Content-Digest）の形がある（https://pilotlab.cloud/insights/use-http-message-signatures-api-requests の解説）．再送の攻撃を防ぐには時刻の幅と nonce が要る．→ `tls_token` の事前登録（Iteration 58）で形を決める．D3 の P の要求の本文は 1 要求 15〜18 KB と見込まれ，本文の要約（SHA-256）の費用は本文の大きさに比例するので，本文の大きさをこのイテレーションで記録しておく（B166 (i)）．
+
+### 仮説
+
+TLS（サーバの認証だけ．自己署名の私設の CA）にしても，P2P の主構成 P と中央 C* の処理量は生成（GPU の PC）が律速なので変わらない（±5% 以内）．待ち時間（p ＝ 1）の増分は 1 問あたり数 ms〜数十 ms で，e2e の 5% 未満にとどまる．一方，質問者の CPU が律速になる取得だけの経路（R．1 問に probe 24＋取得 3 の要求）では，質問者の 1 要求の CPU が増え，処理量が 5〜30% 下がる（推測）．1 問の通信量の増分は P で 3% 以下（暗号化の記録の分と握手），C* は 1 問の量が小さいので握手の分が相対的に大きいが 10% 以下（推測）．P2P と中央の処理量の比（D3 で約 3.4 倍）は TLS で変わらない．
+
+### 単一レバー
+
+**ホストをまたぐ HTTP の暗号化**：追加だけの設定キー **`experiment.transport: plain | tls`**（既定 `plain` ＝今の挙動）を `plain` から **`tls`** へ変える．`tls` では上の (a)(b)(c) の 3 本を全て HTTPS にする（ノードは TLS だけで待ち受け，平文の要求には答えない）．同じホストの中の Ollama への要求は変えない．要求ごとのトークン（`tls_token`）は入れない．`config.yaml` の既定は変えない．
+
+| 記号 | 構成（D3 と同じ．`scripts/d0010/d3_config.py` の形） | 経路の律速 | 1 問の要求（D3 の値） |
+|---|---|---|---|
+| **P** | P2P の主構成（`P_SETTINGS`＋`inbox_context: rrf`＋`aggregate: cross_encoder`・`ce_scores: table`．選択は表を引く R3′） | GPU の PC の生成 | probe 24・answer 3・委託の generate 2 程度 |
+| **R** | P の取得だけ（P と同じ `bm25_probe` D ＝ 24・`inbox_context: rrf`・`routing.top_m.enronqa` 3 で，`answer_mode: retrieval_only`） | 質問者の CPU（Iteration 8〜14） | probe 24・retrieve 3 |
+| **C** | 中央 C*（`scripts/d0010/e3_config.py` の `rb`．全メールの BM25 の上位 5 通・生成は wafl500〜509） | GPU の PC の生成 | generate 1 |
+
+- **R を足す理由（B166 (ii)）**：P と C は p ＝ 30 で生成が律速なので，質問者・ノードの CPU が少し増えても処理量に出ない．TLS の CPU の費用が処理量に出うる経路として，Iteration 8〜14 で質問者の CPU が律速だった取得だけの形を 1 つ足す．
+- **C を入れる理由（運用ルール 17）**：暗号化は P2P にも中央にも同じに入れる対称な変更で，費用の比べ方は「同じ変更を入れた両方の差」にする．
+
+### 固定する構成
+
+EnronQA・H4（`question_split: holdout4`）．P と C は D3 と同じ**受信箱ごとの先頭 4 問（524 問）**，R は質問者の CPU の区間を十分に長くするため **H4 の全 2,586 問**（`question_limit` なし）．運用ルール 19 に従い H・H2・Q は使わない（正答率は判定しないので，集合の大きさだけを決める）．`http_pool: per_node`・`retrieval.fusion: rrf`・質問者 1 台（wafl-ctrl5．`requester_procs` 1・`extra_requesters` 空）・専門家 30 台（192.168.13.100〜109・14.100〜109・15.100〜109）・`node_workers` 1・llama3.1:8b（wafl500〜509．Ollama の設定は今のまま．実行の前に記録）・温度 0・`experiment.seed` 12・`acl_filter: none`・公開情報の防御なし・HTTP の他のキーは既定（`pool_assign: stock` など）．`config.yaml` は新しい `scripts/d0010/f2_config.py`（`d3_config.py` の P・C に R と `--transport` を足す）で書き換え，実行の後に `git checkout -- config.yaml` で戻す．
+
+### TLS の作り方（事前に固定）
+
+- **証明書**：新しい `scripts/remote/tls_setup.sh` が制御点で `openssl` を使って作る．私設の CA 1 つ（ECDSA P-256．自己署名．有効 30 日）と，ホストごとの葉の証明書（ECDSA P-256．`subjectAltName = IP:<ホストの IP>`．CA で署名．有効 30 日）．置き場所は制御点の `REMOTE_DIR/tls/`（運用ルール 15 の作業用のディレクトリの下）で，**repo と操作端末 gpu4 には鍵を置かない**．deploy（`experiment.transport: tls` のときだけ）が各ホストの `cluster.remote_dir/tls/` へ `ca.crt`・自分の `node.crt`・`node.key`（権限 600．所有者は SSH のユーザー）だけを配り，compose が `./tls:/tls:ro` を mount する（`plain` では mount の行は空．`NODE_HF_MOUNT` と同じ埋め方）．
+- **サーバ**：ノード（`main` と `serve_one_worker`）は `transport: tls` で uvicorn に `ssl_keyfile=/tls/node.key`・`ssl_certfile=/tls/node.crt` を渡す．
+- **クライアント**：質問者（`build_http_client`．`per_node` の mounts の各 transport を含む）とノードの委託の client は，`ssl.create_default_context(cafile=/tls/ca.crt)` で作った SSLContext を**プロセスで 1 回だけ**作って `verify=` に渡す（証明書と IP の検証を行う．`verify=False` は使わない）．TLS の版と暗号は OpenSSL の既定の交渉に任せ，交渉の結果（版・暗号の組）を記録する（期待は TLSv1.3・`TLS_AES_256_GCM_SHA384`）．セッションの再開（session ticket の使い回し）は httpx の既定のまま（明示的には使わない）．
+- **URL**：`manifest.py` は `transport: tls` で `https://{host}:{port}` を作る．deploy のヘルスチェックは `curl --cacert <ca.crt> https://...`．
+- 実装の前に httpx・uvicorn の TLS の引数（`verify` に SSLContext を渡せるか，`ssl_keyfile` 等）を Context7 で確かめる．他の CLI（`node-bench`・`failure-run` など）は `plain` のときの挙動を変えない（`tls` での対応は範囲外）．
+
+### 実行の順序（事前に固定．Abedi & Brecht の無作為な交互の試行）
+
+3 ラウンド × 2 つの通信 × 4 つのセル（P p ＝ 1・P p ＝ 30・R p ＝ 30・C p ＝ 30）＝ **24 実行**．通信か構成を替えるときは `mise run deploy`（運用ルール 7），P の p だけを替えるときは `sync_config`．`random.Random(57)` で，各ラウンドに `['plain', 'tls']` を shuffle し，続けて各通信について `['P', 'R', 'C']` を shuffle し，P については `[1, 30]` を shuffle した結果（結果を見る前に固定．この順で `rng` を呼ぶ）：
+
+| ラウンド | 順序 |
+|---|---|
+| r1 | tls: C → P(30 → 1) → R，plain: P(1 → 30) → R → C |
+| r2 | plain: P(30 → 1) → C → R，tls: R → P(1 → 30) → C |
+| r3 | plain: C → P(1 → 30) → R，tls: P(30 → 1) → R → C |
+
+- 実行名は `results/d0010_f2_{plain,tls}_{p1,p30,r30,c30}_r{1,2,3}/`．各実行の直前に **60 秒の空き**を置く（D3 と同じ）．
+- 各 deploy の後（各通信の組の始め）に **G-MODE** を確かめる（下）．
+- 各ラウンドの前に wafl500〜509 の `nvidia-smi` を記録し，他の研究者のプロセスがあれば最大 2 時間待つ（A6・D3 と同じ）．空かなければ流してその旨を記録する．他の研究者のプロセスには触れない．
+- 熱・runner は D3 と同じ（GPU の PC の `load_log.sh` の `HOT` の印．83 度以上ならその実行を止め，ラウンドの最後に 1 回だけ流し直す．runner は各ラウンドの前と各実行の直前に確かめ，動いていれば運用ルール 21 の範囲で止めて記録する）．実行中に ssh で温度を見に行かない（D3 の D10 の学び）．
+- 失敗率 > 1% の実行は，そのラウンドの最後に 1 回だけ流し直す．流し直しても > 1% なら，そのセル × 通信のそのラウンドを無効にする．それ以外の理由で流し直さず，ラウンドを足さない．連続実行の間は commit しない（D3 の学び）．
+- **所要の見込み（推測）**：1 ラウンドで P p ＝ 1 が 2 × 約 33 分，P p ＝ 30 が 2 × 約 8 分，R が 2 × 約 2〜4 分，C が 2 × 約 2.5 分，空き 8 分，deploy 6 回 × 約 3 分 ＝ **約 2 時間**．全体で**約 6〜6.5 時間**．これに実装（半日〜1 日），証明書の作成と smoke（約 1 時間）を足す．
+
+### 定義（事前に固定）
+
+- **ホストの集合・窓 W・CPU・GPU・処理量 X・X_W・回答時間**：D3（Iteration 56）の定義と D8・D9 の数え方のまま．
+- **質問者とノードのプロセスの CPU（主の CPU の量）**：ホストの `/proc/stat` は外との仕事を含むので，**atrium の container の cgroup の CPU の累計**（`cpu.stat` の `usage_usec`．`load_log.sh` に追加だけの列を足して 1 秒ごとに取る）を主にする．1 問あたりの CPU 秒 **κ_req**（質問者の container）・**κ_node**（専門家ノードの container 30 台の合計）・**κ_llm**（Ollama の container の合計．参考）を，実行の全区間の差 ÷ 成功した問の数で出す．ホストの c̃ は併記．
+- **接続を開いた回数**：各ホストの `/proc/net/snmp` の `Tcp: ActiveOpens`・`PassiveOpens` を `load_log.sh` に追加だけの列で取り，質問者の 1 問あたりの ActiveOpens を出す（`tls` では 1 回が 1 回の握手に当たる）．
+- **通信量（主）：container の網だけを数える（B166 (iii)・Iteration 56 の学び (i)）**：各ホストの atrium の container（質問者・ノード・Ollama）の網の名前空間の `/proc/<pid>/net/dev` の `eth0` の rx・tx を `load_log.sh` に追加だけの列で取る（root は要らない．pid は `docker inspect` で実行の前に得る）．仕事に関係しないホストの外との通信は入らない．**B_q^ctr ＝ Σ container の tx ÷ N**．同じホストの中のノード → Ollama の通信も入るが，`plain` と `tls` で同じなので差 ΔB_q ＝ B_q^ctr(tls) − B_q^ctr(plain) には効かない．物理の NIC の B_q（D3 の定義）は併記だけにする．
+- **要求の本文の大きさ（B166 (i)）**：新しいオフラインの `scripts/d0010/f2_body_sizes.py` が，実行の経路と同じ組み立て（`ProbeRequest`・`AnswerRequest`・`RetrieveRequest`・`GenerateRequest` の `model_dump` → JSON）で，H4 の 524 問（R は 2,586 問）の要求の本文のバイト数を道ごとに出す（中央値・平均・合計／問）．委託の generate の文脈は P の保存した候補から作る．質問者の実行の道は変えない．
+- **TLS の交渉の記録**：各 `tls` の組の始めに，制御点から各ノードへ `openssl s_client -connect <ip>:<port> -CAfile ca.crt` で版・暗号の組・検証の結果を記録する．
+
+### 成功条件（判定の規則．事前に固定）
+
+**ゲート**（実行ごと．**落ちたときに無効にする量をゲートごとに決める**．Iteration 56 では通信量のゲートが処理量・待ち時間まで無効にしたので，適用の範囲を分ける）：
+- **G-T（互換．全体）**：`mise run check` が通る．既定 `plain` で既存の試験が変わらない．追加の試験：`transport: tls` で `manifest` の URL が `https`，client の `verify` が CA の SSLContext，ノードの uvicorn に鍵と証明書が渡る，既定が `plain`．
+- **G-MODE（通信の形．その組の全実行）**：各 deploy の後に，30 台の全てで（`tls`）`curl --cacert ca.crt https://<ip>:<port>/healthz` が成功し，`curl http://...` が失敗し，`openssl s_client` の検証が成功（`Verify return code: 0`）し版が TLSv1.3．（`plain`）`http://` が成功．落ちたら deploy をやり直し，2 回落ちたら止めて原因を直す（判定の前の誤り）．
+- **G-F（失敗）**：上の「失敗率 > 1%」の規則．無効にするのは全ての量．
+- **G-SAME（同じ仕事．全ての量）**：P の全実行（両方の通信）で，問ごとの `selected_sources`・候補の文脈の ID・選んだ候補の番号が 524 問の 99% 以上で一致（`ce_max` の差 ≤ 1e−6 の同点は一致）．R は `top_doc_ids` が 99.9% 以上，C は上位 5 通の ID が 99.9% 以上で一致．基準は D3 の D6 と同じ（種類ごとに G-F を満たす最初の `plain` の実行）．通信の暗号化が仕事を変えないことの確かめ．
+- **G-SAMP（記録の欠け．CPU・GPU・通信の量）**：D3 と同じ（31 台で標本 ÷ 秒 ≥ 0.99，5 秒を超える欠けなし）．落ちたら X・回答時間は有効のまま．
+- **G-REQ（要求の数．通信量と CPU の量）**：D3 と同じ（アクセスの記録の道ごとの合計が結果の行からの見込みと ±1% 以内）．
+- **G-CNET（container の通信の閉じ．通信量だけ）**：atrium の container の全体で **|Σtx − Σrx| ≤ 0.02 × max(Σtx, Σrx) ＋ 1 MB**（相対と絶対の和．Iteration 56 の学び (iii)）．落ちたら，その実行の通信量だけを除き，X・回答時間・CPU は有効のまま．
+- **G-LITTLE（p ＝ 30．X・回答時間）**：D3 と同じ（|X_W × 平均の e2e ÷ p − 1| ≤ 0.10）．
+
+**完了の条件**：8 つのセル（{P1, P30, R30, C30} × {plain, tls}）の全てで，X と回答時間について有効なラウンドが 2 以上あり，下の判定と数値を `results/d0010_f2_tls/verdict.json`（と `f2_summary.json`・`analysis_report.md`）に書けたら，値 `tls` を**完了**とする．通信量が G-CNET で欠けたセルは完了を妨げず，欠けを記録する．
+
+**主の判定**（同じラウンドの組の比 q_r ＝ 値(tls) ÷ 値(plain)．有効な組だけで）：
+- **H-F2a（P の処理量．p ＝ 30）**：全ての有効な組で q_r ∈ [0.95, 1.05] なら「TLS は処理量に差を出さない」，全てで < 0.95 なら「下がる」，それ以外は「決まらない」．閾値の幅 5% は D3 の P のラウンドの範囲（0.3% 以下）の 10 倍以上．
+- **H-F2b（R の処理量．p ＝ 30．質問者の CPU が律速）**：全てで q_r < 0.95 なら「下がる」（値を書く），全てで ≥ 0.95 なら「目立たない」，それ以外は「決まらない」．
+- **H-F2c（P の待ち時間．p ＝ 1）**：同じラウンドの同じ問の e2e の差 Δ_i ＝ e2e_i(tls) − e2e_i(plain) の中央値と，問を単位にしたブートストラップの 95% 区間（ラウンドを層にする．10,000 回．種 57）．区間の上端 < 0.05 × e2e の p50(plain) なら「増分は e2e の 5% 未満」，下端 > 0.05 × p50 なら「5% 以上増える」，それ以外は「決まらない」．`probe_s`（24 台への probe の段）の差も同じ形で出す（記述）．
+- **H-F2d（C* の処理量．p ＝ 30）**：H-F2a と同じ規則．
+
+**記述（判定ではない）**：セルごとに，κ_req・κ_node・κ_llm の比 q と差（ms／問），1 問あたりの ActiveOpens，ΔB_q と ΔB_q ÷ B_q^ctr(plain)，e2e の p50・p95，要求の本文の大きさ（道ごと），TLS の交渉の結果．P2P と中央の処理量の比 X(P30) ÷ X(C30) を `plain` と `tls` で並べる．
+
+**予測の確かめ（外れたら理由を書き，規則は替えない）**：F1 H-F2a・H-F2d は「差を出さない」．F2 H-F2b は「下がる」で q は 0.70〜0.95．F3 H-F2c は「5% 未満」．F4 R の κ_req の q は 1.10〜1.50．F5 ΔB_q ÷ B_q^ctr(plain) は P で ≤ 0.03，C で ≤ 0.10．F6 X(P30) ÷ X(C30) の `tls` ÷ `plain` は [0.95, 1.05]．
+
+**ノイズ幅**：D3 の同じ時間帯のラウンドの範囲は X で P 0.3% 以下・C 2.6% 以下．R に当たる取得だけの経路は同じ条件の繰り返しの揺れが記録に無い（Iteration 14 では同じ処理の組の比が 5 組で 1.032〜1.118 に散った）ので，5% の閾値に加えて 3 ラウンドの全一致を求める規則にし，`plain` の R の 3 ラウンドの範囲を書く．R の `routing.top_m.enronqa`（取得の受信箱の数）は P の `owner_m` 3 と同じ 3 にそろえ，smoke で 1 問の retrieve が 3 であることを確かめる．各セルのラウンドの範囲を書き，10% を超えるセルは「揺れが大きい」と印を付ける．
+
+**併記（運用ルール 17・18）**：TLS は P2P と中央に同じに入れた対称の変更．主構成を変えないので露出と信頼性の得点の併記は要らないが，TLS は通信路の盗聴だけを防ぎ，質問者・委託先・中央の運用者へ渡る文書（D3・F1 の値）は変わらないことを書く（d0010 A1 の脅威モデルの「想定しない相手：通信路の盗聴」に対応する費用の測定）．サーバの認証だけで，要求の送り手の認証は次の値 `tls_token`．私設の CA で，証明書の配布と更新の費用は測らない．P の選択は R3′ で V2 は経路に無い．閉じたループの測定．
+
+### 実装の要点（phase 2 への申し送り．全て追加だけ）
+
+- `src/atrium/config.py`：`ExperimentConfig.transport: Literal["plain", "tls"] = "plain"`．
+- `src/atrium/manifest.py`：URL の scheme を `transport` で決める．
+- `src/atrium/experiment.py` の `build_http_client`・`src/atrium/node.py` の `create_app`（委託の client）：`tls` で CA の SSLContext（1 回だけ作る）を `verify=` に．`node.py` の `main`・`serve_one_worker`：`tls` で uvicorn に `ssl_keyfile`・`ssl_certfile`．CA・鍵の container の中のパスは定数（`/tls/...`）．
+- `docker/compose.node.yml`・`compose.node_gpu.yml`・質問者の compose：`${NODE_TLS_MOUNT}` 等の置き換え（`plain` では空）．`render-compose` と `scripts/remote/deploy.sh`（`tls/` の配布とヘルスチェックの `https`）．
+- `scripts/remote/tls_setup.sh`（新規．制御点で CA と 31 台の葉を作る．既にあれば作り直さない）．
+- `scripts/remote/load_log.sh`：追加だけの列（atrium の container の cgroup の `usage_usec` の合計，container の `eth0` の rx・tx の合計，`Tcp` の ActiveOpens・PassiveOpens）．D3 の列と並びは変えない．
+- `scripts/d0010/f2_config.py`・`f2_chain.sh`（`d3_chain.sh` の形．G-MODE の確かめを含む）・`f2_body_sizes.py`・`f2_verdict.py`（新規）．
+- 集計の前に `sanitize_results.py` を通す．既存の results（運用ルール 12 の記録を含む）は変えない．最後に `mise run stop`．運用ルール 22 の deploy の確かめは，各組の deploy のヘルスチェックで満たす．
+
+### 実装時の偏差（phase 2．測り方の規則・判定・順序は替えない．本番の実行の前に記録．2026-12-21）
+
+- **D1（Context7）**：このセッションに Context7 の tool が無く，httpx・uvicorn の TLS の引数は Context7 では確かめていない．代わりに入っている版（httpx 0.28.1・uvicorn 0.54.0）の `inspect.signature` で確かめた：`httpx.AsyncClient(verify=ssl.SSLContext | str | bool)`・`httpx.AsyncHTTPTransport(verify=...)`（mounts の transport は client の `verify` を引き継がないので各 transport へも渡した）・`uvicorn.Config(ssl_keyfile, ssl_certfile, ...)`・`uvicorn.run(**kwargs)`．実際の通信での確かめは `tests/test_tls.py`（loopback の uvicorn に私設の CA の葉の証明書を渡し，`https` の検証つきが TLSv1.3 で通り，CA の無い client は `CERTIFICATE_VERIFY_FAILED`，`http` は拒まれる．`per_node`・`shared`・`shared_unlimited` の 3 つの池）．
+- **D2（証明書の置き場）**：`tls_setup.sh` の出力は制御点の `REMOTE_DIR/tls-ca/`（CA の鍵・葉の鍵と証明書．権限 700/600）に置き，質問者の container が mount する `REMOTE_DIR/tls/` には `ca.crt` だけを置く（`tls/` を mount すると質問者に他の 30 台の鍵が見えるため）．各専門家の `REMOTE_DIR/tls/` には `ca.crt`・`node.crt`・`node.key`（600）．葉は専門家 30 台の分（質問者はサーバにならないので不要．事前登録の「31 台」は 30 台）．`sync_to_control` の `rsync --delete` が `tls/`・`tls-ca/` を消さないよう除外に足した（`load/` と同じ理由）．
+- **D3（`load_log.sh` の追加の記録）**：`sampler.csv` に `tcp_active_opens,tcp_passive_opens`（ホスト全体の `/proc/net/snmp`．13 列 → 15 列．先頭 13 列は不変）．ホストの `/proc/net/snmp` は container の網の名前空間の接続を数えない（smoke で質問者の ActiveOpens が 0 に近かった）ので，接続を開いた回数の主は，`containers.csv`（名前が `atrium-` で始まる container ごとの 1 秒の行：`ts,name,cgroup_usage_usec,eth0_rx,eth0_tx,tcp_active_opens,tcp_passive_opens,tcp_out_segs,tcp_retrans_segs`．container の集合は 5 秒ごとに `docker ps` で引き直し，cgroup v2 の `cpu.stat` と `/proc/<pid>/net/{dev,snmp}` を読む．root 不要）の質問者の container の ActiveOpens とノード 30 台の container の PassiveOpens とする．質問者の container は実行ごとに作られるので，事前に pid を得る方式ではなく引き直しにした．集計の窓は NIC・CPU と同じ（start 以後の最初の標本から end 以前の最後の標本）．最初の窓の置き方（start 以前の最後の標本が基準）では，12 秒の smoke で container の Σtx と Σrx が 17% ずれたが，窓をそろえると P・R・C の smoke の 3/4 で G-CNET を通り，container の B_q は NIC の B_q と近い値になった（R の tls 508 KB/問 対 NIC 527 KB/問）．
+- **D4（`f2_gmode.sh`）**：OpenSSL 3.0 の `s_client` は標準入力が閉じるとセッションの表の `Protocol` の行を出さないので，版と暗号は `New, TLSv1.3, Cipher is ...` の行から取る．最初の smoke は版が読めず G-MODE が落ち，`f2_chain.sh` の「落ちたら deploy をやり直し，2 回落ちたら止める」で止まった（`results/d0010_f2_tls/smoke_chain.log`）．
+- **D5（追加の設定検査）**：`transport: tls` と `cluster.extra_requesters` の併用は設定の検査で拒む（追加の質問者へは証明書を配らないため）．既定の `plain` の挙動は変えない．`node-bench`・`failure-run` など他の CLI は `plain` だけを扱う（`build_http_client` の `ssl_context` の既定が `None`）．
+- **D6（NIC の B_q の併記）**：`f2_verdict.py` は container の B_q（主）に加え，物理 NIC の B_q（D3 の定義）を `B_nic_bytes_per_question` として併記する（記述だけ．判定の規則は不変）．F5 は container の B_q の差で照合する．
+- **D7（smoke の運用．判定に使わない）**：smoke は受信箱ごとに先頭 1 問（131 問・p ＝ 30）で，`smoke_tls_p30`・`smoke_tls_r30`・`smoke_tls_c30`・`smoke_plain_r30`．いずれも失敗 0・G-MODE（30 台とも `ok TLSv1.3 TLS_AES_256_GCM_SHA384 verify=0`，plain は http）・G-REQ（R は probe 3,144・retrieve 393 で，1 問の retrieve が 3 であることを確かめた．P は probe 3,144・answer 393・委託の生成 262．C は生成 131）が通った．`smoke_tls_r30` の 1 回目は `d0010_f2_smoke_tls_r30_first/`，2 回目（同じ実行名で再実行し，質問者が既存の結果へ再接続して何も流さなかった）は `d0010_f2_smoke_tls_r30/`（不使用），3 回目 `d0010_f2_smoke_tls_r30_b/` が正（`containers.csv` の列を足した後）．同じ名前で流し直すと制御点の `containers.csv` に追記されるので，`load_log.sh` は始めに消す．本番の実行名は全て別なので影響しない．
+- **D8（`f2_body_sizes.py`）**：オフライン（データは制御点にある）で，本番の実行の後に作る．本番の実行の道には関わらない．
+
+### 期待効果
+
+d0010 F2 の問い「通信の暗号化やアクセス制御を導入した場合にも有効か」のうち暗号化の部分に，P2P の主構成と公平な中央 C* に同じ TLS を入れた処理量・待ち時間・CPU・通信量の差で答える．生成が律速の構成では差が出ないこと，質問者の CPU が律速の経路でどれだけ下がるかを数で示し，次の `tls_token` の測定の土台（`tls` の値と要求の本文の大きさ）を作る．
+
+**実機・GPU の使用**：実機（質問者 1 台・専門家 30 台）を smoke（各通信 × 各構成を受信箱ごとの先頭 1 問）と本番 24 実行．GPU は wafl500〜509 の生成だけ．gpu4・wafl-ctrl5 の GPU は使わない．H4 の P の表 `holdout4_owner.jsonl` は D3 で作ったものを使う（作り直さない）．
+
+**要人間判断**：無し（全て可逆．証明書と鍵は自分の作業用のディレクトリの下に作る．root の操作・firewall の変更は行わない．`config.yaml` の既定・データ・シャードは変えない．runner の停止は運用ルール 21 の範囲）．
+
 ## Iteration 56: 同時の質問の数を変えて，PC ごとの負荷と通信量を測る
 
 **位置づけ**：Iteration 55 の評価（backlog B162 [auto-decided]）が，levers の d0010 節の順 11 `d0010.D3_per_node_load`（値 `parallel_1_8_30_60`）を次に決めた．d0010 D3「同時の質問が増えたときの PC ごとの負荷と通信量」に当たる実機の測定で，構成を選ばない記述の項目である．d0010 の D3 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B163 [auto-decided]．B162 の要レビュー (a)(b) は下の「GPU・runner・記録の置き場所」と「定義」「実行の順序」に反映した．この節が事前登録である．rc-executor は，本番の実機の実行（smoke と表の作成を除く）より前に，実装とこの節を同じ commit に入れて push する．

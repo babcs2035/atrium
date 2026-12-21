@@ -134,6 +134,10 @@ class ExperimentConfig(_Strict):
     # 専門家ノード 1 台を動かすプロセス（uvicorn のサーバー）の数（Iteration 10．atrium.node）．2 以上では各プロセスが
     # シャードを読み込み，SO_REUSEPORT で同じポートを開く（メモリはシャードの W 倍）．1 は従来どおり 1 プロセス
     node_workers: int = Field(default=1, ge=1)
+    # ホストをまたぐ HTTP（質問者 → ノード，ノード → 委託先の /v1/generate，質問者 → GPU のノードの /v1/generate）の通信路（d0010 F2）．
+    # plain：HTTP（従来）／tls：HTTPS（私設の CA の署名．サーバの認証だけ．ノードは TLS だけで待ち受ける）．同じホストの Ollama は変えない．
+    # 各ノードは deploy が配る config.yaml から読むので，変えたら deploy し直す
+    transport: Literal["plain", "tls"] = "plain"
     # probe の本文の作り方（Iteration 11）．per_request：ノードごとに ProbeRequest → model_dump → httpx の json= で作る（従来の挙動）／
     # pre_encoded：問ごと（検索器ごと）に埋め込みの JSON を 1 回だけ作り，ノードごとに shard_ids だけを差し替えた bytes を送る．
     # ノードが受け取る本文はバイト単位で同じ
@@ -591,6 +595,13 @@ class AtriumConfig(_Strict):
         """管理 API の状態（離脱・外したメール・足したメール）はプロセスごとに持つので，node_admin は 1 プロセスのノードに限る．"""
         if self.cluster.node_admin and self.experiment.node_workers != 1:
             raise ValueError("cluster.node_admin requires experiment.node_workers = 1")
+        return self
+
+    @model_validator(mode="after")
+    def _check_tls_scope(self) -> AtriumConfig:
+        """transport: tls の証明書は専門家ノードと質問者（requester）にだけ配るので，追加の質問者（cluster.extra_requesters）とは併用しない．"""
+        if self.experiment.transport == "tls" and self.cluster.extra_requesters:
+            raise ValueError("experiment.transport: tls does not support cluster.extra_requesters")
         return self
 
     @model_validator(mode="after")

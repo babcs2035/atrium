@@ -50,5 +50,7 @@ services:
       # 行の先頭位置のキャッシュ（*.offsets.npy）を書くので読み書き可能にする
       - ./shards:/shards
       ${NODE_HF_MOUNT}
+      # experiment.transport: tls のときだけ埋まる（CA の証明書・ノードの証明書と鍵．既定は空の行）
+      ${NODE_TLS_MOUNT}
     depends_on:
       - ollama

@@ -27,6 +27,7 @@ sync_to_control() {
   # 制御点が質問者を兼ねるため，deploy が REMOTE_DIR の直下に置く質問者の資材も消さない．
   # energy/ は energy_log.sh（p0007 K5）の記録の置き場で，次の mise タスクの同期に消されると制御点自身の GPU の記録が失われる．
   # load/ は load_log.sh（d0010 D3）の記録の置き場で，energy/ と同じ理由で除外する．
+  # tls/・tls-ca/ は tls_setup.sh（d0010 F2）が作る証明書と鍵の置き場で，消えると鍵を作り直すことになる．
   # atrium-data/ は制御点のデータディレクトリ（cluster.data_dir）で，消えると 300 GB 超のデータ準備をやり直すことになる
   rsync -az --delete \
     --exclude .git/ --exclude .venv/ --exclude .claude/ --exclude results/ --exclude artifacts/ \
@@ -34,6 +35,7 @@ sync_to_control() {
     --exclude /compose.yml --exclude /placement.json \
     --exclude /energy/ \
     --exclude /load/ \
+    --exclude /tls/ --exclude /tls-ca/ \
     --exclude /atrium-data/ \
     --exclude __pycache__/ --exclude .mypy_cache/ --exclude .ruff_cache/ --exclude .pytest_cache/ \
     ./ "$CONTROL:$REMOTE_DIR/"
