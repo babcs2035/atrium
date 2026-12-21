@@ -76,6 +76,7 @@ from atrium.protocol import (
     ScoreResponse,
     ShardProfile,
 )
+from atrium.request_auth import AUTH_USAGE, AuthUsage
 from atrium.routing import Router, RoutingQuery, SourceProfile
 from atrium.routing.advert import CentroidProbeRouter, DeviceProbeRouter, tokenize
 from atrium.routing.central import CentralIndex, inbox_of_doc
@@ -1538,7 +1539,14 @@ async def run_questions(
             async with semaphore:
                 # 1 秒ごとの負荷の記録（load_log.sh）と突き合わせて同時の質問の数の窓を決めるため，壁時計の始まりと終わりを残す（d0010 D3）
                 t_start = time.time()
+                # d0010 F2 tls_token：この問の署名の回数と時間を，問ごとの AuthUsage（contextvar．問の中の task が共有する）へ足す
+                usage = AuthUsage()
+                if requester.cfg.experiment.uses_request_token:
+                    AUTH_USAGE.set(usage)
                 record = await requester.process(q)
+                if requester.cfg.experiment.uses_request_token:
+                    record["auth_requests"] = usage.requests
+                    record["auth_sign_s"] = usage.sign_s
                 record["t_start"] = t_start
                 record["t_end"] = time.time()
             if row_fields:

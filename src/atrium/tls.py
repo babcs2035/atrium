@@ -26,19 +26,19 @@ def load_ca_ssl_context(ca_path: Path = CA_CERT_PATH) -> ssl.SSLContext:
 
 
 def client_ssl_context(cfg: AtriumConfig) -> ssl.SSLContext | None:
-    """transport が tls のときだけ CA の SSLContext を返す（plain は None．httpx の既定の検証のまま）．"""
-    if cfg.experiment.transport != "tls":
+    """transport が tls・tls_token のときだけ CA の SSLContext を返す（plain は None．httpx の既定の検証のまま）．"""
+    if not cfg.experiment.uses_tls:
         return None
     return load_ca_ssl_context()
 
 
 def url_scheme(cfg: AtriumConfig) -> str:
-    """ノードの URL の scheme（plain は http，tls は https）．"""
-    return "https" if cfg.experiment.transport == "tls" else "http"
+    """ノードの URL の scheme（plain は http，tls・tls_token は https）．"""
+    return "https" if cfg.experiment.uses_tls else "http"
 
 
 def uvicorn_tls_files(cfg: AtriumConfig) -> tuple[str | None, str | None]:
     """ノードの uvicorn（run・Config）へ渡す (ssl_keyfile, ssl_certfile)．plain は (None, None)（平文で待ち受ける従来の挙動）．"""
-    if cfg.experiment.transport != "tls":
+    if not cfg.experiment.uses_tls:
         return None, None
     return str(NODE_KEY_PATH), str(NODE_CERT_PATH)

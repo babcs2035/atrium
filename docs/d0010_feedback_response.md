@@ -332,6 +332,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
   - 律速の違い：R は質問者の CPU が 1 コアで飽和しており（使ったコア数 0.99〜1.00），TLS が足した質問者の CPU（1 問 +3.9 ms．+5.5%）がそのまま処理量の約 6% の低下になる．P と C* は GPU の PC の生成が律速で，質問者の CPU（P +9%）とノードの CPU（P +5%）は増えるが処理量には出ない．
   - 通信量の増分（1 問．container の網）：P p ＝ 1 +38 KB（+6.3%），p ＝ 30 +21 KB（+3.5%），R +4.6 KB（+0.9%），C* +0.9 KB（+4.1%）．増分の大部分は接続の作り直しごとの握手（推定で 1 回約 5 KB）で，質問者は plain でも 1 問 2.6〜6.2 回の接続を開いている（`per_node` の池と 5 秒の待機の打ち切り）．
   - 限界：サーバの認証だけ（要求の送り手の認証は値 `tls_token`）．私設の CA で，証明書の配布と更新の費用は測っていない．TLS は通信路の盗聴だけを防ぎ，質問者・委託先・中央の運用者へ渡る文書（D3・F1 の値）は変わらない．律速が質問者の CPU へ移る構成（生成を速くするなど）では P でも処理量に出うる（測っていない）．
+- 着手（値 `tls_token`）：Iteration 58（事前登録は journal の Iteration 58．backlog B169）．追加だけの設定キー `experiment.transport` に値 `tls_token`（`tls` と同じ TLS の上に，要求ごとの HMAC-SHA256 の署名付きトークン．RFC 9421 の形に倣い，本文の全体の SHA-256 を含める．時刻の幅 ±300 秒・nonce の再使用を拒む．送り手ごとの対称鍵）を足し，`tls` と `tls_token` を Iteration 57 と同じ 4 セル（P p ＝ 1・30，R p ＝ 30，C* p ＝ 30）で 3 ラウンド交互に流す（`random.Random(58)`）．主の判定は同じラウンドの組の比（処理量 ±5%．R には 1.5% の段を足す）と p ＝ 1 の e2e の増分．要求ごとの費用（署名と検証の時間の直接の数え上げ）と接続ごとの費用（接続の回数）を分けて記録する．
 
 ---
 
@@ -355,7 +356,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 9 | d0010 B2 | `d0010.B2_answerability_check` | オフラインの再生 | 完了．abstain（Iteration 52．`results/d0010_b2_answerability/`．不採用：δ を超えて正答を失う），feature（Iteration 53．`results/d0010_b2_feature/`．不採用：dev のゲートを通らない） |
 | 10 | d0010 A3 | `d0010.A3_extraction_attack` | 実機（retrieval_only） | 完了．random_train（Iteration 54．`results/d0010_a3_extraction/`．E(5,925) P2P 0.554・中央 C* 0.270，M ＝ 50 で 0.084），query_sampling（Iteration 55．`results/d0010_a3_qs/`．E(5,925) P2P 0.487・中央 C* 0.200，M ＝ 50 で上界 0.102・中央 0.070） |
 | 11 | d0010 D3 | `d0010.D3_per_node_load` | 実機 | 完了（Iteration 56．`results/d0010_d3_load/`．元の判定は C* の p ＝ 1・60 が G-NET で有効 1 ラウンドのため未完了．事後の感度 `verdict_revised/` は全セル 3 ラウンドで，人間の判断 B165 A1 により 2026-12-21 に完了とした．引くときは元の判定を併記） |
-| 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | tls は完了（Iteration 57．`results/d0010_f2_tls/`．P・C* の処理量は差なし，取得だけの R は約 6% 低下，P の p ＝ 1 の待ち時間 +11 ms）．tls_token は未着手 |
+| 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | tls は完了（Iteration 57．`results/d0010_f2_tls/`．P・C* の処理量は差なし，取得だけの R は約 6% 低下，P の p ＝ 1 の待ち時間 +11 ms）．tls_token は着手：Iteration 58（`tls` と比べる） |
 | 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | 未着手 |
 | 14 | d0010 D1 | `d0010.D1_scale_emulation` | 実機 | 未着手 |
 | 15 | d0010 B3 | `d0010.B3_calibration` | 再集計 | 未着手 |

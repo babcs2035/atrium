@@ -8,6 +8,7 @@ import logging
 import resource
 import ssl
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Literal
@@ -23,6 +24,7 @@ from atrium.cpu_stat import diff_tcp_counters, read_device_cpu, read_tcp_counter
 from atrium.data_enronqa import QUESTION_FILES, load_gold_docs
 from atrium.manifest import Placement, read_placement
 from atrium.paths import DatasetPaths, dataset_paths
+from atrium.request_auth import RequestSigner, request_signer
 from atrium.requester import (
     CachedQueryEmbedder,
     CandidateScorer,
@@ -99,6 +101,7 @@ def build_http_client(
     placement: Placement,
     keepalive_expiry_s: float | None = 5.0,
     ssl_context: ssl.SSLContext | None = None,
+    signer: RequestSigner | None = None,
 ) -> httpx.AsyncClient:
     """質問者の HTTP クライアントを作る．池の持ち方だけを変え，要求の内容と宛先は変えない．
 
@@ -108,19 +111,26 @@ def build_http_client(
 
     ssl_context は experiment.transport: tls のときの CA の SSLContext（atrium.tls.client_ssl_context）．None は httpx の既定
     （従来の挙動）．mounts の transport は client の verify を引き継がないので，per_node では各 transport へ同じ値を渡す．
+    signer は experiment.transport: tls_token のときの署名を付ける側（atrium.request_auth.request_signer）．None は付けない．
+    event hook は client の単位で，mounts（per_node）の池に関わらず全ての要求の通る．
     """
     verify: ssl.SSLContext | bool = True if ssl_context is None else ssl_context
+    event_hooks: dict[str, list[Callable[..., Awaitable[None]]]] = (
+        {} if signer is None else {"request": [signer.hook]}
+    )
     if http_pool == "shared":
         return httpx.AsyncClient(
             limits=httpx.Limits(
                 max_connections=MAX_CONNECTIONS, keepalive_expiry=keepalive_expiry_s
             ),
             verify=verify,
+            event_hooks=event_hooks,
         )
     if http_pool == "shared_unlimited":
         return httpx.AsyncClient(
             limits=httpx.Limits(max_connections=None, keepalive_expiry=keepalive_expiry_s),
             verify=verify,
+            event_hooks=event_hooks,
         )
     # per_node：origin（scheme・host・port）ごとの mounts で別の AsyncHTTPTransport（別の池）へ振り分ける．
     # mounts に無い宛先（質問者の Ollama など）は既定の池（shared と同じ上限）に行く
@@ -139,6 +149,7 @@ def build_http_client(
         limits=httpx.Limits(max_connections=MAX_CONNECTIONS, keepalive_expiry=keepalive_expiry_s),
         mounts=mounts,
         verify=verify,
+        event_hooks=event_hooks,
     )
 
 
@@ -363,7 +374,10 @@ async def run_experiment(
     sniffio_installed = apply_sniffio_lookup(cfg.experiment.sniffio_lookup)
     httpcore_version = apply_pool_assign(cfg.experiment.pool_assign)
     async with build_http_client(
-        cfg.experiment.http_pool, placement, ssl_context=client_ssl_context(cfg)
+        cfg.experiment.http_pool,
+        placement,
+        ssl_context=client_ssl_context(cfg),
+        signer=request_signer(cfg),
     ) as client:
         requester, sources, discovery_s = await build_requester(
             cfg, data_dir, placement, client, ollama_url

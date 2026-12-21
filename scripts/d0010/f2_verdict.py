@@ -1,9 +1,12 @@
-"""d0010 F2（Iteration 57）：通信の暗号化（experiment.transport: plain | tls）の費用の測定のゲート・数値・判定（H-F2a〜d）・予測 F1〜F6 の照合を出す．
+"""d0010 F2：通信の暗号化と要求ごとの認証（experiment.transport: plain | tls | tls_token）の費用の測定のゲート・数値・判定・予測の照合を出す．
 
 使い方（リポジトリの直下．sanitize_results.py を通した後に）:
-    uv run python scripts/d0010/f2_verdict.py --out-dir results/d0010_f2_tls [--prefix d0010_f2_] [--rounds 1 2 3]
+    Iteration 57（plain 対 tls．H-F2a〜d・F1〜F6）:
+      uv run python scripts/d0010/f2_verdict.py --out-dir results/d0010_f2_tls [--prefix d0010_f2_] [--rounds 1 2 3]
+    Iteration 58（tls 対 tls_token．H-F2e〜h・F7〜F12．G-CLOCK は chain.log の隣の <chain.log>.r<k>.clock.txt）:
+      uv run python scripts/d0010/f2_verdict.py --base tls --treat tls_token --prefix d0010_f2tok_ --chain-log results/d0010_f2_tls_token/chain.log --out-dir results/d0010_f2_tls_token
     事後の感度（事前登録の判定ではない）: --ignore-gates G-CNET --out-dir results/d0010_f2_tls/verdict_revised
-入力は results/<prefix>{plain,tls}_{p1,p30,r30,c30}_r<k>[x]/（results.jsonl・load/<host>.csv・load/<host>.containers.csv・load/markers.json・access/<host>.tsv・gmode.txt）．
+入力は results/<prefix>{base,treat}_{p1,p30,r30,c30}_r<k>[x]/（results.jsonl・load/<host>.csv・load/<host>.containers.csv・load/markers.json・access/<host>.tsv・gmode.txt）．
 `x` は流し直した実行．出力は <out-dir>/{verdict.json,f2_summary.json,per_run.json,analysis_report.md}．定義は journal.md の Iteration 57 の「定義」「成功条件」のとおり．
 ゲートごとに無効にする量を分ける（G-F・G-SAME・G-MODE：全て／G-SAMP・G-REQ：CPU と通信量／G-CNET：通信量だけ／G-LITTLE：処理量と回答時間）．
 D3 の d3_verdict.py の関数（窓・CPU・百分位・G-SAME の比較）を再利用する．ホストの時計のずれは補正しない．
@@ -14,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -41,7 +45,6 @@ from d3_verdict import (  # noqa: E402  (d3_verdict の定義を使う)
     sampling_quality,
 )
 
-TRANSPORTS = ("plain", "tls")
 CELLS = ("p1", "p30", "r30", "c30")
 SAME_R_MIN = 0.999
 QUANTITIES = ("X", "cpu", "net")
@@ -61,6 +64,12 @@ Q_BAND = (0.95, 1.05)
 LATENCY_FRACTION = 0.05
 BOOTSTRAP_SAMPLES = 10_000
 BOOTSTRAP_SEED = 57
+BOOTSTRAP_SEED_TOK = 58
+R_FINE_BAND = (
+    0.985  # Iteration 58 の H-F2f の細かい段（Iteration 57 の plain の R のラウンドの範囲 1.5%）
+)
+CLOCK_MAX_S = 5.0
+EXPECTED_NODES = 30
 RANGE_NOISY = 0.10
 NODE_CONTAINER = "atrium-node-1"
 OLLAMA_CONTAINER = "atrium-ollama-1"
@@ -331,6 +340,66 @@ def analyze_run(run_dir: Path, kind: str, par: int, hosts: list[str]) -> dict[st
     return {"metrics": metrics, "gates": gates, "rows": ok}
 
 
+def read_auth_totals(path: Path) -> dict[str, dict[str, float]] | None:
+    """f2_auth_stats.sh の出力（1 台 1 行の JSON）を，台ごとの auth 欄の累計にする．30 台の全てで取れていなければ None．"""
+    if not path.exists():
+        return None
+    out: dict[str, dict[str, float]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        health = row["healthz"]
+        if health is None or "auth" not in health:
+            return None
+        out[row["host"]] = health["auth"]
+    return out if len(out) == EXPECTED_NODES else None
+
+
+def add_auth_counts(run: dict[str, Any], run_dir: Path) -> None:
+    """tls_token の実行に，ノードの数え上げの差（検証・拒否・委託の署名）と質問者の署名の合計を足し，拒否が 1 以上なら G-F を落とす（偽の拒否は誤り）．"""
+    before = read_auth_totals(run_dir / "auth_before.jsonl")
+    after = read_auth_totals(run_dir / "auth_after.jsonl")
+    rows = run["rows"]
+    auth: dict[str, Any] = {
+        "requester_requests": sum(int(r.get("auth_requests") or 0) for r in rows),
+        "requester_sign_s": sum(float(r.get("auth_sign_s") or 0.0) for r in rows),
+        "n_ok": len(rows),
+    }
+    if before is None or after is None or before.keys() != after.keys():
+        auth["rejected"] = None
+    else:
+
+        def delta(key: str) -> float:
+            return sum(after[h][key] - before[h][key] for h in after)
+
+        auth.update(
+            rejected=int(delta("rejected_total")),
+            verified=int(delta("verified")),
+            verify_s=delta("verify_s"),
+            node_signed=int(delta("signed")),
+            node_sign_s=delta("sign_s"),
+        )
+    run["auth"] = auth
+    g_f = run["gates"]["G-F"]
+    g_f["auth_rejected"] = auth["rejected"]
+    g_f["ok"] = bool(g_f["ok"]) and auth["rejected"] == 0
+
+
+def add_clock_gate(run: dict[str, Any], clock_path: Path) -> None:
+    """G-CLOCK：ラウンドの前に測った専門家 30 台の時刻のずれが全て |ずれ| <= CLOCK_MAX_S か（記録が無ければ満たさない）．"""
+    offsets: list[float] = []
+    if clock_path.exists():
+        for line in clock_path.read_text(encoding="utf-8").splitlines():
+            m = re.search(r"offset_s=(\S+)", line)
+            if m and m.group(1) != "NA":
+                offsets.append(float(m.group(1)))
+    ok = len(offsets) == EXPECTED_NODES and all(abs(o) <= CLOCK_MAX_S for o in offsets)
+    run["gates"]["G-CLOCK"] = {
+        "ok": ok,
+        "n_hosts": len(offsets),
+        "max_abs_offset_s": max((abs(o) for o in offsets), default=None),
+    }
+
+
 def run_name(prefix: str, transport: str, cell: str, rnd: int, suffix: str = "") -> str:
     """実行名（results/ の下のディレクトリ名）．"""
     return f"{prefix}{transport}_{cell}_r{rnd}{suffix}"
@@ -381,6 +450,147 @@ def band_verdict(qs: list[float], below: str, inside: str) -> str:
     return "決まらない"
 
 
+def sum_auth(names: list[str], runs: dict[str, dict[str, Any]], key: str) -> float:
+    """tls_token の実行の auth 欄の合計（取れていない実行は数えない）．"""
+    return sum(float(runs[n]["auth"][key]) for n in names if runs[n]["auth"].get(key) is not None)
+
+
+def tok_judgement(
+    q_x: dict[str, dict[int, float]],
+    hf2g: dict[str, Any],
+    descr: dict[str, Any],
+    cells: dict[str, dict[str, Any]],
+    runs: dict[str, dict[str, Any]],
+    ratio_p_over_c: dict[str, Any],
+    f_ratio: float | None,
+    q_open: dict[str, dict[int, float]],
+    base_t: str,
+) -> dict[str, Any]:
+    """Iteration 58（tls_token 対 tls）の判定 H-F2e〜h・直接の数え上げ（1 要求あたり）・予測 F7〜F12 の照合．"""
+    hf2e = band_verdict(list(q_x["p30"].values()), "下がる", "差を出さない")
+    hf2h = band_verdict(list(q_x["c30"].values()), "下がる", "差を出さない")
+    qs_r = list(q_x["r30"].values())
+    hf2f_main = (
+        "決まらない（有効な組なし）"
+        if not qs_r
+        else "下がる"
+        if all(q < Q_BAND[0] for q in qs_r)
+        else "目立たない"
+        if all(q >= Q_BAND[0] for q in qs_r)
+        else "決まらない"
+    )
+    hf2f_fine = (
+        "決まらない（有効な組なし）"
+        if not qs_r
+        else "1.5% を超えて下がる"
+        if all(q < R_FINE_BAND for q in qs_r)
+        else "1.5% 未満"
+        if all(q >= R_FINE_BAND for q in qs_r)
+        else "1.5% の段では決まらない"
+    )
+    # 1 要求あたりの直接の費用と通信の増分（セルごと．有効な tls_token の実行の合計から）
+    per_request: dict[str, Any] = {}
+    for cell in CELLS:
+        names = list(cells[f"tls_token_{cell}"]["X"]["runs"])
+        req_q, node_signed = (
+            sum_auth(names, runs, "requester_requests"),
+            sum_auth(names, runs, "node_signed"),
+        )
+        n_ok = sum_auth(names, runs, "n_ok")
+        verified = sum_auth(names, runs, "verified")
+        total_req_per_q = (req_q + node_signed) / n_ok if n_ok else None
+        d_b = descr[cell]["delta_B_q_bytes"]
+        d_k = {
+            role: (
+                cells[f"tls_token_{cell}"][f"kappa_ms_per_question.{role}"].get("median")
+                - cells[f"{base_t}_{cell}"][f"kappa_ms_per_question.{role}"].get("median")
+                if "median" in cells[f"tls_token_{cell}"][f"kappa_ms_per_question.{role}"]
+                and "median" in cells[f"{base_t}_{cell}"][f"kappa_ms_per_question.{role}"]
+                else None
+            )
+            for role in ("requester", "node", "ollama")
+        }
+        per_request[cell] = {
+            "requests_per_question": total_req_per_q,
+            "requester_sign_us_per_request": sum_auth(names, runs, "requester_sign_s") / req_q * 1e6
+            if req_q
+            else None,
+            "node_verify_us_per_request": sum_auth(names, runs, "verify_s") / verified * 1e6
+            if verified
+            else None,
+            "node_sign_us_per_request": sum_auth(names, runs, "node_sign_s") / node_signed * 1e6
+            if node_signed
+            else None,
+            "verified_over_requests": verified / (req_q + node_signed)
+            if req_q + node_signed
+            else None,
+            "rejected": sum_auth(names, runs, "rejected"),
+            "delta_B_per_request_bytes": d_b / total_req_per_q
+            if d_b is not None and total_req_per_q
+            else None,
+            "delta_kappa_ms_per_question": d_k,
+        }
+
+    def in_band(vals: list[float], lo: float, hi: float) -> bool:
+        return bool(vals) and all(lo <= v <= hi for v in vals)
+
+    r_kappa = per_request["r30"]["delta_kappa_ms_per_question"]["requester"]
+    q_kappa_r = list(descr["r30"]["q_kappa_requester"].values())
+    p_over = [descr[c]["delta_B_q_over_plain"] for c in ("p1", "p30")]
+    sign_us = [per_request[c]["requester_sign_us_per_request"] for c in CELLS]
+    verify_us = [per_request[c]["node_verify_us_per_request"] for c in CELLS]
+    db_req = [per_request[c]["delta_B_per_request_bytes"] for c in CELLS]
+    p1_delta = hf2g.get("delta_e2e_s", {}).get("median")
+    predictions = {
+        "F7": {"holds": hf2e == "差を出さない" and hf2h == "差を出さない"},
+        "F8": {
+            "holds": hf2f_main == "目立たない"
+            and hf2f_fine == "1.5% 未満"
+            and in_band(qs_r, R_FINE_BAND, 1.005)
+        },
+        "F9": {
+            "holds": hf2g.get("verdict") == "増分は e2e の 5% 未満"
+            and p1_delta is not None
+            and p1_delta <= 0.003
+        },
+        "F10": {
+            "holds": r_kappa is not None
+            and 0.2 <= r_kappa <= 3.0
+            and in_band(q_kappa_r, 0.0, 1.04)
+            and all(v is not None and v <= 50 for v in sign_us)
+            and all(v is not None and v <= 50 for v in verify_us),
+        },
+        "F11": {
+            "holds": all(v is not None and 200 <= v <= 400 for v in db_req)
+            and all(v is not None for v in p_over)
+            and p_over[0] <= 0.02
+            and p_over[1] <= 0.02
+            and descr["c30"]["delta_B_q_over_plain"] is not None
+            and descr["c30"]["delta_B_q_over_plain"] <= 0.03,
+        },
+        "F12": {
+            "holds": all(
+                in_band(list(q_open[c].values()), 0.9, 1.1) for c in ("p1", "p30", "r30", "c30")
+            )
+        },
+    }
+    return {
+        "H-F2e_P_throughput_p30": {"verdict": hf2e, "q_per_round": q_x["p30"]},
+        "H-F2f_R_throughput_p30": {
+            "verdict": hf2f_main,
+            "fine_step_0.985": hf2f_fine,
+            "q_per_round": q_x["r30"],
+        },
+        "H-F2g_P_latency_p1": hf2g,
+        "H-F2h_C_throughput_p30": {"verdict": hf2h, "q_per_round": q_x["c30"]},
+        "q_ActiveOpens_per_round": q_open,
+        "per_request_direct": per_request,
+        "X_P30_over_X_C30": ratio_p_over_c,
+        "X_ratio_tls_token_over_tls": f_ratio,
+        "predictions": predictions,
+    }
+
+
 def main() -> None:
     """全ての実行を読み，ゲート・セルごとの数値・判定 H-F2a〜d・予測 F1〜F6 を書く．"""
     parser = argparse.ArgumentParser()
@@ -388,13 +598,23 @@ def main() -> None:
     parser.add_argument("--prefix", default="d0010_f2_")
     parser.add_argument("--results-dir", default="results")
     parser.add_argument("--rounds", type=int, nargs="+", default=[1, 2, 3])
+    # 比べる 2 つの通信（既定は Iteration 57 の plain 対 tls．tls_token を --treat にすると Iteration 58 の判定を出す）
+    parser.add_argument("--base", default="plain")
+    parser.add_argument("--treat", default="tls")
+    parser.add_argument(
+        "--chain-log",
+        default=None,
+        help="G-CLOCK を読む f2_chain.sh の LOG（<LOG>.r<k>.clock.txt）",
+    )
     # 事後の感度（verdict_revised）用．指定したゲートは記録に残すが有効性の判定に使わない．事前登録の判定は指定なしで別の --out-dir に書く
     parser.add_argument("--ignore-gates", nargs="*", default=[])
     args = parser.parse_args()
     results = Path(args.results_dir)
     hosts = [REQUESTER] + [f"192.168.1{s}.10{n}" for n in range(10) for s in (3, 4, 5)]
+    base_t, treat_t = args.base, args.treat
+    tok = treat_t == "tls_token"
     runs: dict[str, dict[str, Any]] = {}
-    for transport in TRANSPORTS:
+    for transport in (base_t, treat_t):
         for cell in CELLS:
             for rnd in args.rounds:
                 for suffix in ("", "x"):
@@ -402,6 +622,10 @@ def main() -> None:
                     if (results / name / "load" / "markers.json").exists():
                         runs[name] = analyze_run(results / name, cell[0], int(cell[1:]), hosts)
                         runs[name]["key"] = (transport, cell, rnd)
+                        if transport == "tls_token":
+                            add_auth_counts(runs[name], results / name)
+                        if args.chain_log:
+                            add_clock_gate(runs[name], Path(f"{args.chain_log}.r{rnd}.clock.txt"))
 
     # G-MODE：deploy の後の確かめ（gmode.txt）は deploy を流した実行にだけある．同じ（ラウンド・通信・種類）の実行は，その確かめを共有する
     gmode_ok: dict[tuple[int, str, str], bool] = {}
@@ -414,7 +638,7 @@ def main() -> None:
         transport, cell, rnd = run["key"]
         run["gates"]["G-MODE"] = {"ok": gmode_ok.get((rnd, transport, cell[0]), False)}
 
-    # G-SAME：種類ごとに G-F を満たす最初の plain の実行（ラウンド・セルの順）を基準にする
+    # G-SAME：種類ごとに G-F を満たす最初の base（Iteration 57 は plain，58 は tls）の実行（ラウンド・セルの順）を基準にする
     same_of = {
         "p": (same_work_p, SAME_P_MIN),
         "r": (same_work_r, SAME_R_MIN),
@@ -424,7 +648,7 @@ def main() -> None:
         refs = sorted(
             (run["key"][2], run["key"][1], name)
             for name, run in runs.items()
-            if run["key"][0] == "plain" and run["key"][1][0] == kind and run["gates"]["G-F"]["ok"]
+            if run["key"][0] == base_t and run["key"][1][0] == kind and run["gates"]["G-F"]["ok"]
         )
         if not refs:
             continue
@@ -468,7 +692,7 @@ def main() -> None:
         "passive_opens_nodes_per_question": "cpu", "B_ctr_bytes_per_question": "net",
         "B_nic_bytes_per_question": "net",
     }  # fmt: skip
-    for transport in TRANSPORTS:
+    for transport in (base_t, treat_t):
         for cell in CELLS:
             entry: dict[str, Any] = {}
             for key, quantity in quantity_of.items():
@@ -480,10 +704,10 @@ def main() -> None:
     complete = all(c["n_valid_rounds_X"] >= 2 for c in cells.values())
 
     def pair_ratios(cell: str, key: str, quantity: str) -> dict[int, float]:
-        """同じラウンドの比 q_r ＝ tls ÷ plain（両方が有効なラウンドだけ）．"""
+        """同じラウンドの比 q_r ＝ treat ÷ base（両方が有効なラウンドだけ）．"""
         out: dict[int, float] = {}
         for r in args.rounds:
-            a, b = chosen("plain", cell, r, quantity), chosen("tls", cell, r, quantity)
+            a, b = chosen(base_t, cell, r, quantity), chosen(treat_t, cell, r, quantity)
             if a and b:
                 va, vb = metric(a, key), metric(b, key)
                 if va and vb is not None:
@@ -508,7 +732,7 @@ def main() -> None:
     def paired_diffs(field_path: str) -> dict[int, list[float]]:
         out: dict[int, list[float]] = {}
         for r in args.rounds:
-            a, b = chosen("plain", "p1", r, "X"), chosen("tls", "p1", r, "X")
+            a, b = chosen(base_t, "p1", r, "X"), chosen(treat_t, "p1", r, "X")
             if not (a and b):
                 continue
             pa = {row["qid"]: row["timings"].get(field_path) for row in runs[a]["rows"]}
@@ -521,13 +745,13 @@ def main() -> None:
     plain_p1_e2e = [
         row["timings"]["e2e_s"]
         for r in args.rounds
-        if (n := chosen("plain", "p1", r, "X"))
+        if (n := chosen(base_t, "p1", r, "X"))
         for row in runs[n]["rows"]
     ]
     hf2c: dict[str, Any] = {"verdict": "決まらない（有効な組なし）"}
     e2e_diffs = paired_diffs("e2e_s")
     if e2e_diffs and plain_p1_e2e:
-        ci = bootstrap_median_ci(e2e_diffs)
+        ci = bootstrap_median_ci(e2e_diffs, BOOTSTRAP_SEED_TOK if tok else BOOTSTRAP_SEED)
         p50 = percentile(plain_p1_e2e, 0.5)
         threshold = LATENCY_FRACTION * p50
         hf2c = {
@@ -544,7 +768,9 @@ def main() -> None:
         }
         probe_diffs = paired_diffs("probe_s")
         if probe_diffs:
-            hf2c["delta_probe_s"] = bootstrap_median_ci(probe_diffs)
+            hf2c["delta_probe_s"] = bootstrap_median_ci(
+                probe_diffs, BOOTSTRAP_SEED_TOK if tok else BOOTSTRAP_SEED
+            )
 
     # 記述：セルごとの tls ÷ plain の比と差
     descr: dict[str, Any] = {}
@@ -556,14 +782,14 @@ def main() -> None:
             "q_kappa_ollama": pair_ratios(cell, "kappa_ms_per_question.ollama", "cpu"),
             "q_B_ctr": pair_ratios(cell, "B_ctr_bytes_per_question", "net"),
         }
-        for tag in ("plain", "tls"):
+        for tag in (base_t, treat_t):
             c = cells[f"{tag}_{cell}"]
             descr[cell][f"{tag}_active_opens_per_q"] = c["active_opens_requester_per_question"].get(
                 "median"
             )
         a, b = (
-            cells[f"plain_{cell}"]["B_ctr_bytes_per_question"],
-            cells[f"tls_{cell}"]["B_ctr_bytes_per_question"],
+            cells[f"{base_t}_{cell}"]["B_ctr_bytes_per_question"],
+            cells[f"{treat_t}_{cell}"]["B_ctr_bytes_per_question"],
         )
         descr[cell]["delta_B_q_bytes"] = (
             b["median"] - a["median"] if "median" in a and "median" in b else None
@@ -573,8 +799,8 @@ def main() -> None:
         )
         # 併記（記述）：物理 NIC の B_q（D3 の定義）の差．G-CNET で container の量が欠けても見られる
         na, nb = (
-            cells[f"plain_{cell}"]["B_nic_bytes_per_question"],
-            cells[f"tls_{cell}"]["B_nic_bytes_per_question"],
+            cells[f"{base_t}_{cell}"]["B_nic_bytes_per_question"],
+            cells[f"{treat_t}_{cell}"]["B_nic_bytes_per_question"],
         )
         descr[cell]["delta_B_nic_bytes"] = (
             nb["median"] - na["median"] if "median" in na and "median" in nb else None
@@ -585,12 +811,12 @@ def main() -> None:
             else None
         )
     ratio_p_over_c: dict[str, Any] = {}
-    for tag in ("plain", "tls"):
+    for tag in (base_t, treat_t):
         p, c = cells[f"{tag}_p30"]["X"], cells[f"{tag}_c30"]["X"]
         ratio_p_over_c[tag] = p["median"] / c["median"] if "median" in p and "median" in c else None
     f6 = (
-        ratio_p_over_c["tls"] / ratio_p_over_c["plain"]
-        if ratio_p_over_c["tls"] and ratio_p_over_c["plain"]
+        ratio_p_over_c[treat_t] / ratio_p_over_c[base_t]
+        if ratio_p_over_c[treat_t] and ratio_p_over_c[base_t]
         else None
     )
 
@@ -616,7 +842,7 @@ def main() -> None:
         },
         "F6": {"holds": f6 is not None and Q_BAND[0] <= f6 <= Q_BAND[1], "value": f6},
     }
-    plain_r_range = cells["plain_r30"]["X"].get("range_ratio")
+    plain_r_range = cells[f"{base_t}_r30"]["X"].get("range_ratio")
 
     verdict = {
         "ignored_gates": args.ignore_gates,
@@ -640,6 +866,16 @@ def main() -> None:
             name for name, run in runs.items() if not all(valid_for(run, q) for q in QUANTITIES)
         ),
     }
+    if tok:
+        q_open = {
+            cell: pair_ratios(cell, "active_opens_requester_per_question", "cpu") for cell in CELLS
+        }
+        common = (
+            "ignored_gates", "complete", "gates", "gate_details", "invalid_runs",
+        )  # fmt: skip
+        verdict = {k: v for k, v in verdict.items() if k in common} | tok_judgement(
+            q_x, hf2c, descr, cells, runs, ratio_p_over_c, f6, q_open, base_t
+        )
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     dump = {"indent": 1, "ensure_ascii": False}
@@ -650,6 +886,22 @@ def main() -> None:
     (out / "per_run.json").write_text(
         json.dumps({n: r["metrics"] for n, r in runs.items()}, **dump), encoding="utf-8"
     )
+    if tok:
+        write_report_tok(out / "analysis_report.md", verdict, cells, descr)
+        print(
+            json.dumps(
+                {
+                    "complete": complete,
+                    **{k: verdict[k]["verdict"] for k in verdict if k.startswith("H-F2")},
+                    "H-F2f_fine": verdict["H-F2f_R_throughput_p30"]["fine_step_0.985"],
+                    "predictions": {k: v["holds"] for k, v in verdict["predictions"].items()},
+                    "invalid_runs": verdict["invalid_runs"],
+                },
+                ensure_ascii=False,
+                indent=1,
+            )
+        )
+        return
     write_report(out / "analysis_report.md", verdict, cells, descr)
     print(
         json.dumps(
@@ -702,7 +954,7 @@ def write_report(
         "|" + "---|" * 12,
     ]
     for key, cell in cells.items():
-        transport, name = key.split("_", 1)
+        transport, name = key.rsplit("_", 1)
         if not cell["X"].get("median"):
             lines.append(f"| {transport} | {name} | 0 |" + " - |" * 9)
             continue
@@ -723,6 +975,92 @@ def write_report(
         "```",
         "",
         f"X(P30) ÷ X(C30): {json.dumps(verdict['X_P30_over_X_C30'])}（tls ÷ plain = {fmt(verdict['X_ratio_tls_over_plain'], '.4f')}）",
+        "",
+        "## 予測の照合（判定ではない）",
+        "",
+    ]
+    for name, p in verdict["predictions"].items():
+        lines.append(f"- {name}: holds={p['holds']}")
+    lines += ["", "## 無効な実行（いずれかの量で無効）", ""]
+    for name in verdict["invalid_runs"]:
+        failed = [g for g, ok in verdict["gates"][name].items() if not ok]
+        lines.append(f"- {name}: {failed}")
+    if not verdict["invalid_runs"]:
+        lines.append("- なし")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def write_report_tok(
+    path: Path, verdict: dict[str, Any], cells: dict[str, Any], descr: dict[str, Any]
+) -> None:
+    """Iteration 58（tls_token 対 tls）の判定・セルごとの表・1 要求あたりの直接の費用・予測の照合・無効な実行を Markdown にする．"""
+    lines = [
+        "# d0010 F2：要求ごとの署名付きトークン（tls_token）の費用（自動生成．scripts/d0010/f2_verdict.py）",
+        "",
+    ]
+    if verdict["ignored_gates"]:
+        lines += [
+            f"**事後の感度**：ゲート {verdict['ignored_gates']} を有効性の判定に使わない．事前登録の判定ではない．",
+            "",
+        ]
+    lines += [
+        f"完了（8 セルの全てで処理量と回答時間の有効なラウンドが 2 以上）: **{verdict['complete']}**",
+        "",
+        "## 判定（q = tls_token ÷ tls）",
+        "",
+    ]
+    for key in ("H-F2e_P_throughput_p30", "H-F2f_R_throughput_p30", "H-F2h_C_throughput_p30"):
+        extra = (
+            f"，細かい段 0.985: {verdict[key]['fine_step_0.985']}"
+            if "fine_step_0.985" in verdict[key]
+            else ""
+        )
+        lines.append(
+            f"- {key}: **{verdict[key]['verdict']}**{extra}（ラウンドごとの q: {json.dumps(verdict[key]['q_per_round'])}）"
+        )
+    g = verdict["H-F2g_P_latency_p1"]
+    lines.append(
+        f"- H-F2g_P_latency_p1: **{g['verdict']}** {json.dumps({k: v for k, v in g.items() if k != 'verdict'}, ensure_ascii=False)}"
+    )
+    lines += ["", "## セルごとの値（有効なラウンドの中央値 [範囲 ÷ 中央値]）", ""]
+    lines += [
+        "| 通信 | セル | 有効ラウンド | X (問/秒) | e2e p50 (s) | p95 | κ_req (ms/問) | κ_node | κ_llm | 接続を開く回数/問 | B_ctr (KB/問) | 揺れ |",
+        "|" + "---|" * 12,
+    ]
+    for key, cell in cells.items():
+        transport, name = key.rsplit("_", 1)
+        if not cell["X"].get("median"):
+            lines.append(f"| {transport} | {name} | 0 |" + " - |" * 9)
+            continue
+        noisy = ",".join(k for k in ("X", "e2e_s.p50") if cell[k].get("noisy")) or "-"
+        lines.append(
+            f"| {transport} | {name} | {cell['n_valid_rounds_X']} | {fmt(cell['X']['median'])} [{fmt(cell['X']['range_ratio'], '.1%')}] "
+            f"| {fmt(cell['e2e_s.p50'].get('median'), '.2f')} | {fmt(cell['e2e_s.p95'].get('median'), '.1f')} "
+            f"| {fmt(cell['kappa_ms_per_question.requester'].get('median'), '.1f')} | {fmt(cell['kappa_ms_per_question.node'].get('median'), '.1f')} "
+            f"| {fmt(cell['kappa_ms_per_question.ollama'].get('median'), '.1f')} | {fmt(cell['active_opens_requester_per_question'].get('median'), '.1f')} "
+            f"| {fmt((cell['B_ctr_bytes_per_question'].get('median') or 0) / 1000, '.1f')} | {noisy} |"
+        )
+    lines += [
+        "",
+        "## 1 要求あたりの直接の費用と通信の増分（記述）",
+        "",
+        "```json",
+        json.dumps(verdict["per_request_direct"], ensure_ascii=False, indent=1),
+        "```",
+        "",
+    ]
+    lines += [
+        "## tls_token ÷ tls の比と差（記述）",
+        "",
+        "```json",
+        json.dumps(descr, ensure_ascii=False, indent=1),
+        "```",
+        "",
+    ]
+    lines += [
+        f"q(ActiveOpens): {json.dumps(verdict['q_ActiveOpens_per_round'])}",
+        "",
+        f"X(P30) ÷ X(C30): {json.dumps(verdict['X_P30_over_X_C30'])}（tls_token ÷ tls = {fmt(verdict['X_ratio_tls_token_over_tls'], '.4f')}）",
         "",
         "## 予測の照合（判定ではない）",
         "",

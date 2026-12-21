@@ -17,6 +17,19 @@
 
 ---
 
+## B169 [auto-decided 2026-12-21] Iteration 58（d0010 F2・値 tls_token）の事前登録で，トークンの形・本文を覆う範囲・時刻の幅と nonce・鍵・比べる条件・ゲートを自動で決めた
+- 状況: Iteration 58 の phase 1．B168 (4) の申し送り (i)〜(v) を入れて，`tls_token` の形を事前登録で決める必要があった．
+- 自動選択:
+  (1) **キー**：既存の追加だけの設定キー `experiment.transport` に値 `tls_token` を足す（`plain | tls | tls_token`．既定 `plain` は不変）．`tls_token` は `tls` と同じ TLS の上にトークンを足す．運用ルール 1 の「1 キー」に合わせ，別のキーは作らない．
+  (2) **算法**：HMAC-SHA256（RFC 9421 §3.3.3）．Python の標準ライブラリだけで作れ，依存を足さない．非対称の Ed25519 は `cryptography` 等の追加が要るので測らない（限界として書く）．
+  (3) **形**：RFC 9421 の形に倣い，`Content-Digest`（本文の全体の SHA-256）・`Signature-Input`（`@method`・`@path`・`@authority`・`content-digest`，`created`・`nonce`・`keyid`・`alg`）・`Signature`．本文の全体を覆う（頭の欄だけでは本文の改ざんを防げない）．
+  (4) **時刻の幅と nonce**：±300 秒（Stripe の webhook・AWS SigV4 の慣行），nonce は 128 bit で，`created` ＋ 300 秒までプロセスの中で覚えて再使用を拒む．
+  (5) **鍵**：送り手ごと（質問者と委託をするノード 30 台．G-MODE の確かめ専用の `gmode`）の 32 B の対称鍵を制御点の `REMOTE_DIR/tls-ca/token/` に作り，`tls_token` の deploy だけが配る．repo と gpu4 には置かない．
+  (6) **比べる条件**：`tls` 対 `tls_token`（`plain` は流さない），Iteration 57 と同じ 4 セル（P p ＝ 1・30，R p ＝ 30，C* p ＝ 30）× 3 ラウンド（`random.Random(58)`．Iteration 57 と同じ呼び方で種 57 の順が再現されることを確かめた）．24 実行，約 6.5 時間．
+  (7) **ゲートと判定**：Iteration 57 のゲートに G-MODE のトークンの 4 つの確かめ・G-CLOCK（時刻のずれ ≤ 5 秒）・「拒んだ要求が 1 以上なら無効」を足した．主の判定 H-F2e〜h は H-F2a〜d と同じ形で，R には 1.5% の細かい段を足した．費用は直接の数え上げ（1 要求の署名と検証の時間）と，接続の回数の比で要求ごとと接続ごとを分ける．
+- 根拠: B168 (4) の申し送り．手元の参考の測定（本文 16.9 KB の HMAC-SHA256 で約 12 µs）から，R の κ_req への足し分は 1% 未満と見込み，Iteration 57 の R のラウンドの揺れ（1.5%）と同じ桁なので，「決まらない」もありうる結果として事前に認め，直接の数え上げで大きさを書けるようにした．
+- 要レビュー（可逆）: (a) 対称鍵なので受け手が送り手の名をかたれる．報告書で「送り手の認証」と書くときは対称鍵であることを添える．(b) nonce の表はプロセスの中だけで，`node_workers` が 2 以上・ノードの再起動をまたぐ再送は防げない（今の実験は 1 worker）．(c) 証明書は 2027-01-20 に切れる（B167 (d)）．(d) `tls_token` の結果で F2 の値は全て閉じる見込みで，次は levers の `d0010.C1_enronqa_internal`．握手の費用を減らす変更（B168 (c)）を levers に加えるかは F2 の後に考える．
+
 ## B168 [auto-decided 2026-12-21] Iteration 57（d0010 F2・値 tls）は「完了（記述）」．次は同じレバーの値 `tls_token` とし，Iteration 58 とする
 - 状況: Iteration 57 の phase 3．事前登録の完了の条件（8 セルの全てで有効 2 ラウンド以上）を満たし（全セル 3 ラウンド．無効・流し直し無し），4 つの主の判定が全て決まった（H-F2a 差なし・H-F2b 下がる・H-F2c 5% 未満・H-F2d 差なし）．レバー `d0010.F2_tls_auth_cost` には値 `tls_token` が残る．
 - 自動選択:

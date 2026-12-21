@@ -32,8 +32,8 @@ def compose_values(
         "HOST_UID": str(uid),
         "HOST_GID": str(gid),
     }
-    # d0010 F2：transport: tls のときだけ，deploy が配った ./tls（CA の証明書．ノードは自分の証明書と鍵も）を /tls へ読み取り専用で mount する
-    tls_mount = "- ./tls:/tls:ro" if cfg.experiment.transport == "tls" else ""
+    # d0010 F2：transport: tls・tls_token のときだけ，deploy が配った ./tls（CA の証明書・要求の署名の鍵．ノードは自分の証明書と鍵・全送り手の鍵の表も）を /tls へ読み取り専用で mount する
+    tls_mount = "- ./tls:/tls:ro" if cfg.experiment.uses_tls else ""
     if role in ("requester", "requester_cpu", "requester_extra", "requester_llm"):
         values["REQUESTER_NUM_PARALLEL"] = str(cfg.llm.requester_num_parallel)
         values["NODE_TLS_MOUNT"] = tls_mount

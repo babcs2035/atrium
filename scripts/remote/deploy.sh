@@ -63,8 +63,9 @@ if [ "$KIND" = "e0_measure" ]; then
   exit 0
 fi
 
-# ── transport: tls の証明書（作ってあれば作り直さない）──────────────────────────
-if [ "$TRANSPORT" = tls ]; then bash scripts/remote/tls_setup.sh; fi
+# ── transport: tls・tls_token の証明書と，tls_token の要求の署名の鍵（作ってあれば作り直さない）──────────────
+if [ "$TRANSPORT" != plain ]; then bash scripts/remote/tls_setup.sh; fi
+if [ "$TRANSPORT" = tls_token ]; then bash scripts/remote/token_setup.sh; fi
 
 # ── E1 以降：データ準備の完了の確認 ────────────────────────────────────────
 required=("$DS_DIR/manifest.json" "$DS_DIR/labels/labels.json" "$DS_DIR/labels/split.json")
@@ -140,9 +141,12 @@ send_embed_model() {
   nrsync -a "$EMBED_MODEL_CACHE/refs/" "$(ssh_dest "$host"):$dest/refs/"
 }
 
-# send_tls_files <host> [node]: transport: tls のとき，ホストの $REMOTE_DIR/tls/ へ CA の証明書を配る（node を付けると，そのホストの
-# 証明書と鍵も．権限 600．所有者は SSH のユーザー＝container の user）．tls_setup.sh が作った $REMOTE_DIR/tls-ca/ から送る
+# send_tls_files <host> [node]: transport: tls・tls_token のとき，ホストの $REMOTE_DIR/tls/ へ CA の証明書を配る（node を付けると，そのホストの
+# 証明書と鍵も．権限 600．所有者は SSH のユーザー＝container の user）．tls_setup.sh が作った $REMOTE_DIR/tls-ca/ から送る．
+# tls_token では，そのホストの署名の鍵 token_key.json（質問者は keyid requester の鍵だけ）と，ノードにはさらに全送り手の鍵の表 token_keys.json も配る
+# （token_setup.sh が $REMOTE_DIR/tls-ca/token/ に作る．質問者へは他の送り手の鍵を渡さない）
 TLS_CA_DIR="$REMOTE_DIR/tls-ca"
+TOKEN_DIR="$TLS_CA_DIR/token"
 send_tls_files() {
   local host=$1 kind=${2:-}
   nssh "$host" "mkdir -p $REMOTE_DIR/tls && chmod 700 $REMOTE_DIR/tls"
@@ -150,6 +154,12 @@ send_tls_files() {
   if [ "$kind" = node ]; then
     nrsync -a --chmod=F600 "$TLS_CA_DIR/$host.crt" "$(ssh_dest "$host"):$REMOTE_DIR/tls/node.crt"
     nrsync -a --chmod=F600 "$TLS_CA_DIR/$host.key" "$(ssh_dest "$host"):$REMOTE_DIR/tls/node.key"
+  fi
+  if [ "$TRANSPORT" = tls_token ]; then
+    local sender=requester
+    if [ "$kind" = node ]; then sender="node-$host"; fi
+    nrsync -a --chmod=F600 "$TOKEN_DIR/$sender.json" "$(ssh_dest "$host"):$REMOTE_DIR/tls/token_key.json"
+    if [ "$kind" = node ]; then nrsync -a --chmod=F600 "$TOKEN_DIR/token_keys.json" "$(ssh_dest "$host"):$REMOTE_DIR/tls/token_keys.json"; fi
   fi
 }
 
@@ -165,7 +175,7 @@ deploy_expert() {
     nrsync -aL --delete --exclude '*.offsets.npy' "$DS_DIR/shards/$sid/" "$(ssh_dest "$host"):$REMOTE_DIR/shards/$sid/"
   done
   nrsync -az config.yaml "$(ssh_dest "$host"):$REMOTE_DIR/config.yaml"
-  if [ "$TRANSPORT" = tls ]; then send_tls_files "$host" node; fi
+  if [ "$TRANSPORT" != plain ]; then send_tls_files "$host" node; fi
   # cluster.node_admin（p0007 I5〜I7）：ノードがその場でメールを埋め込めるよう，埋め込みモデルを hf-cache へ配る．
   # compose が ./hf-cache を読み取り専用で bind mount するので，docker に root 所有で作らせないよう先に作る
   if [ -n "$NODE_ADMIN" ]; then send_embed_model "$host"; fi
@@ -216,7 +226,7 @@ deploy_requester() {
   fi
   nrsync -az config.yaml "$(ssh_dest "$host"):$REMOTE_DIR/config.yaml"
   nrsync -az "artifacts/$DATASET/placement.json" "$(ssh_dest "$host"):$REMOTE_DIR/placement.json"
-  if [ "$TRANSPORT" = tls ]; then send_tls_files "$host"; fi
+  if [ "$TRANSPORT" != plain ]; then send_tls_files "$host"; fi
   # 質問者に GPU が無ければ（制御点 wafl-ctrl5 は 2026-11-06 に GPU が廃止された），GPU を要求せず Ollama も動かさない compose にする
   requester_gpu=1
   if has_gpu "$host"; then render_compose "$host" requester; else requester_gpu=""; render_compose "$host" requester_cpu; fi
@@ -335,10 +345,10 @@ wait_healthy() {
   nssh "$host" "cd $REMOTE_DIR && docker compose logs --tail 30 node"
   return 1
 }
-# transport: tls のノードは HTTPS だけで待ち受けるので，CA の証明書で検証して確かめる
+# transport: tls・tls_token のノードは HTTPS だけで待ち受けるので，CA の証明書で検証して確かめる（/healthz はトークンを求めない）
 HEALTH_SCHEME=http
 HEALTH_CURL_ARGS=()
-if [ "$TRANSPORT" = tls ]; then
+if [ "$TRANSPORT" != plain ]; then
   HEALTH_SCHEME=https
   HEALTH_CURL_ARGS=(--cacert "$TLS_CA_DIR/ca.crt")
 fi

@@ -3,6 +3,122 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 58: TLS の上に要求ごとの署名付きトークンを足した費用を測る
+
+**位置づけ**：Iteration 57 の評価（backlog B168 [auto-decided]）が，同じレバー `d0010.F2_tls_auth_cost` の残りの値 `tls_token` を次に決めた．d0010 F2「暗号化と認証の費用」のうち「要求ごとの認証」の部分に当たる実機の測定で，主構成を選ばない記述と判定の項目である．単一レバー原則により，このイテレーションでは**値 `tls_token` だけ**を動かし，比べる相手は Iteration 57 の値 `tls`（同じ時間帯に交互に流し直す）とする．d0010 の F2 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B169 [auto-decided]．B168 の申し送り (i)〜(v) は下の「比べる条件」「定義」「成功条件」に入れた．この節が事前登録である．rc-executor は，本番の実機の実行（鍵の作成・smoke を除く）より前に，実装とこの節を同じ commit に入れて push する．
+
+### 調査で分かったこと
+
+**(0) 外部の検索について**：tavily-search skill の `tvly search` で調べた．(2) は検索の結果の抄録・頁の抜粋で確かめた範囲で，RFC 9421 の本文の全体は読んでいない．解説の頁の数値は他の環境の値で，見込みの桁を決めるためだけに使う．
+
+**(1) repo の記録と実装の確認（事実．手元のファイルで確かめた）**
+- `experiment.transport: Literal["plain", "tls"]`（`src/atrium/config.py`）と `src/atrium/tls.py`（`/tls/ca.crt` 等の定数，`client_ssl_context`・`url_scheme`・`uvicorn_tls_files`）が Iteration 57 で入っている．ノードの実験の経路の口は `src/atrium/node.py` の `/v1/probe`・`/v1/answer`・`/v1/retrieve`・`/v1/generate`・`/v1/profile`・`/v1/alive`（いずれも `dependencies=up_only`）で，`/healthz` と agent card は依存なし．要求ごとの認証の仕組みは今は無い．
+- `uv.lock` に `cryptography`・`PyNaCl` は無い．Python の標準の `hmac`・`hashlib`・`secrets` だけで HMAC-SHA256 は作れる．Ed25519 には依存の追加が要る．
+- Iteration 57 の基準の値（`results/d0010_f2_tls/`）：tls の X（問/秒）は P p ＝ 1 0.268・p ＝ 30 1.132・R 13.160・C 3.846，κ_req（ms/問）は 73.1・69.6・75.5・795.0，R の質問者は X × κ_req ≈ 0.994 コアで飽和．質問者の 1 問の要求は P・R とも約 27（probe 24＋answer か retrieve 3），P の委託の generate は 1 問約 1.9 要求，C は generate 1 要求．要求の本文は probe 1 要求 16.9 KB（1 問約 405 KB），answer 3 要求 49.7 KB，retrieve 3 要求 49.3 KB，C の generate 約 10.0 KB，委託の generate 1 問 20.6 KB（`body_sizes.json`）．plain の R のラウンドの範囲 1.5%，tls ÷ plain の R の q は 3 ラウンドで 0.935〜0.947（幅 1.2%）．
+- 手元（gpu4．実機の CPU とは違う．参考の桁）で Python 3.12 の `hmac.new(key, body, sha256)` を測ると，本文 200 B で約 2 µs，10 KB で約 7 µs，16.9 KB で約 12 µs（SHA-256 だけでもほぼ同じ．本文の長さに比例）．`secrets.token_hex(16)` と集合への追加で約 1.6 µs．1 問 27 要求の署名（本文の要約を含む）は質問者で約 0.3〜0.5 ms，検証もノード 30 台の合計で同じ桁と見込む（推測）．Iteration 57 の R の tls の κ_req 75.5 ms の 0.4〜0.7%．
+
+**(2) 外部の情報（tavily で確かめた範囲）**
+- RFC 9421「HTTP Message Signatures」（A. Backman・J. Richer・M. Sporny，IETF，2024 年 2 月．https://www.rfc-editor.org/info/rfc9421 ）は，署名の対象の部品（`@method`・`@path`・頭の欄など）と署名の引数（`created`・`expires`・`nonce`・`keyid`・`alg`）を `Signature-Input` と `Signature` の頭の欄で送る形を定め，算法の 1 つに HMAC-SHA256（§3.3.3）と Ed25519（§3.3.6）を挙げる．解説（https://apiguide.dev/specifications/http-message-signatures ，https://www.revosurge.com/blog/postback-security-signing-dedup ）によると，`created` の古さの許容・`nonce` を必須にするか・どの部品を覆うかは応用の方針に任され，署名が正しいだけでは再送を防げないので `created`・`expires`・`nonce` で窓を切る．本文を覆うには RFC 9530 の `Content-Digest` を部品に入れる．
+- 時刻の幅の慣行：Stripe の webhook は HMAC を「時刻．本文」に掛けて 300 秒の幅で受け（https://novelcrypt.com/blog/verify-stripe-webhook-signature-hmac などの解説），AWS の Signature Version 4 は時計のずれを約 5 分まで許し，本文の SHA-256（`x-amz-content-sha256`）を署名に含める（https://cloudnugget.dev/faq/aws-sigv4-request-signing-explained-how-aws-authenticates-api-calls ，https://hashandcipher.com/tools/aws-sigv4 ．いずれも解説の頁）．→ 幅 ±300 秒，nonce は窓の間だけ覚える．
+- 費用の桁：HMAC-SHA256 は SHA-256 を 2 回通すので短い文では SHA-256 の約 2 倍，長い本文では SHA-256 とほぼ同じ（https://shattered.io/hmac-vs-sha256-2026 ．解説）．署名の長さは HMAC 32 B，Ed25519 64 B（https://crawlmonetization.com/http-message-signatures-cryptographic-signing ．解説）．Iteration 57 の調べ（HMAC は数 µs，Ed25519 の検証は数十 µs の桁）と合わせ，1 要求の費用は TLS の握手（Iteration 57 の推定で 1 回約 1.0 ms）より 1〜2 桁小さい．
+
+### 仮説
+
+要求ごとの HMAC-SHA256 の署名付きトークン（本文の全体の SHA-256 を含める）は，TLS の上に足しても，P2P の主構成 P と中央 C* の処理量を変えない（±5% 以内）．質問者の CPU が律速の取得だけの R でも，足す CPU は 1 問 1 ms 前後（κ_req の 2% 未満）で，処理量の低下は 5% に届かない（Iteration 57 の TLS の約 6% より 1 桁小さい）．p ＝ 1 の待ち時間の増分は 1 問 数 ms 以下．通信量は 1 要求に約 200〜400 B の頭の欄が足され，P で 1〜2% 増える．接続を開く回数は変わらない（トークンの費用は要求ごと，握手の費用は接続ごとで分かれる）．
+
+### 単一レバー
+
+**ホストをまたぐ HTTP の要求ごとの認証**：追加だけの設定キー **`experiment.transport`** に値 **`tls_token`** を足し，比べる相手の `tls` から `tls_token` へ変える（`config.yaml` の既定 `plain` は変えない）．`tls_token` ＝ `tls`（Iteration 57 と同じ TLS．変えない）＋ 次のトークン．
+
+- **形（RFC 9421 の形に倣う．完全な準拠は主張しない）**：送り手は各要求に `Content-Digest: sha-256=:<本文の SHA-256 の base64>:`，`Signature-Input: sig1=("@method" "@path" "@authority" "content-digest");created=<秒>;nonce="<128 bit の乱数の hex>";keyid="<送り手の ID>";alg="hmac-sha256"`，`Signature: sig1=:<HMAC-SHA256 の base64>:` を付ける．署名の基の文字列は RFC 9421 §2.5 の形で作る．
+- **本文を覆う範囲（申し送り (iii)）**：**本文の全体**の SHA-256 を `Content-Digest` として署名に含める（頭の欄だけでは本文の改ざんを防げないため．AWS SigV4 の本文の要約と同じ考え）．送り手は本文を 1 回だけ JSON の bytes に直し，その bytes を要約と送信の両方に使う（`json=` ではなく `content=` と `Content-Type: application/json`．直列化の仕事は移すだけで足さない）．受け手は生の本文の bytes で要約を計算する．
+- **時刻の幅と nonce（申し送り (iii)）**：受け手は |今 − `created`| ≤ **300 秒**を受け，nonce は（keyid, nonce）を `created` ＋ 300 秒まで覚えて，同じものの 2 回目を拒む（プロセスの中の dict．`node_workers` 1 なのでプロセスで 1 つ．複数の worker の共有は範囲外）．古い項目は 1 秒より長い間隔で掃除する．
+- **鍵（対称．送り手ごと）**：送り手は質問者 1 つと委託をする専門家ノード 30 台（keyid `requester`・`node-<IP>`）で，32 B の乱数の鍵を送り手ごとに作る．受け手（専門家ノード 30 台）は全ての送り手の鍵の表を持ち，質問者は自分の鍵だけを持つ．HMAC は対称なので，受け手は送り手の名をかたれる（限界として書く．非対称の Ed25519 は依存の追加が要るので測らない）．
+- **掛ける口**：ノードの `/v1/probe`・`/v1/answer`・`/v1/retrieve`・`/v1/generate`・`/v1/profile`・`/v1/alive` で検証し，トークンが無い・署名が合わない・幅の外・nonce の再使用はどれも 401（理由は外に出さず共通の 1 つ．中身はノードの数え上げにだけ残す）．`/healthz`（deploy のヘルスチェック）と agent card は掛けない．`/v1/admin/*` は実験の経路に無いので変えない．付ける側は質問者の `build_http_client` で作る client の全ての要求と，ノードの委託の client（`create_app` の `httpx.AsyncClient`）．
+- **数え上げ（直接の費用．追加だけ）**：質問者は 1 問ごとに署名の時間の合計 `auth_sign_s` と要求の数を `results.jsonl` の追加の欄に書く．ノードは起動からの累計（検証した数・拒んだ数（理由ごと）・検証の時間の合計・署名した数と時間）を `/healthz` の追加の欄で返し，chain が各実行の前と後に 30 台から取る．
+
+### 比べる条件と固定する構成
+
+- **比べる 2 つ**：`tls`（Iteration 57 と同じ実装．流し直す）と `tls_token`．`plain` は流さない（`tls` 対 `plain` は Iteration 57 で出た．申し送り (i)）．
+- **セル**：Iteration 57 と同じ 4 つ（P p ＝ 1，P p ＝ 30，R p ＝ 30，C p ＝ 30）．R は申し送り (ii) により主の処理量の判定に残す．P p ＝ 1 は待ち時間の増分を測るために残す．構成・質問集合・ホスト・モデル・`http_pool: per_node`・`experiment.seed` 12・`acl_filter: none` など他の全ては Iteration 57 の「固定する構成」のまま（P・C は H4 の受信箱ごとの先頭 4 問 524 問，R は H4 の全 2,586 問．運用ルール 19 に従い H・H2・Q は使わない）．`scripts/d0010/f2_config.py` に `--transport tls_token` を通すだけで，構成の形は替えない．
+- **証明書**：Iteration 57 の私設の CA と葉（2026-12-21 に作成．有効 30 日で 2027-01-20 まで．申し送り (v)）をそのまま使う．本番の前に `openssl x509 -checkend` で残りが 2 日以上あることを確かめ，切れそうなら作り直して記録する．
+- **トークンの鍵**：新しい `scripts/remote/token_setup.sh`（または `tls_setup.sh` への追加だけ）が制御点の `REMOTE_DIR/tls-ca/token/` に作り（権限 700/600），deploy が `transport: tls_token` のときだけ各ホストの `remote_dir/tls/` へ配る（専門家：`token_keys.json`（全送り手の表）と自分の keyid．質問者：自分の鍵だけ）．repo と gpu4 には鍵を置かない．
+
+### 実行の順序（事前に固定）
+
+3 ラウンド × 2 つの通信 × 4 つのセル ＝ **24 実行**．`random.Random(58)` で，Iteration 57 と同じ呼び方（各ラウンドに `['tls', 'tls_token']` を shuffle し，続けて各通信について `['P', 'R', 'C']`，P は `[1, 30]` を shuffle）．同じ手順で種 57 から Iteration 57 の順序が再現されることを確かめた上で求めた結果：
+
+| ラウンド | 順序 |
+|---|---|
+| r1 | tls_token: R → C → P(30 → 1)，tls: C → R → P(1 → 30) |
+| r2 | tls: P(1 → 30) → C → R，tls_token: P(1 → 30) → R → C |
+| r3 | tls_token: C → R → P(30 → 1)，tls: C → P(1 → 30) → R |
+
+- 実行名は `results/d0010_f2tok_{tls,tls_token}_{p1,p30,r30,c30}_r{1,2,3}/`（Iteration 57 の `d0010_f2_*` と重ならない）．集計は `results/d0010_f2_tls_token/`．
+- 60 秒の空き・各ラウンドの前の `nvidia-smi`（他の研究者のプロセスがあれば最大 2 時間待つ）・熱（83 度）・runner（運用ルール 21）・失敗率 > 1% の流し直し 1 回・連続実行の間は commit しない，は Iteration 57 と同じ．
+- **所要の見込み（推測）**：Iteration 57 と同じ約 6.5 時間．これに実装（半日），鍵の作成と smoke（約 1 時間）を足す．
+
+### 定義（事前に固定）
+
+- X・回答時間・κ_req・κ_node・κ_llm（container の cgroup）・1 問あたりの ActiveOpens（質問者の container）と PassiveOpens（ノード 30 台の container）・container の網の通信量 B_q^ctr・要求の本文の大きさ：Iteration 57 の定義と D3 の偏差（`containers.csv`）のまま．比はすべて **q ＝ 値(tls_token) ÷ 値(tls)**（同じラウンドの組）．
+- **要求ごとの費用と接続ごとの費用を分ける（申し送り (iv)）**：(a) 直接の数え上げ：1 要求あたりの署名の時間 ＝ Σ`auth_sign_s` ÷ 署名の数（質問者とノードの委託で別に），1 要求あたりの検証の時間 ＝ ノード 30 台の累計の差 ÷ 検証の数．(b) 1 要求あたりの通信の増分 ＝ ΔB_q ÷（1 問の要求の数）．(c) 1 問あたりの接続の回数の比 q(ActiveOpens)．トークンは接続を増やさない見込みなので，(c) が [0.9, 1.1] なら ΔB_q と Δκ を要求の数で割った値を「要求ごとの費用」として書く．外れたら握手の分（Iteration 57 の推定の 1 回 約 1.0 ms・約 5 KB）を引いた値を併記する．
+- **拒んだ数**：本番の実行の間にノードが拒んだ要求（401）の数（30 台の累計の差）．
+
+### 成功条件（判定の規則．事前に固定）
+
+**ゲート**（実行ごと．無効にする量は Iteration 57 と同じ分け方）：
+- **G-T（互換．全体）**：`mise run check` が通る．既定 `plain` と `tls` の既存の試験が変わらない．追加の試験：`tls_token` で署名の基の文字列の形，正しいトークンが通る，トークン無し・署名の誤り・本文の 1 B の改ざん・幅の外の `created`・nonce の再使用・知らない keyid が 401，`/healthz` は掛からない，`tls` と `plain` ではトークンを求めない．
+- **G-MODE（通信の形．その組の全実行）**：Iteration 57 の G-MODE（https の検証・http の拒否・TLSv1.3）に加え，`tls_token` の組の各 deploy の後に，制御点から 30 台の全てで「正しいトークンの要求 → 200」「トークン無し → 401」「同じ nonce の 2 回目 → 401」「`created` が 600 秒前 → 401」を確かめる（確かめ専用の keyid `gmode` の鍵を `REMOTE_DIR/tls-ca/token/` に作って各ノードの鍵の表に加え，制御点からだけ使う）．`tls` の組ではトークン無しで 200．落ちたら deploy をやり直し，2 回落ちたら止めて原因を直す．
+- **G-CLOCK（時計．その組の全実行）**：各ラウンドの前に，制御点から 31 台の時刻のずれを記録し（`ssh <host> date +%s.%N` の往復の中点との差），全てで |ずれ| ≤ 5 秒．落ちたら止めて記録する（判定の前の誤り．時計は直さず人間に報告する）．
+- **G-F（失敗）**：Iteration 57 と同じ（失敗率 > 1% は 1 回だけ流し直す）．加えて `tls_token` の実行でノードが拒んだ要求が 1 以上あれば，その実行は無効にして流し直す（偽の拒否は費用ではなく誤りなので）．
+- **G-SAME・G-SAMP・G-REQ・G-CNET・G-LITTLE**：Iteration 57 と同じ（G-SAME の基準は種類ごとに G-F を満たす最初の `tls` の実行）．
+
+**完了の条件**：8 つのセル（{P1, P30, R30, C30} × {tls, tls_token}）の全てで X と回答時間の有効なラウンドが 2 以上あり，下の判定と数値を `results/d0010_f2_tls_token/verdict.json`（と `f2tok_summary.json`・`per_run.json`・`analysis_report.md`）に書けたら，値 `tls_token` を**完了**とする．
+
+**主の判定**（q ＝ tls_token ÷ tls．有効な組だけで．規則の形は Iteration 57 の H-F2a〜d と同じ）：
+- **H-F2e（P の処理量．p ＝ 30）**：全てで q ∈ [0.95, 1.05] なら「差を出さない」，全てで < 0.95 なら「下がる」，それ以外は「決まらない」．
+- **H-F2f（R の処理量．p ＝ 30．主）**：全てで q < 0.95 なら「下がる」，全てで ≥ 0.95 なら「目立たない」，それ以外は「決まらない」．加えて細かい段（同じく判定）：全てで q < 0.985 なら「1.5% を超えて下がる」，全てで ≥ 0.985 なら「1.5% 未満」，それ以外は「1.5% の段では決まらない」（1.5% は Iteration 57 の plain の R のラウンドの範囲）．
+- **H-F2g（P の待ち時間．p ＝ 1）**：同じラウンドの同じ問の e2e の差（tls_token − tls）の中央値と，問を単位にしたブートストラップの 95% 区間（ラウンドを層．10,000 回．種 58）．上端 < 0.05 × e2e の p50(tls) なら「増分は e2e の 5% 未満」，下端 > 0.05 × p50 なら「5% 以上増える」，それ以外は「決まらない」．`probe_s` の差も同じ形で出す（記述）．
+- **H-F2h（C* の処理量．p ＝ 30）**：H-F2e と同じ規則．
+
+**記述（判定ではない）**：セルごとに κ_req・κ_node・κ_llm の q と差（ms／問），1 要求あたりの署名と検証の時間（µs．直接の数え上げ），1 問あたりの ActiveOpens・PassiveOpens の q，ΔB_q と ΔB_q ÷ B_q^ctr(tls) と 1 要求あたりの通信の増分（B），e2e の p50・p95，X(P30) ÷ X(C30) の tls と tls_token．Iteration 57 の `plain` の値と並べて，plain → tls → tls_token の 2 段の費用の表を作る（`plain` の値は Iteration 57 の値を引くだけで，同じ時間帯の比ではないと書く）．
+
+**予測の確かめ（外れたら理由を書き，規則は替えない）**：F7 H-F2e・H-F2h は「差を出さない」．F8 H-F2f は「目立たない」かつ細かい段は「1.5% 未満」（q ∈ [0.985, 1.005]）．F9 H-F2g は「5% 未満」で差の中央値 ≤ 3 ms．F10 R の κ_req の差は +0.2〜+3 ms/問（q ≤ 1.04），1 要求あたりの署名の時間（直接）は質問者で ≤ 50 µs，検証はノードで ≤ 50 µs．F11 1 要求あたりの通信の増分は 200〜400 B，ΔB_q ÷ B_q^ctr(tls) は P で ≤ 0.02，C で ≤ 0.03．F12 q(ActiveOpens) は P・R・C の全てで [0.9, 1.1]．
+
+**ノイズ幅**：Iteration 57 の同じ時間帯のラウンドの範囲は X で全セル 2.2% 以下（P p ＝ 30 0.1%，R 1.5%，C 0.7〜1.7%），R の tls ÷ plain の q の 3 ラウンドの幅 1.2%．予測の差（R で 1% 未満）はこの揺れと同じ桁なので，「1.5% の段では決まらない」もありうる結果として事前に認める（その場合は直接の数え上げの署名と検証の時間で費用の大きさを書く）．
+
+**併記（運用ルール 17・18）**：トークンは P2P にも中央 C* の generate の要求にも同じに入れた対称の変更．主構成を変えないので露出と信頼性の得点の併記は要らない．要求ごとの認証は「誰が送ったか」と「本文が途中で変わっていないか」を確かめるだけで，質問者・委託先・中央の運用者へ渡る文書（D3・F1 の値）は変わらない．鍵は対称（HMAC）で，受け手が送り手の名をかたれる．鍵の配布・更新・失効の費用と，非対称の署名（Ed25519）の費用は測らない．閉じたループの p 本の値．
+
+### 実装の要点（phase 2 への申し送り．全て追加だけ）
+
+- `src/atrium/config.py`：`transport: Literal["plain", "tls", "tls_token"]`．`tls` を見ている箇所（`tls.py` の `client_ssl_context`・`url_scheme`・`uvicorn_tls_files`，`extra_requesters` の検査，compose・deploy の分岐）は `tls_token` でも TLS を有効にする（「TLS を使うか」の述語を 1 つにまとめて使う）．
+- 新しい `src/atrium/request_auth.py`：署名の基の文字列の組み立て，`sign_request`（本文の bytes → 3 つの頭の欄），`verify_request`（幅・nonce・鍵の表），nonce の表．鍵のパスは `/tls/` の下の定数．
+- 質問者（`src/atrium/experiment.py` の要求を送る箇所）とノードの委託（`src/atrium/node.py`）：`tls_token` のときだけ本文を bytes にして署名を付ける．httpx の event hook でまとめて付けるか呼ぶ側で付けるかは実装で決めてよいが，本文の bytes と送る bytes が同じであることを試験で確かめる．ノード：`tls_token` のときだけ上の 6 つの口に検証の依存を足す．`/healthz` に数え上げの追加の欄．
+- `scripts/remote/token_setup.sh`（または `tls_setup.sh` に追加）・`deploy.sh`（`tls_token` で鍵の配布．ヘルスチェックは https）・`scripts/d0010/f2_config.py`（`--transport tls_token`）・`f2_chain.sh`（種 58 の順序の表・G-CLOCK・数え上げの取得．既存の種 57 の順は残す）・`f2_gmode.sh`（トークンの 4 つの確かめ）・`f2_verdict.py`（比べる 2 つを引数で選べるように）．
+- 実装の前に，FastAPI（Starlette）の `Request.body()` を依存の中で読んだ後に本体の model の解析が同じ bytes を使えることと，httpx の `content=` と event hook の挙動を Context7（無ければ入っている版の source と試験）で確かめる．
+- 既存の results（運用ルール 12 の記録・Iteration 57 の `d0010_f2_*`）は変えない．最後に `mise run stop`．`config.yaml` は実行ごとに `git checkout` で戻す．
+
+### 実装時の偏差（phase 2．測り方の規則・判定・順序は替えない．本番の実行の前に記録．2026-12-21）
+
+- **付ける・検証する場所**：付ける側は `build_http_client` の httpx の request の event hook（`atrium.request_auth.RequestSigner.hook`）で，httpx が `json=` から作った bytes（`request.content`）そのものから要約を作る（呼び出しの 10 数か所は変えない．直列化の仕事は増えない）．https の宛先だけに付け，同じホストの Ollama（http）には付けない．ノードは `/v1/{probe,answer,retrieve,generate,profile,alive}` の依存 `require_token`（`await request.body()` は Starlette が保持するので，本文の解析も同じ bytes．試験で確認）で検証し，`/v1/admin/*` は `up_only` のまま．TLS の判定は `ExperimentConfig.uses_tls`・`uses_request_token`（config.py）の 2 つの property にまとめた．
+- **確かめたこと（実装の前）**：FastAPI 0.142.2・Starlette 1.7.0・httpx 0.28.1 の入っている版で，`request.body()` を async の依存で読んだ後に本体の model の解析が同じ bytes を使えること，event hook が `AsyncClient(mounts=...)`（per_node の池）の全ての要求に効くこと，`content=` と `json=` の本文が同じ bytes で送られることを `tests/test_request_auth.py` で確かめた（22 件）．Context7 は使わず，入っている版の挙動を試験で確かめた．
+- **署名の基の文字列**：RFC 9421 §2.5 の形（部品の行 4 つと `@signature-params` の行を改行でつなぎ，末尾に改行なし）．G-MODE の確かめは bash（openssl の HMAC）で同じ基を作り，Python の検証と一致することを手元で確かめた．
+- **nonce の表**：署名の正しい要求だけを覚え，期限（created ＋ 300 秒）の早い順の heap で先頭から掃除する（要求ごとの掃除は O(log n)．全走査はしない）．
+- **数え上げ**：質問者は `results.jsonl` の各行に `auth_requests`・`auth_sign_s`（`tls_token` のときだけ．contextvar `AUTH_USAGE` に問ごとに足す）．ノードは `/healthz` の `auth` 欄（検証の数・時間・理由ごとの拒否・拒否の合計・委託の署名の数・時間．`tls`・`plain` には欄が無い）．chain は `tls_token` の各実行の前（60 秒の空きの前）と後（`load_log stop` の後）に 30 台から `f2_auth_stats.sh` で取り，`auth_before.jsonl`・`auth_after.jsonl` に残す．拒否が 1 以上（取れなければ -1）の実行は無効にして流し直す（G-F）．`/healthz` の検証の数は質問者の署名の数と委託の署名の数の和より約 30（質問者の起動時の `/v1/profile` の 30 回）多い（smoke で確認）．
+- **鍵**：`scripts/remote/token_setup.sh`（制御点の `tls-ca/token/`．700／600）．各ホストの `tls/token_key.json`（自分の鍵だけ）とノードの `tls/token_keys.json`（全送り手の表．`gmode` を含む）を deploy が配る．質問者には他の送り手の鍵を渡さない．`tls` の deploy は鍵を配らず，残った鍵のファイルがあっても読まない．
+- **G-CLOCK**：`scripts/d0010/f2_clock.sh`（制御点から 30 台の `date +%s.%N` の往復の中点との差）を各ラウンドの前に `chain.log.r<k>.clock.txt` へ残し，30 台の全てが取れて |ずれ| ≤ 5 秒でなければ chain を止める．f2_verdict.py も同じ記録を読んで G-CLOCK の欄を作る．時計は直さない．事前の確認（2026-12-21 23:15）：往復の半分を含む見かけのずれは 0.2〜0.3 秒．
+- **chain・verdict の使い分け**：`F2_SERIES=tok bash scripts/d0010/f2_chain.sh results/d0010_f2_tls_token/chain.log`（実行名 `d0010_f2tok_<通信>_<セル>_r<k>`．種 58 の順は `TOK_ROUNDS`．journal の表と `random.Random(58)` の再計算が一致することを確認）．既定（`F2_SERIES` 無し）は Iteration 57 のまま（f2_verdict.py の既定の呼び方で Iteration 57 の verdict.json と全て一致することを確認）．`f2_verdict.py --base tls --treat tls_token --prefix d0010_f2tok_ --chain-log results/d0010_f2_tls_token/chain.log` が H-F2e〜h・F7〜F12・1 要求あたりの直接の費用（署名・検証の時間，通信の増分）を出す．
+- **証明書**：CA の期限は 2027-01-20（`openssl x509 -checkend 172800` で 2 日以上残っていることを確認）．作り直していない．
+- **deploy の要否（運用ルール 22）**：Iteration 57 で `mise run deploy` を最後まで流してヘルスチェックの通過を確認済み（整理の後の最初の実験は Iteration 57）．Iteration 58 でも通信・構成が変わるたびに chain が deploy を流す．
+
+### 期待効果
+
+d0010 F2 の問い「通信の暗号化やアクセス制御を導入した場合にも有効か」のうち要求ごとの認証の部分に，TLS の上に足した場合の処理量・待ち時間・CPU・通信量の差で答える．Iteration 57 の値と並べて，plain → tls（接続ごとの握手が主）→ tls_token（要求ごと）の費用を分けて示し，F2 を閉じる．
+
+**実機・GPU の使用**：実機（質問者 1 台・専門家 30 台）で smoke と本番 24 実行．GPU は wafl500〜509 の生成だけ．gpu4・wafl-ctrl5 の GPU は使わない．
+
+**要人間判断**：無し（全て可逆．鍵は制御点の作業用のディレクトリの下に作り，repo と gpu4 には置かない．`config.yaml` の既定・データ・シャードは変えない．時計は直さない）．
+
 ## Iteration 57: 通信を TLS にし，要求ごとの認証を加えた費用を測る
 
 **位置づけ**：Iteration 56 の評価（backlog B166 [auto-decided]）が，levers の d0010 節の順 12 `d0010.F2_tls_auth_cost`（値 `tls`・`tls_token`）を次に決めた．d0010 D3 は人間の判断（B165 A1．2026-12-21）で完了した．d0010 F2「暗号化と認証の費用」に当たる実機の測定で，主構成を選ばない記述と判定の項目である．単一レバー原則により，このイテレーションでは**値 `tls` だけ**を動かす（`tls_token` は次のイテレーション）．d0010 の F2 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B167 [auto-decided]．B166 (3) の申し送り (i)〜(iii) と，Iteration 56 の G-NET の学びは下の「比べる条件」「定義」「成功条件」に入れた．この節が事前登録である．rc-executor は，本番の実機の実行（証明書の作成・smoke を除く）より前に，実装とこの節を同じ commit に入れて push する．

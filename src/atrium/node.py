@@ -75,6 +75,7 @@ from atrium.protocol import (
     SummaryRequest,
     SummaryResponse,
 )
+from atrium.request_auth import load_own_signer, load_verifier
 from atrium.store import FaissShardStore, MailDoc, RetrievedDoc, ShardStore, load_shard
 from atrium.tls import client_ssl_context, uvicorn_tls_files
 
@@ -304,7 +305,13 @@ def create_app(
     embedder は管理 API のメールの追加で使う埋め込み（省略すると最初に必要になったとき CPU で読み込む．テストでは軽い偽物を渡す）．
     """
     # 委託先（別のノード）の /v1/generate は transport: tls のとき https になるので，CA の SSLContext で検証する（Ollama の http には効かない）
-    client = llm_client or httpx.AsyncClient(verify=client_ssl_context(cfg) or True)
+    # tls_token：委託の要求（https の宛先）に署名を付ける．Ollama（http）には付かない
+    signer = load_own_signer() if cfg.experiment.uses_request_token and llm_client is None else None
+    client = llm_client or httpx.AsyncClient(
+        verify=client_ssl_context(cfg) or True,
+        event_hooks={} if signer is None else {"request": [signer.hook]},
+    )
+    verifier = load_verifier() if cfg.experiment.uses_request_token else None
     model = expert_model or cfg.llm.expert_model
 
     @asynccontextmanager
@@ -331,6 +338,24 @@ def create_app(
             raise NodeError(503, "Node unavailable")
 
     up_only = [Depends(require_up)]
+
+    async def require_token(request: Request) -> None:
+        """tls_token：生の本文の bytes（Starlette が body() の結果を保持し，後の本文の解析も同じ bytes を使う）で署名を検証し，
+        失敗は理由を外に出さず 401 に統一する（理由は verifier の数え上げにだけ残す）．"""
+        if verifier is None:
+            return
+        reason = verifier.check(
+            request.method,
+            request.url.path,
+            request.headers.get("host", ""),
+            await request.body(),
+            request.headers,
+        )
+        if reason is not None:
+            raise NodeError(401, "Unauthorized")
+
+    # 実験の経路の 6 つの口（/v1/probe・answer・retrieve・generate・profile・alive）．/v1/admin/* は up_only のまま
+    guarded = [Depends(require_token), *up_only] if verifier is not None else up_only
 
     if cfg.experiment.churn is not None or cfg.cluster.node_admin:
 
@@ -409,6 +434,18 @@ def create_app(
             "cgroup_cpu_s": read_cgroup_cpu_s(),
             "pid": os.getpid(),
             "workers": cfg.experiment.node_workers,
+            # d0010 F2 tls_token：検証の数・時間・理由ごとの拒否と，委託の署名の数・時間（起動からの累計．tls・plain には欄が無い）
+            **(
+                {}
+                if verifier is None
+                else {
+                    "auth": {
+                        **verifier.stats(),
+                        "signed": 0 if signer is None else signer.signed,
+                        "sign_s": 0.0 if signer is None else signer.sign_s,
+                    }
+                }
+            ),
             "host_cpu": None
             if device is None
             else {
@@ -420,7 +457,7 @@ def create_app(
         }
 
     # d0009 B1：質問者の生存確認．本文は小さく，離脱中は 503（/healthz は離脱中も 200 を返すので生存確認に使えない）
-    @app.get("/v1/alive", dependencies=up_only)
+    @app.get("/v1/alive", dependencies=guarded)
     def alive() -> dict[str, str]:
         return {"node_id": node_id}
 
@@ -428,7 +465,7 @@ def create_app(
     def agent_card(request: Request) -> dict[str, object]:
         return build_agent_card(node_id, str(request.base_url).rstrip("/"), stores)
 
-    @app.get("/v1/profile", dependencies=up_only)
+    @app.get("/v1/profile", dependencies=guarded)
     def profile() -> ProfileResponse:
         return ProfileResponse(
             node_id=node_id,
@@ -449,7 +486,7 @@ def create_app(
         )
 
     # FAISS の検索は CPU を使う同期処理なので，def のまま FastAPI のスレッドプールで動かす
-    @app.post("/v1/retrieve", dependencies=up_only)
+    @app.post("/v1/retrieve", dependencies=guarded)
     def retrieve(req: AclRetrieveRequest) -> RetrieveResponse:
         start = time.perf_counter()
         if cfg.retrieval.fusion == "rrf" and req.query_text is None:
@@ -468,7 +505,7 @@ def create_app(
         )
 
     # response_model_exclude_unset：topk の無い要求の応答は，dense_topk・bm25_topk のキーを含まない従来と同じ本文にする
-    @app.post("/v1/probe", dependencies=up_only, response_model_exclude_unset=True)
+    @app.post("/v1/probe", dependencies=guarded, response_model_exclude_unset=True)
     def probe(req: ProbeRequest) -> ProbeResponse:
         start = time.perf_counter()
         scores: dict[str, float] = {}
@@ -536,7 +573,7 @@ def create_app(
         return max(m[0] for m in maxima), max(m[1] for m in maxima)
 
     # with_features の無い要求では，追加した features を応答に含めない（従来の応答とバイト単位で同じにする）
-    @app.post("/v1/answer", dependencies=up_only, response_model_exclude_unset=True)
+    @app.post("/v1/answer", dependencies=guarded, response_model_exclude_unset=True)
     async def answer(req: AnswerRequest) -> AnswerResponse:
         start = time.perf_counter()
         docs: list[RetrievedDoc] = []
@@ -664,7 +701,7 @@ def create_app(
         return GenerateResponse.model_validate_json(response.content)
 
     # logprobs の無い要求では，追加した対数確率の欄を応答に含めない（従来の応答とバイト単位で同じにする）
-    @app.post("/v1/generate", dependencies=up_only, response_model_exclude_unset=True)
+    @app.post("/v1/generate", dependencies=guarded, response_model_exclude_unset=True)
     async def generate_for_peer(req: GenerateRequest) -> GenerateResponse:
         context = [RetrievedDoc(d.doc_id, d.title, d.content, d.score) for d in req.docs]
         content, usage, avg_logprob, n_logprob_tokens = await generate(
