@@ -638,7 +638,10 @@ levers:
   - {name: d0010.F2_tls_auth_cost, values: [tls, tls_token],
      note: "d0010 F2（中．実機）．質問者とノード・委託先の間を TLS にし，要求ごとの署名付きトークンを加えた費用（待ち時間・処理量・CPU）．追加だけの設定キー．
             着手：Iteration 57（値 tls．事前登録は journal の Iteration 57．backlog B167）．キーは experiment.transport: plain〔既定〕| tls．
-            P（D3 の P）の p ＝ 1・30，取得だけの R（p ＝ 30），中央 C*（p ＝ 30）を plain・tls で 3 ラウンド交互（種 57）．tls_token は次の Iteration で tls の上に足す"}
+            P（D3 の P）の p ＝ 1・30，取得だけの R（p ＝ 30），中央 C*（p ＝ 30）を plain・tls で 3 ラウンド交互（種 57）．tls_token は次の Iteration で tls の上に足す．
+            完了（値 tls）：Iteration 57（results/d0010_f2_tls/．journal の Iteration 57「実行済み」）．P・C* の処理量は差なし（q 0.988〜1.005），
+            取得だけの R は下がる（q 0.935〜0.947．質問者の CPU が 1 コアで飽和），P の p ＝ 1 の e2e の増分 11.4 ms（5% 未満）．
+            通信量の増分の主は接続の作り直しごとの握手．値 tls_token は Iteration 58（backlog B168）"}
   - {name: d0010.C1_enronqa_internal, values: [inbox_size, duplicated_evidence],
      note: "d0010 C1（中．再集計＋小さな実機）．受信箱の大きさ別の記述と，除外した 3.0% の問（根拠が複数の受信箱にある）を主構成と中央で流す記述．統合の質問ではないと明記"}
   - {name: d0010.D1_scale_emulation, values: [devices_15, devices_60, devices_150],

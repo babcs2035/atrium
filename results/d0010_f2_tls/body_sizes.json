@@ -1,0 +1,60 @@
+{
+ "placeholders": "bm25.idf・docs[].score は桁数が同じ定数",
+ "routes": {
+  "P /v1/probe": {
+   "n_questions": 524,
+   "requests_per_question_mean": 24.0,
+   "request_bytes_median": 16869.0,
+   "request_bytes_mean": 16878.266539440203,
+   "bytes_per_question_median": 404840.0,
+   "bytes_per_question_mean": 405078.3969465649,
+   "bytes_total": 212261080
+  },
+  "P /v1/answer": {
+   "n_questions": 524,
+   "requests_per_question_mean": 3.0,
+   "request_bytes_median": 16566.0,
+   "request_bytes_mean": 16568.27417302799,
+   "bytes_per_question_median": 49699.0,
+   "bytes_per_question_mean": 49704.82251908397,
+   "bytes_total": 26045327
+  },
+  "P delegated /v1/generate (node to node)": {
+   "n_questions": 524,
+   "requests_per_question_mean": 1.9370229007633588,
+   "request_bytes_median": 10224,
+   "request_bytes_mean": 11514.894581280789,
+   "bytes_per_question_median": 20642.5,
+   "bytes_per_question_mean": 22304.614503816792,
+   "bytes_total": 11687618
+  },
+  "R /v1/probe": {
+   "n_questions": 2586,
+   "requests_per_question_mean": 24.0,
+   "request_bytes_median": 16898.0,
+   "request_bytes_mean": 16920.259087393657,
+   "bytes_per_question_median": 405572.0,
+   "bytes_per_question_mean": 406086.21809744777,
+   "bytes_total": 1050138960
+  },
+  "R /v1/retrieve": {
+   "n_questions": 2586,
+   "requests_per_question_mean": 3.0,
+   "request_bytes_median": 16440.0,
+   "request_bytes_mean": 16445.17800979634,
+   "bytes_per_question_median": 49318.0,
+   "bytes_per_question_mean": 49335.53402938902,
+   "bytes_total": 127581691
+  },
+  "C /v1/generate (requester to GPU node)": {
+   "n_questions": 524,
+   "requests_per_question_mean": 1.0,
+   "request_bytes_median": 9980.5,
+   "request_bytes_mean": 10408.20038167939,
+   "bytes_per_question_median": 9980.5,
+   "bytes_per_question_mean": 10408.20038167939,
+   "bytes_total": 5453897
+  }
+ },
+ "embedding_json_bytes_median": 16215.0
+}

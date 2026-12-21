@@ -1,0 +1,8 @@
+{
+ "tls_deploys_checked": 9,
+ "hosts_per_deploy": 30,
+ "negotiated(version,cipher,verify_code)": {
+  "('TLSv1.3', 'TLS_AES_256_GCM_SHA384', '0')": 270
+ },
+ "plain_http_ok_host_checks": 270
+}

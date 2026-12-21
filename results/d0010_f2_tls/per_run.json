@@ -1,0 +1,836 @@
+{
+ "d0010_f2_plain_p1_r1": {
+  "kind": "p",
+  "p": 1,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 1946.6832365989685,
+  "window_s": 1944.9010152816772,
+  "X": 0.2691757909804963,
+  "X_W": 0.2689082867922996,
+  "e2e_s": {
+   "p50": 2.955002160015283,
+   "p95": 7.3102722765936035,
+   "mean": 3.714890688199764
+  },
+  "stage_median_s": {
+   "probe_s": 0.04760670001269318,
+   "route_s": 0.009168061995296739,
+   "generate_s": 2.876793841001927
+  },
+  "kappa_ms_per_question": {
+   "requester": 63.594658396946556,
+   "node": 284.3044866412214,
+   "ollama": 20734.47709541985
+  },
+  "host_cpu_cores_net_requester": 0.02861670741378531,
+  "active_opens_requester_per_question": 6.177480916030534,
+  "passive_opens_nodes_per_question": 7.7748091603053435,
+  "B_ctr_bytes_per_question": 608077.6946564886,
+  "B_nic_bytes_per_question": 576382.9075989964,
+  "ctr_tx_by_role_per_question": {
+   "requester": 473363.86832061067,
+   "node": 120828.63740458015,
+   "ollama": 13885.18893129771
+  }
+ },
+ "d0010_f2_plain_p1_r2": {
+  "kind": "p",
+  "p": 1,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 1947.4511666297913,
+  "window_s": 1945.6846675872803,
+  "X": 0.26906964805018496,
+  "X_W": 0.26879998013683226,
+  "e2e_s": {
+   "p50": 2.96101388950774,
+   "p95": 7.317224303736293,
+   "mean": 3.716332495529198
+  },
+  "stage_median_s": {
+   "probe_s": 0.04802562401164323,
+   "route_s": 0.009409347010659985,
+   "generate_s": 2.89158516000316
+  },
+  "kappa_ms_per_question": {
+   "requester": 64.41683015267176,
+   "node": 283.62570229007633,
+   "ollama": 20716.079053435114
+  },
+  "host_cpu_cores_net_requester": 0.03074801843567527,
+  "active_opens_requester_per_question": 6.177480916030534,
+  "passive_opens_nodes_per_question": 7.778625954198473,
+  "B_ctr_bytes_per_question": 608815.0381679389,
+  "B_nic_bytes_per_question": 577918.792147655,
+  "ctr_tx_by_role_per_question": {
+   "requester": 474069.036259542,
+   "node": 120856.04389312977,
+   "ollama": 13889.958015267175
+  }
+ },
+ "d0010_f2_plain_p1_r3": {
+  "kind": "p",
+  "p": 1,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 1945.1139483451843,
+  "window_s": 1943.3449370861053,
+  "X": 0.2693929579014102,
+  "X_W": 0.2691236074560175,
+  "e2e_s": {
+   "p50": 2.9386904780112673,
+   "p95": 7.323291911745036,
+   "mean": 3.711895103011154
+  },
+  "stage_median_s": {
+   "probe_s": 0.04774733599333558,
+   "route_s": 0.009375209498102777,
+   "generate_s": 2.8729113409935962
+  },
+  "kappa_ms_per_question": {
+   "requester": 63.609942748091605,
+   "node": 283.3301755725191,
+   "ollama": 20739.603104961832
+  },
+  "host_cpu_cores_net_requester": 0.03013834767976585,
+  "active_opens_requester_per_question": 6.181297709923665,
+  "passive_opens_nodes_per_question": 7.778625954198473,
+  "B_ctr_bytes_per_question": 607418.2900763359,
+  "B_nic_bytes_per_question": 576272.741957017,
+  "ctr_tx_by_role_per_question": {
+   "requester": 472673.74809160305,
+   "node": 120858.33778625954,
+   "ollama": 13886.204198473282
+  }
+ },
+ "d0010_f2_plain_p30_r1": {
+  "kind": "p",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 463.1456091403961,
+  "window_s": 402.5473144054413,
+  "X": 1.1313936473942836,
+  "X_W": 1.1551437144396324,
+  "e2e_s": {
+   "p50": 23.070697497518267,
+   "p95": 52.22035315039973,
+   "mean": 25.22260595768264
+  },
+  "stage_median_s": {
+   "probe_s": 0.04845022800145671,
+   "route_s": 0.009316469004261307,
+   "generate_s": 22.771150676519028
+  },
+  "kappa_ms_per_question": {
+   "requester": 64.05580534351145,
+   "node": 190.15267748091608,
+   "ollama": 21507.959291984735
+  },
+  "host_cpu_cores_net_requester": 0.09282388054812686,
+  "active_opens_requester_per_question": 2.614503816793893,
+  "passive_opens_nodes_per_question": 3.854961832061069,
+  "B_ctr_bytes_per_question": 604655.895038168,
+  "B_nic_bytes_per_question": 575040.2561676659,
+  "ctr_tx_by_role_per_question": {
+   "requester": 471812.51145038166,
+   "node": 119039.49618320611,
+   "ollama": 13803.887404580153
+  }
+ },
+ "d0010_f2_plain_p30_r2": {
+  "kind": "p",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 462.68952894210815,
+  "window_s": 402.40573263168335,
+  "X": 1.1325088795462304,
+  "X_W": 1.1555501383117928,
+  "e2e_s": {
+   "p50": 22.990320386496023,
+   "p95": 51.73621534174744,
+   "mean": 25.19531622476454
+  },
+  "stage_median_s": {
+   "probe_s": 0.048419770508189686,
+   "route_s": 0.009287044973461889,
+   "generate_s": 22.4168084099947
+  },
+  "kappa_ms_per_question": {
+   "requester": 63.82875954198473,
+   "node": 190.41152862595416,
+   "ollama": 21535.293786259546
+  },
+  "host_cpu_cores_net_requester": 0.09725476455459466,
+  "active_opens_requester_per_question": 2.6603053435114505,
+  "passive_opens_nodes_per_question": 3.900763358778626,
+  "B_ctr_bytes_per_question": 604895.6335877862,
+  "B_nic_bytes_per_question": 575379.4905701098,
+  "ctr_tx_by_role_per_question": {
+   "requester": 472117.2213740458,
+   "node": 118960.5324427481,
+   "ollama": 13817.879770992366
+  }
+ },
+ "d0010_f2_plain_p30_r3": {
+  "kind": "p",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 462.6388018131256,
+  "window_s": 402.5658085346222,
+  "X": 1.1326330561690763,
+  "X_W": 1.1550906464029924,
+  "e2e_s": {
+   "p50": 23.192302036011824,
+   "p95": 51.82120562988129,
+   "mean": 25.204088584351297
+  },
+  "stage_median_s": {
+   "probe_s": 0.048111012496519834,
+   "route_s": 0.009126853488851339,
+   "generate_s": 22.90308005399129
+  },
+  "kappa_ms_per_question": {
+   "requester": 63.220872137404584,
+   "node": 189.90175381679393,
+   "ollama": 21510.412534351144
+  },
+  "host_cpu_cores_net_requester": 0.09213006052959499,
+  "active_opens_requester_per_question": 2.5896946564885495,
+  "passive_opens_nodes_per_question": 3.8053435114503817,
+  "B_ctr_bytes_per_question": 604864.2041984732,
+  "B_nic_bytes_per_question": 575913.3052992088,
+  "ctr_tx_by_role_per_question": {
+   "requester": 472097.32824427483,
+   "node": 118933.91221374046,
+   "ollama": 13832.963740458015
+  }
+ },
+ "d0010_f2_plain_r30_r1": {
+  "kind": "r",
+  "p": 30,
+  "n_rows": 2586,
+  "n_ok": 2586,
+  "wall_s": 185.76403379440308,
+  "window_s": 183.26819801330566,
+  "X": 13.92088633724487,
+  "X_W": 13.788535203562892,
+  "e2e_s": {
+   "p50": 2.065877647997695,
+   "p95": 2.942323907998798,
+   "mean": 2.120881931573553
+  },
+  "stage_median_s": {
+   "probe_s": 1.1559415295050712,
+   "route_s": 0.007406114513287321,
+   "retrieve_s": 0.7108877659920836
+  },
+  "kappa_ms_per_question": {
+   "requester": 71.62113263727765,
+   "node": 169.12233720030935,
+   "ollama": 0.0650908739365816
+  },
+  "host_cpu_cores_net_requester": 1.0582587669907308,
+  "active_opens_requester_per_question": 0.38979118329466356,
+  "passive_opens_nodes_per_question": 0.38785769528228925,
+  "B_ctr_bytes_per_question": 530606.5966744006,
+  "B_nic_bytes_per_question": 550790.6697244233,
+  "ctr_tx_by_role_per_question": {
+   "requester": 471701.11368909513,
+   "node": 58905.48298530549,
+   "ollama": 0.0
+  }
+ },
+ "d0010_f2_plain_r30_r2": {
+  "kind": "r",
+  "p": 30,
+  "n_rows": 2586,
+  "n_ok": 2586,
+  "wall_s": 187.5462188720703,
+  "window_s": 184.89702153205872,
+  "X": 13.788601100851686,
+  "X_W": 13.667067100709632,
+  "e2e_s": {
+   "p50": 2.0760454715200467,
+   "p95": 3.0233863302564714,
+   "mean": 2.139285231596672
+  },
+  "stage_median_s": {
+   "probe_s": 1.203590664488729,
+   "route_s": 0.007469865493476391,
+   "retrieve_s": 0.6811413879913744
+  },
+  "kappa_ms_per_question": {
+   "requester": 72.40794934261407,
+   "node": 169.7393921113689,
+   "ollama": 0.06632946635730859
+  },
+  "host_cpu_cores_net_requester": 1.05984825990142,
+  "active_opens_requester_per_question": 0.4222737819025522,
+  "passive_opens_nodes_per_question": 0.4218870843000773,
+  "B_ctr_bytes_per_question": 531638.5901005414,
+  "B_nic_bytes_per_question": 551796.9681281075,
+  "ctr_tx_by_role_per_question": {
+   "requester": 472506.3990719257,
+   "node": 59132.19102861562,
+   "ollama": 0.0
+  }
+ },
+ "d0010_f2_plain_r30_r3": {
+  "kind": "r",
+  "p": 30,
+  "n_rows": 2586,
+  "n_ok": 2586,
+  "wall_s": 184.69701290130615,
+  "window_s": 182.13773202896118,
+  "X": 14.001309276083653,
+  "X_W": 13.874115878406728,
+  "e2e_s": {
+   "p50": 2.0578777624905342,
+   "p95": 2.9705781267402926,
+   "mean": 2.1076324123222316
+  },
+  "stage_median_s": {
+   "probe_s": 1.1791836779884761,
+   "route_s": 0.007480241503799334,
+   "retrieve_s": 0.6701357710117009
+  },
+  "kappa_ms_per_question": {
+   "requester": 71.25477146171694,
+   "node": 169.51578808971385,
+   "ollama": 0.0652985305491106
+  },
+  "host_cpu_cores_net_requester": 1.0633549565122107,
+  "active_opens_requester_per_question": 0.42498066511987626,
+  "passive_opens_nodes_per_question": 0.4234338747099768,
+  "B_ctr_bytes_per_question": 530239.2954369683,
+  "B_nic_bytes_per_question": 550155.5306763548,
+  "ctr_tx_by_role_per_question": {
+   "requester": 471203.80123743234,
+   "node": 59035.49419953596,
+   "ollama": 0.0
+  }
+ },
+ "d0010_f2_plain_c30_r1": {
+  "kind": "c",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 135.68088793754578,
+  "window_s": 103.41408562660217,
+  "X": 3.862003027583357,
+  "X_W": 4.496486113883733,
+  "e2e_s": {
+   "p50": 5.676805486495141,
+   "p95": 19.372807804806502,
+   "mean": 6.884962435812424
+  },
+  "stage_median_s": {
+   "retrieve_s": 0.017779241505195387,
+   "generate_s": 5.645461958498345
+  },
+  "kappa_ms_per_question": {
+   "requester": 791.4834236641221,
+   "node": 8.8091679389313,
+   "ollama": 6700.191408396947
+  },
+  "host_cpu_cores_net_requester": 3.804596439100938,
+  "active_opens_requester_per_question": 0.12022900763358779,
+  "passive_opens_nodes_per_question": 0.12786259541984732,
+  "B_ctr_bytes_per_question": 22748.057251908398,
+  "B_nic_bytes_per_question": 11583.831680812109,
+  "ctr_tx_by_role_per_question": {
+   "requester": 10334.381679389313,
+   "node": 11488.047709923665,
+   "ollama": 925.6278625954199
+  }
+ },
+ "d0010_f2_plain_c30_r2": {
+  "kind": "c",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 135.20229601860046,
+  "window_s": 103.20093703269958,
+  "X": 3.8756738267810973,
+  "X_W": 4.50577304208646,
+  "e2e_s": {
+   "p50": 5.6665239480062155,
+   "p95": 20.383786721933575,
+   "mean": 6.880622353795385
+  },
+  "stage_median_s": {
+   "retrieve_s": 0.017747681486071087,
+   "generate_s": 5.649705245014047
+  },
+  "kappa_ms_per_question": {
+   "requester": 810.833784351145,
+   "node": 8.707856870229005,
+   "ollama": 6684.628547709924
+  },
+  "host_cpu_cores_net_requester": 3.917644864904405,
+  "active_opens_requester_per_question": 0.11641221374045801,
+  "passive_opens_nodes_per_question": 0.1183206106870229,
+  "B_ctr_bytes_per_question": 22661.486641221374,
+  "B_nic_bytes_per_question": 11810.18181475844,
+  "ctr_tx_by_role_per_question": {
+   "requester": 10346.67175572519,
+   "node": 11392.18320610687,
+   "ollama": 922.6316793893129
+  }
+ },
+ "d0010_f2_plain_c30_r3": {
+  "kind": "c",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 134.67502880096436,
+  "window_s": 104.82598447799683,
+  "X": 3.890847506514495,
+  "X_W": 4.435923042512464,
+  "e2e_s": {
+   "p50": 5.538956144999247,
+   "p95": 22.710749645455504,
+   "mean": 6.976444244601933
+  },
+  "stage_median_s": {
+   "retrieve_s": 0.017778925481252372,
+   "generate_s": 5.492770961514907
+  },
+  "kappa_ms_per_question": {
+   "requester": 803.8200629770992,
+   "node": 8.754740458015267,
+   "ollama": 6693.832753816794
+  },
+  "host_cpu_cores_net_requester": 3.8217353627827735,
+  "active_opens_requester_per_question": 0.1183206106870229,
+  "passive_opens_nodes_per_question": 0.15267175572519084,
+  "B_ctr_bytes_per_question": 23124.935114503816,
+  "B_nic_bytes_per_question": 11600.586131238006,
+  "ctr_tx_by_role_per_question": {
+   "requester": 10341.145038167939,
+   "node": 11849.742366412214,
+   "ollama": 934.0477099236641
+  }
+ },
+ "d0010_f2_tls_p1_r1": {
+  "kind": "p",
+  "p": 1,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 1958.2310466766357,
+  "window_s": 1956.4514167308807,
+  "X": 0.267588444626743,
+  "X_W": 0.26732071930204293,
+  "e2e_s": {
+   "p50": 2.96840787299152,
+   "p95": 7.329889213915156,
+   "mean": 3.7369257241988154
+  },
+  "stage_median_s": {
+   "probe_s": 0.05726773750211578,
+   "route_s": 0.00947859650477767,
+   "generate_s": 2.9030995375069324
+  },
+  "kappa_ms_per_question": {
+   "requester": 73.06462404580152,
+   "node": 299.7941564885496,
+   "ollama": 20751.76532633588
+  },
+  "host_cpu_cores_net_requester": 0.031039133778747306,
+  "active_opens_requester_per_question": 6.25763358778626,
+  "passive_opens_nodes_per_question": 7.856870229007634,
+  "B_ctr_bytes_per_question": 646145.7347328244,
+  "B_nic_bytes_per_question": 614182.2895626733,
+  "ctr_tx_by_role_per_question": {
+   "requester": 486864.71564885497,
+   "node": 145360.08015267176,
+   "ollama": 13920.93893129771
+  }
+ },
+ "d0010_f2_tls_p1_r2": {
+  "kind": "p",
+  "p": 1,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 1955.7186267375946,
+  "window_s": 1953.9299352169037,
+  "X": 0.26793220294378617,
+  "X_W": 0.26766568778830974,
+  "e2e_s": {
+   "p50": 2.947501848495449,
+   "p95": 7.323037957047926,
+   "mean": 3.7321313041298874
+  },
+  "stage_median_s": {
+   "probe_s": 0.05516528501175344,
+   "route_s": 0.009286766493460163,
+   "generate_s": 2.8767644014878897
+  },
+  "kappa_ms_per_question": {
+   "requester": 72.40172328244273,
+   "node": 300.35661832061066,
+   "ollama": 20778.19775190839
+  },
+  "host_cpu_cores_net_requester": 0.03299888261306279,
+  "active_opens_requester_per_question": 6.238549618320611,
+  "passive_opens_nodes_per_question": 7.833969465648855,
+  "B_ctr_bytes_per_question": 645644.854961832,
+  "B_nic_bytes_per_question": 615285.7106061227,
+  "ctr_tx_by_role_per_question": {
+   "requester": 486536.75,
+   "node": 145185.5038167939,
+   "ollama": 13922.601145038168
+  }
+ },
+ "d0010_f2_tls_p1_r3": {
+  "kind": "p",
+  "p": 1,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 1960.0237443447113,
+  "window_s": 1958.2516968250275,
+  "X": 0.2673437000505253,
+  "X_W": 0.2670749632684888,
+  "e2e_s": {
+   "p50": 2.969686541488045,
+   "p95": 7.328127047859015,
+   "mean": 3.740348216095299
+  },
+  "stage_median_s": {
+   "probe_s": 0.056300856987945735,
+   "route_s": 0.009386290519614704,
+   "generate_s": 2.8983808509947266
+  },
+  "kappa_ms_per_question": {
+   "requester": 73.11204389312977,
+   "node": 299.7667557251908,
+   "ollama": 20766.814501908397
+  },
+  "host_cpu_cores_net_requester": 0.03184647038294279,
+  "active_opens_requester_per_question": 6.261450381679389,
+  "passive_opens_nodes_per_question": 7.858778625954199,
+  "B_ctr_bytes_per_question": 646158.1335877862,
+  "B_nic_bytes_per_question": 617205.249856275,
+  "ctr_tx_by_role_per_question": {
+   "requester": 486917.85877862596,
+   "node": 145314.85114503818,
+   "ollama": 13925.423664122138
+  }
+ },
+ "d0010_f2_tls_p30_r1": {
+  "kind": "p",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 462.92517042160034,
+  "window_s": 402.57056164741516,
+  "X": 1.1319324017805663,
+  "X_W": 1.155077008356271,
+  "e2e_s": {
+   "p50": 23.526504765512072,
+   "p95": 51.7245835837777,
+   "mean": 25.221668004205487
+  },
+  "stage_median_s": {
+   "probe_s": 0.05198495899094269,
+   "route_s": 0.009525086512439884,
+   "generate_s": 23.08127520501148
+  },
+  "kappa_ms_per_question": {
+   "requester": 69.73937022900765,
+   "node": 200.30196183206107,
+   "ollama": 21565.81003053435
+  },
+  "host_cpu_cores_net_requester": 0.10067759901465043,
+  "active_opens_requester_per_question": 3.0229007633587788,
+  "passive_opens_nodes_per_question": 4.259541984732825,
+  "B_ctr_bytes_per_question": 627433.6927480916,
+  "B_nic_bytes_per_question": 598639.488120904,
+  "ctr_tx_by_role_per_question": {
+   "requester": 479833.63740458013,
+   "node": 133750.82251908397,
+   "ollama": 13849.232824427481
+  }
+ },
+ "d0010_f2_tls_p30_r2": {
+  "kind": "p",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 462.96079540252686,
+  "window_s": 402.84686756134033,
+  "X": 1.1318452992210752,
+  "X_W": 1.1542847603976858,
+  "e2e_s": {
+   "p50": 23.24365220349864,
+   "p95": 51.45420330625346,
+   "mean": 25.21820456853611
+  },
+  "stage_median_s": {
+   "probe_s": 0.051530075492337346,
+   "route_s": 0.009362115000840276,
+   "generate_s": 23.0063161799917
+  },
+  "kappa_ms_per_question": {
+   "requester": 69.6163530534351,
+   "node": 199.93925000000004,
+   "ollama": 21567.029566793895
+  },
+  "host_cpu_cores_net_requester": 0.10363199345428822,
+  "active_opens_requester_per_question": 2.872137404580153,
+  "passive_opens_nodes_per_question": 4.124045801526718,
+  "B_ctr_bytes_per_question": 626264.2022900763,
+  "B_nic_bytes_per_question": 597692.11660871,
+  "ctr_tx_by_role_per_question": {
+   "requester": 478986.6106870229,
+   "node": 133418.39503816795,
+   "ollama": 13859.196564885497
+  }
+ },
+ "d0010_f2_tls_p30_r3": {
+  "kind": "p",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 462.3683729171753,
+  "window_s": 402.2958812713623,
+  "X": 1.1332955078522744,
+  "X_W": 1.1558656741164637,
+  "e2e_s": {
+   "p50": 23.12019526048971,
+   "p95": 51.40126954205624,
+   "mean": 25.181342909257257
+  },
+  "stage_median_s": {
+   "probe_s": 0.05167283800255973,
+   "route_s": 0.009395781002240255,
+   "generate_s": 22.938004661002196
+  },
+  "kappa_ms_per_question": {
+   "requester": 69.48768702290077,
+   "node": 200.13829770992365,
+   "ollama": 21572.731820610683
+  },
+  "host_cpu_cores_net_requester": 0.09750313205427716,
+  "active_opens_requester_per_question": 2.8282442748091605,
+  "passive_opens_nodes_per_question": 4.0820610687022905,
+  "B_ctr_bytes_per_question": 625853.0381679389,
+  "B_nic_bytes_per_question": 596690.1272265152,
+  "ctr_tx_by_role_per_question": {
+   "requester": 478755.3244274809,
+   "node": 133245.03053435116,
+   "ollama": 13852.68320610687
+  }
+ },
+ "d0010_f2_tls_r30_r1": {
+  "kind": "r",
+  "p": 30,
+  "n_rows": 2586,
+  "n_ok": 2586,
+  "wall_s": 196.2420015335083,
+  "window_s": 193.646803855896,
+  "X": 13.177607137065614,
+  "X_W": 13.049531155084232,
+  "e2e_s": {
+   "p50": 2.1649391570099397,
+   "p95": 3.1829053992405534,
+   "mean": 2.2395901136604355
+  },
+  "stage_median_s": {
+   "probe_s": 1.2322060120059177,
+   "route_s": 0.007272070492035709,
+   "retrieve_s": 0.7273908174975077
+  },
+  "kappa_ms_per_question": {
+   "requester": 75.49545204949729,
+   "node": 173.1117513534416,
+   "ollama": 0.06642382057231244
+  },
+  "host_cpu_cores_net_requester": 1.0563327814398913,
+  "active_opens_requester_per_question": 0.4462490332559938,
+  "passive_opens_nodes_per_question": 0.4462490332559938,
+  "B_ctr_bytes_per_question": 535763.7072699149,
+  "B_nic_bytes_per_question": 555877.7265198366,
+  "ctr_tx_by_role_per_question": {
+   "requester": 474170.5007733952,
+   "node": 61593.20649651972,
+   "ollama": 0.0
+  }
+ },
+ "d0010_f2_tls_r30_r2": {
+  "kind": "r",
+  "p": 30,
+  "n_rows": 2586,
+  "n_ok": 2586,
+  "wall_s": 200.48292469978333,
+  "window_s": 197.9289083480835,
+  "X": 12.898854123723758,
+  "X_W": 12.767210313492685,
+  "e2e_s": {
+   "p50": 2.2295761324930936,
+   "p95": 3.245281950752542,
+   "mean": 2.2872828398484666
+  },
+  "stage_median_s": {
+   "probe_s": 1.2890422255004523,
+   "route_s": 0.007439112494466826,
+   "retrieve_s": 0.7349697985046078
+  },
+  "kappa_ms_per_question": {
+   "requester": 77.0731740139211,
+   "node": 173.25941337973705,
+   "ollama": 0.06727455529775717
+  },
+  "host_cpu_cores_net_requester": 1.0539472956299654,
+  "active_opens_requester_per_question": 0.5096674400618716,
+  "passive_opens_nodes_per_question": 0.5096674400618716,
+  "B_ctr_bytes_per_question": 535182.7494199536,
+  "B_nic_bytes_per_question": 555068.8759734198,
+  "ctr_tx_by_role_per_question": {
+   "requester": 473262.72544470226,
+   "node": 61920.02397525135,
+   "ollama": 0.0
+  }
+ },
+ "d0010_f2_tls_r30_r3": {
+  "kind": "r",
+  "p": 30,
+  "n_rows": 2586,
+  "n_ok": 2586,
+  "wall_s": 196.50066208839417,
+  "window_s": 193.66878986358643,
+  "X": 13.160261001241357,
+  "X_W": 13.048049723344329,
+  "e2e_s": {
+   "p50": 2.16794284300704,
+   "p95": 3.229085540493543,
+   "mean": 2.242487766997484
+  },
+  "stage_median_s": {
+   "probe_s": 1.2626744184963172,
+   "route_s": 0.007151194498874247,
+   "retrieve_s": 0.7119629069929942
+  },
+  "kappa_ms_per_question": {
+   "requester": 75.4977343387471,
+   "node": 173.8806902552204,
+   "ollama": 0.06600116009280745
+  },
+  "host_cpu_cores_net_requester": 1.0610958369327974,
+  "active_opens_requester_per_question": 0.4381283836040217,
+  "passive_opens_nodes_per_question": 0.4381283836040217,
+  "B_ctr_bytes_per_question": 535016.550657386,
+  "B_nic_bytes_per_question": 555057.6904568071,
+  "ctr_tx_by_role_per_question": {
+   "requester": 473102.9203402939,
+   "node": 61913.63031709204,
+   "ollama": 0.0
+  }
+ },
+ "d0010_f2_tls_c30_r1": {
+  "kind": "c",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 136.75980424880981,
+  "window_s": 105.2759690284729,
+  "X": 3.831535171304256,
+  "X_W": 4.416962430184197,
+  "e2e_s": {
+   "p50": 5.570857960992726,
+   "p95": 23.093300750703193,
+   "mean": 7.025272546854647
+  },
+  "stage_median_s": {
+   "retrieve_s": 0.017745236997143365,
+   "generate_s": 5.466831087003811
+  },
+  "kappa_ms_per_question": {
+   "requester": 794.977427480916,
+   "node": 9.117089694656487,
+   "ollama": 6692.728778625954
+  },
+  "host_cpu_cores_net_requester": 3.734695047204741,
+  "active_opens_requester_per_question": 0.12022900763358779,
+  "passive_opens_nodes_per_question": 0.15458015267175573,
+  "B_ctr_bytes_per_question": 23784.251908396946,
+  "B_nic_bytes_per_question": 12181.311814226581,
+  "ctr_tx_by_role_per_question": {
+   "requester": 10579.879770992366,
+   "node": 12268.979007633588,
+   "ollama": 935.3931297709923
+  }
+ },
+ "d0010_f2_tls_c30_r2": {
+  "kind": "c",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 134.50384163856506,
+  "window_s": 102.90114688873291,
+  "X": 3.89579950740796,
+  "X_W": 4.518900071180012,
+  "e2e_s": {
+   "p50": 5.66010497949901,
+   "p95": 19.429969240447097,
+   "mean": 6.843620970125347
+  },
+  "stage_median_s": {
+   "retrieve_s": 0.017834836995461956,
+   "generate_s": 5.612198287504725
+  },
+  "kappa_ms_per_question": {
+   "requester": 791.4655992366413,
+   "node": 8.825330152671755,
+   "ollama": 6673.793963740458
+  },
+  "host_cpu_cores_net_requester": 3.8476560981256007,
+  "active_opens_requester_per_question": 0.11259541984732824,
+  "passive_opens_nodes_per_question": 0.11259541984732824,
+  "B_ctr_bytes_per_question": 23118.02099236641,
+  "B_nic_bytes_per_question": 12180.547132111962,
+  "ctr_tx_by_role_per_question": {
+   "requester": 10558.992366412214,
+   "node": 11636.881679389313,
+   "ollama": 922.1469465648855
+  }
+ },
+ "d0010_f2_tls_c30_r3": {
+  "kind": "c",
+  "p": 30,
+  "n_rows": 524,
+  "n_ok": 524,
+  "wall_s": 136.24445486068726,
+  "window_s": 103.09065318107605,
+  "X": 3.846028086323225,
+  "X_W": 4.510593207545592,
+  "e2e_s": {
+   "p50": 5.555979906494031,
+   "p95": 20.454243500663125,
+   "mean": 6.9203109013605175
+  },
+  "stage_median_s": {
+   "retrieve_s": 0.01774474400735926,
+   "generate_s": 5.512643266993109
+  },
+  "kappa_ms_per_question": {
+   "requester": 808.5433797709925,
+   "node": 8.928736641221372,
+   "ollama": 6664.504291984732
+  },
+  "host_cpu_cores_net_requester": 3.888114104451297,
+  "active_opens_requester_per_question": 0.13931297709923665,
+  "passive_opens_nodes_per_question": 0.11259541984732824,
+  "B_ctr_bytes_per_question": 23674.14503816794,
+  "B_nic_bytes_per_question": 12433.307517836723,
+  "ctr_tx_by_role_per_question": {
+   "requester": 11025.681297709923,
+   "node": 11725.24427480916,
+   "ollama": 923.2194656488549
+  }
+ }
+}
