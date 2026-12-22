@@ -1,0 +1,89 @@
+"""d0010 D1（Iteration 61）：P30 の V2・R3′ の派生の実行と，N ごとの正答率・対応のある差（15 − 30）・露出を出す（d1_verdict.py の derive・accuracy から呼ぶ）．
+
+e3_verdict の derive・exposure を，置き場所を D1 の P30 に差し替えて使う（c1_dup_evidence.point_e3_at_hd と同じ方法）．統計量は新しく導出しない：
+対応のあるブートストラップは atrium.verdict.paired_bootstrap_ci，McNemar は atrium.analysis.mcnemar_exact，行列は atrium.rerun_variance.build_matrices．
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+import e3_verdict as e3
+from atrium import rerun_variance as rv
+from atrium.analysis import mcnemar_exact
+from atrium.verdict import paired_bootstrap_ci
+
+RESULTS = Path("results")
+MARGIN = 0.02
+ROUNDS_ENV = "D1_P_ROUNDS"
+
+
+def p_run_dirs(n: int) -> list[Path]:
+    """N の P30 の，派生・採点の対象のラウンド（D1_P_ROUNDS．既定は r1 だけ）．"""
+    rounds = os.environ.get(ROUNDS_ENV, "1").split()
+    return [RESULTS / f"d0010_d1_n{n}_p30_r{k}" for k in rounds]
+
+
+def point_e3_at_d1(out_dir: Path) -> None:
+    """e3_verdict の P・出力先を D1 の P30 に差し替える．"""
+    acc = out_dir / "acc"
+    e3.OUT = acc
+    e3.DERIVED = acc / "derived"
+    e3.REJUDGE = acc / "drift"
+    e3.LABELS = acc / "labels"
+    e3.GATES = acc / "gates"
+    e3.P_RUNS = {"n30": p_run_dirs(30), "n15": p_run_dirs(15)}
+
+
+def derive_main(out_dir: Path) -> int:
+    """V2・R3′ の派生の実行を acc/derived/ へ書く．"""
+    point_e3_at_d1(out_dir)
+    print(json.dumps(e3.derive()))
+    return 0
+
+
+def accuracy_main(out_dir: Path) -> int:
+    """V2・R3′ の N ごとの正答率と対応のある差の 95% 区間（問の単位）・McNemar・露出を acc_summary.json へ書く．"""
+    point_e3_at_d1(out_dir)
+    result: dict[str, Any] = {}
+    for rule in e3.RULES:
+        dirs = {n: [e3.derived_dir(d, rule) for d in e3.P_RUNS[f"n{n}"]] for n in (30, 15)}
+        qids, y, info = rv.build_matrices({"n30": dirs[30], "n15": dirs[15]})
+        diff = y["n15"].mean(axis=0) - y["n30"].mean(axis=0)
+        lo, hi = paired_bootstrap_ci(diff)
+        a, b = y["n15"][0].astype(bool), y["n30"][0].astype(bool)
+        only15, only30 = int((a & ~b).sum()), int((~a & b).sum())
+        result[rule] = {
+            "n_questions": len(qids),
+            "acc_n30": float(y["n30"].mean()),
+            "acc_n15": float(y["n15"].mean()),
+            "diff_15_minus_30": float(diff.mean()),
+            "ci95": [lo, hi],
+            "ci_contains_zero": lo <= 0.0 <= hi,
+            "ci_within_margin": -MARGIN <= lo and hi <= MARGIN,
+            "mcnemar_first_round": {
+                "only_n15": only15,
+                "only_n30": only30,
+                "p": mcnemar_exact(only15, only30),
+            },
+            "build_info": info,
+        }
+    result["exposure"] = {f"n{n}": e3.exposure(e3.P_RUNS[f"n{n}"]) for n in (30, 15)}
+    (out_dir / "acc_summary.json").write_text(
+        json.dumps(result, indent=1, ensure_ascii=False, default=str), encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                r: {k: result[r][k] for k in ("acc_n30", "acc_n15", "diff_15_minus_30", "ci95")}
+                for r in e3.RULES
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0

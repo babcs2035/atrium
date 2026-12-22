@@ -1,0 +1,26 @@
+{
+ "n30_r2": {
+  "n_compared": 2586,
+  "final_answer": 0.9976798143851509,
+  "cand_sources": 1.0,
+  "cand_answers": 0.991492652745553
+ },
+ "n30_r3": {
+  "n_compared": 2586,
+  "final_answer": 0.9976798143851509,
+  "cand_sources": 1.0,
+  "cand_answers": 0.9895591647331786
+ },
+ "n15_r2": {
+  "n_compared": 2586,
+  "final_answer": 0.9918793503480279,
+  "cand_sources": 1.0,
+  "cand_answers": 0.9806651198762568
+ },
+ "n15_r3": {
+  "n_compared": 2585,
+  "final_answer": 0.9926499032882011,
+  "cand_sources": 1.0,
+  "cand_answers": 0.979110251450677
+ }
+}
