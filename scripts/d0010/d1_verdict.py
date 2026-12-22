@@ -34,6 +34,8 @@ from atrium.verdict import paired_bootstrap_ci  # noqa: E402
 # d3 の analyze_run は 13 列の CSV と P・C の要求の見込みしか知らないので，F2 の同名の関数に差し替える（F2 の verdict と同じ使い方）
 d3.read_series = f2.read_series  # type: ignore[assignment]
 d3.expected_counts = f2.expected_counts  # type: ignore[assignment]
+# 事前登録の G-SAMP は「各実行の区間の 95% 以上の秒を覆う」（D3・F2 の 0.99 より緩い）
+d3.SAMP_COVERAGE_MIN = 0.95
 
 RESULTS = Path("results")
 OUT_DEFAULT = RESULTS / "d0010_d1_scale"
@@ -428,6 +430,12 @@ def build(out_dir: Path) -> dict[str, Any]:
             for cell in CELLS
         },
     }
+    sens = OFFLINE_DIR / "offline_sensitivity.json"
+    if sens.exists():
+        summary["offline_sensitivity"] = json.loads(sens.read_text(encoding="utf-8"))
+    acc = out_dir / "acc_summary.json"
+    if acc.exists():
+        summary["accuracy"] = json.loads(acc.read_text(encoding="utf-8"))
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "per_run.json").write_text(
         json.dumps(runs, indent=1, ensure_ascii=False, default=str), encoding="utf-8"

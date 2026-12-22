@@ -1,0 +1,37 @@
+{
+ "gates": {
+  "G-REG": true,
+  "G-OFF": true,
+  "G0": true,
+  "G-PLACE": true,
+  "G3": true,
+  "G-QID": true,
+  "G-REQ": null,
+  "G-SAMP": null,
+  "G-RUNNER": null,
+  "G-IDLE15": null
+ },
+ "throughput_words": {
+  "r30": "上がる",
+  "p30": "下がる",
+  "p1": "下がる"
+ },
+ "hit3_diff": {
+  "n_questions": 2586,
+  "hit3_n30": 0.9396751740139211,
+  "hit3_n15": 0.9497293116782676,
+  "diff_15_minus_30": 0.010054137664346482,
+  "ci95": [
+   0.00580046403712297,
+   0.014694508894044857
+  ],
+  "mcnemar_first_round": {
+   "round": 1,
+   "only_n15": 31,
+   "only_n30": 5,
+   "p": 1.2913485988974571e-05
+  },
+  "ci_contains_zero": false
+ },
+ "note": "記述（構成の採否は無い）．処理量の言葉は F2 の規則"
+}
