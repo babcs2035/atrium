@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# d0010 D1（Iteration 61）：専門家のデバイスの数 N ∈ {30, 15} で R30（取得だけ・p ＝ 30）・P30（P-rrf・p ＝ 30）・P1（P-rrf・p ＝ 1・受信箱ごとの先頭 2 問）を，
+# d0010 D1（Iteration 61・62）：専門家のデバイスの数 N ∈ {30, 15}（Iteration 62 は {30, 60}）で R30（取得だけ・p ＝ 30）・P30（P-rrf・p ＝ 30）・P1（P-rrf・p ＝ 1・受信箱ごとの先頭 2 問）を，
 # 事前登録の順序（results/d0010_d1_scale/order.json．random.Random(61)）で実機に流す連続実行（3 ラウンド × 2 台数 × 3 セル = 18 実行）．
 #   (nohup setsid sg docker -c "bash scripts/d0010/d1_chain.sh results/d0010_d1_scale/chain.log" > /dev/null 2>&1 < /dev/null &)
+# 環境変数 D1_ORDER（order.json の場所．既定は Iteration 61 の results/d0010_d1_scale/order.json）・D1_PREFIX（実行名の前の部分．既定は d0010_d1．
+#   Iteration 62 は D1_ORDER=results/d0010_d1_scale60/order.json D1_PREFIX=d0010_d1e）で実験を選ぶ．
 # 引数 2 個目以降に `<ラウンド名>:<実行の印>,<実行の印>,...` を並べるとその順に流す（省略時は order.json の順）．
 #   実行の印は `<n30|n15>_<r30|p30|p1>_r<k>`（実行名は d0010_d1_<印>）．`smoke_<n30|n15>_<r30|p30|p1>` は受信箱ごとに先頭 1 問．例: smoke:smoke_n15_r30,smoke_n15_p1
 # 各ラウンド：ノードを止める → wafl500〜509 の GPU の使用が無いのを最大 2 時間待つ（空かなければ記録して流す．他の研究者のプロセスには触れない）→ nvidia-smi を記録．
@@ -15,6 +17,9 @@ LOG=$1
 shift
 D=scripts/d0009
 E=scripts/d0010
+ORDER=${D1_ORDER:-results/d0010_d1_scale/order.json}
+PREFIX=${D1_PREFIX:-d0010_d1}
+export ORDER
 FREE_MIB=1000
 NEED_CONSEC=3
 INTERVAL_S=60
@@ -38,7 +43,8 @@ if [ "$#" -gt 0 ]; then
 else
   mapfile -t ROUNDS < <(python3 - << 'PY'
 import json
-order = json.load(open("results/d0010_d1_scale/order.json", encoding="utf-8"))["order"]
+import os
+order = json.load(open(os.environ["ORDER"], encoding="utf-8"))["order"]
 for rnd, devices in order.items():
     tags = [f"{n}_{cell}_{rnd}" for n in devices for cell in ("r30", "p30", "p1")]
     print(f"{rnd}:{','.join(tags)}")
@@ -167,7 +173,7 @@ run_one() {
   kind=${cell:0:1}
   par=${cell:1}
   if [ "$cell" = p1 ] && [ "${#limit[@]}" -eq 0 ]; then limit=(--limit-per-inbox 2); fi
-  run="d0010_d1_${tag}"
+  run="${PREFIX}_${tag}"
   if [ -f "results/$run/load/markers.json" ]; then say "$run skip (done)"; return 0; fi
   say "BEGIN $run"
   mkdir -p "results/$run"
@@ -224,11 +230,11 @@ for spec in "${ROUNDS[@]}"; do
   RETRY=()
   for tag in "${TAGS[@]}"; do
     run_one "$tag"
-    if ! run_is_valid "d0010_d1_${tag}"; then say "d0010_d1_${tag} invalid (failure rate or heat); retry at the end of $round"; RETRY+=("$tag"); fi
+    if ! run_is_valid "${PREFIX}_${tag}"; then say "${PREFIX}_${tag} invalid (failure rate or heat); retry at the end of $round"; RETRY+=("$tag"); fi
   done
   for tag in "${RETRY[@]}"; do
     run_one "${tag}x"
-    run_is_valid "d0010_d1_${tag}x" || say "d0010_d1_${tag}x is invalid again; the cell-round is invalid"
+    run_is_valid "${PREFIX}_${tag}x" || say "${PREFIX}_${tag}x is invalid again; the cell-round is invalid"
   done
   say "ROUND $round END"
 done

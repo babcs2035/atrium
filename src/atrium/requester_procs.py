@@ -227,7 +227,12 @@ async def read_node_cpu_seconds(
         return float(value) if isinstance(value, int | float) else None
 
     values = await asyncio.gather(*(fetch(node.url) for node in placement.nodes))
-    return {node.host: v for node, v in zip(placement.nodes, values, strict=True)}
+    # 1 台に複数のノードを置くとき（d0010 D1 devices_60）は，2 つ目以降を node_id と同じ `<host>#<j>` で区別する
+    slots = placement.slot_of_url()
+    return {
+        node.host if slots[node.url][1] == 0 else f"{node.host}#{slots[node.url][1]}": v
+        for node, v in zip(placement.nodes, values, strict=True)
+    }
 
 
 def expert_cpu_meta(

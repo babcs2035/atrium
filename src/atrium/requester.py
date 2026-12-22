@@ -796,13 +796,15 @@ class Requester:
         委託しない answer_mode（local_answer など）では空にする．"""
         if self.cfg.experiment.answer_mode not in DELEGATING_MODES:
             return {}
-        url_of_host = {n.host: n.url for n in self.placement.nodes}
-        host_of_url = {n.url: n.host for n in self.placement.nodes}
+        # 1 台に複数のノードを置くとき（d0010 D1 devices_60）は，同じスロットの番号 j の GPU のノードへ委託する
+        slot_of_url = self.placement.slot_of_url()
+        url_of_slot = {slot: url for url, slot in slot_of_url.items()}
         delegate_url_of: dict[str, str] = {}
         for url in urls:
-            gpu_host = self.placement.delegate_of.get(host_of_url[url])
+            host, j = slot_of_url[url]
+            gpu_host = self.placement.delegate_of.get(host)
             if gpu_host is not None:
-                delegate_url_of[url] = url_of_host[gpu_host]
+                delegate_url_of[url] = url_of_slot[(gpu_host, j)]
         return delegate_url_of
 
     async def _local_answers(
@@ -1127,7 +1129,10 @@ class Requester:
         プロンプト・モデル・温度はノードが B4 の委託先と同じ関数で作る（中央の `_generate` と同じ文面）．
         ノードへ出る文書は 1 問あたり k 通で，記録の docs_sent_to_generator に残す．
         """
-        url_of_host = {n.host: n.url for n in self.placement.nodes}
+        # 1 台に複数のノードを置くとき（d0010 D1）も，送り先は GPU のホストごとに j ＝ 0 のノード（setdefault で最初の 1 つを残す）
+        url_of_host: dict[str, str] = {}
+        for n in self.placement.nodes:
+            url_of_host.setdefault(n.host, n.url)
         generators = sorted(set(self.placement.delegate_of.values()))
         if not generators:
             raise RuntimeError("central_generation=gpu_nodes requires GPU nodes in the placement")

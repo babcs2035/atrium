@@ -3,6 +3,112 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 62: デバイスを 60 台に増やしたときの持ち主の特定・正答率・待ち時間を測る
+
+**位置づけ**：Iteration 61 の評価（backlog B178 [auto-decided]）が，同じレバー `d0010.D1_scale_emulation` の次の値 `devices_60` を決めた（levers は使い切っていない．D1 の devices_150 と B3 が残る）．**実機の測定の記述**（運用ルール 13）で，構成の採否は無い．設計の自動の決定は backlog B179 [auto-decided]．**この節が事前登録である**．rc-executor は，実機を流す前に，この節・config の note・d0010 D1 節の着手を，実装・試験・`results/d0010_d1_scale60/placement_n60.json`・`order.json`・`build_summary_n60.json`（数だけ）と同じ commit（または前の commit）に入れて push し，その後に実機を流す（B178 (5) (vii)．Iteration 61 では journal 等が実機の前に commit されていなかった）．
+
+### 調査で分かったこと
+
+**(0) 外部の検索について**：tavily-search skill の `tvly search` を 2 回試したが，今回の実行環境の権限の判定（auto mode）で拒否された．回り道はしていない．外部の情報は Iteration 61 で tavily で確かめた出典（Kim ほか 2017，Dean・Barroso 2013，Hibler ほか 2008）を引くだけで，新しい外部の事実は足していない．下の (2) の Ollama の同時実行の既定値などは確かめていない推測として扱う．
+
+**(1) repo のコードと記録の確認（事実．手元のファイルで確かめた）**
+- **デバイスの単位はノードの URL**：`device_probe_eval.device_index_of_inbox`（要約の `groups` と G-OFF のオフラインの選択の元）と，質問者の `_device_of_source`（`requester.py`）は，どちらもシャード → ノードの **URL** でデバイスを決める．したがって 1 台のホストに別のポートで 2 つのノードを置けば，probe・要約・要求の数は 60 デバイスとして数えられる（ホスト名ではなく URL が違えばよい）．
+- **ホスト名で引く箇所が 2 つある**：`requester._delegate_urls`（owner_answer・delegate_gpu の委託先）と `requester` の gpu_nodes の生成の送り先（1130 行付近）は `url_of_host = {n.host: n.url}` でホスト → URL を引く．1 台に 2 つのノードを置くと，この表は後の 1 つだけを残す（黙って片寄る）．`placement.delegate_of` はホスト → GPU のホストの表で，`failure_run` もホストで引く．
+- **今の配置と compose**：`plan_placement_balanced` は「ホスト」の並びに LPT で配る（割り当て数の上限 ＝ 受信箱数 ÷ ホスト数の切り上げ）．`select_logical_hosts` は `len(experts)` を超える値を ValueError で拒む．`docker/compose.node.yml`・`compose.node_gpu.yml` は 1 つの `ollama` と 1 つの `node`（`--node-id ${NODE_ID}`・`ports: ${NODE_PORT}:8100`）で，`deploy.sh` は `placement.tsv`（ホスト → シャード）からホストごとに 1 つの compose を作り，`/healthz` を `host:NODE_PORT` で確かめる．
+- **機材**：CPU の専門家は i5-8350U・16 GB（20 台），GPU の専門家は RTX 3060（12 GB）の wafl500〜509（p0004 §2）．GPU の node の compose は `OLLAMA_NUM_PARALLEL` を設定していない．
+- **Iteration 61 の値（比べる基準の見込み）**：30 台の R30 の hit@3 0.9397，質問者の要求 27（probe 24 ＋ 回答 3），R30 の処理量 13.9〜14.0 問/秒（質問者の CPU が律速），P30 0.967 問/秒（GPU の PC 10 台の生成が律速），P1 の e2e p50 2.94 秒．CPU の専門家 20 台の CPU の合計は 0.3 コア以下（D3）．オフラインの感度：N ＝ 30 の D ＝ 12（60 受信箱を覆う）0.8871．
+- **ノイズ**：Iteration 61 の hit@3 の差の区間の半幅 0.0045，正答率（V2）0.0044（片方だけ正解が動いた問 1.3%），R30 の処理量のラウンドの間の幅 1.5%，P30 の最終回答の r1 との一致 0.992〜0.998．
+
+**(2) 外部の情報（Iteration 61 で確かめた出典の引用．新しい検索はしていない）**
+- シャードの機械への割り当て方が負荷の偏りと処理量を左右する（Y. Kim・J. Callan・J. S. Culpepper・A. Moffat，"Efficient distributed selective search"，Information Retrieval Journal 20，2017．https://www.cs.cmu.edu/~callan/Papers/IRJ16-yubink.pdf ）．→ 60 台では同じホストの 2 デバイスの受信箱の文書数の合計が偏りうるので，ホストごとの文書数の最大 ÷ 最小を記録する．
+- 広げる数が増えると裾の遅れに当たる確率が上がる（J. Dean・L. A. Barroso，"The Tail at Scale"，CACM 56(2)，2013）．→ D ＝ 24 を固定すると probe の宛先の数は 30 台と同じ 24 なので，この効果は 30 台と 60 台で同じ（推測）．
+- 物理の機械に複数の仮想ノードを重ねる模擬では，資源の共有で性能が下がる（M. Hibler ほか，"Large-scale Virtualization in the Emulab Network Testbed"，USENIX ATC 2008．https://www.usenix.org/legacy/event/usenix08/tech/full_papers/hibler/hibler.pdf ）．→ 60 台は 1 台に 2 プロセスの多重化で，CPU・メモリを共有する模擬である．ホストごとのメモリ（MemAvailable）と CPU を記録して読み方に添える．
+- 推測（確かめていない）：Ollama は 1 つのサーバの中で同時の要求を並べて処理でき，同じ GPU に同じモデルを 2 つのサーバで載せると VRAM を 2 倍使う．RTX 3060 の 12 GB に llama3.1:8b を 2 つ載せられるかは実機で確かめていない．
+
+### 設計の決定（B179）
+
+1. **設定キーは `cluster.logical_devices` のまま**（Iteration 61 で足したキー．新しいキーは足さない）．値が `len(experts)` を超えるとき，`L % len(experts) == 0` を求め（そうでなければ ValueError），1 台に k ＝ L ÷ len(experts) 個のノードのプロセスを置く（60 なら k ＝ 2．150 なら k ＝ 5 で次の Iteration でそのまま使える）．`len(experts)` 以下の挙動（None・15）は変えない．
+2. **デバイス（スロット）**：ホスト h の j 番目（j ＝ 0〜k−1）のノードは URL `http://h:(node_port + j)`，`node_id` は j ＝ 0 なら `h`（今と同じ），j ≥ 1 なら `h#j`．`NodeAssignment.host` は物理のホストのまま（ホストごとの負荷の集計・deploy の宛先に使う）．`Placement` の形（キー）は変えない．
+3. **配置**：`plan_placement_balanced` を 60 スロットの並び（ホストの config の順 × j）に当てる（上限 ⌈150 ÷ 60⌉ ＝ 3．1 デバイス 2〜3 受信箱）．スロットの並びは「ホスト 1 の j ＝ 0, 1，ホスト 2 の j ＝ 0, 1，…」の順とし，種は既定（12）．GPU のホスト（10 台）の 20 スロットが GPU のデバイスになる．
+4. **委託**：`delegate_of` はホスト → GPU のホストのまま（CPU 20 台 → GPU 10 台．30 台と同じ対応）．質問者が委託先の URL を引くときは，**同じスロットの番号 j の GPU のノード**の URL にする（`_delegate_urls` を「ホスト → URL」ではなく「(ホスト, j) → URL」で引く形に直す．k ＝ 1 では今と同じ結果）．gpu_nodes の生成の送り先は GPU のホストごとに j ＝ 0 の URL（今回は流さない．k ＝ 1 で今と同じ）．
+5. **GPU は 1 台に 1 つの Ollama を 2 つのノードで共有する**：compose はホストに 1 つの `ollama` と k 個の `node` サービス（`node`・`node1`．ポート `node_port + j`）を置き，全て `http://ollama:11434` を使う．シャードのディレクトリはホストに 1 つ（ホストの全受信箱を rsync し，各プロセスは `--shard-ids` で自分の分だけを読む）．理由：(a) 生成の器（GPU 10 台・Ollama 10 個）が 30 台と同じになり，devices_15 で分けられなかった「デバイスの数」と「生成の台数」を分けられる（60 台では生成の台数を固定したまま，デバイスの数だけが変わる），(b) 12 GB に 8B を 2 つ載せるのは確かめておらず，載っても生成の器が変わる．
+6. **probe の D は 24 のまま固定**（単一レバー原則）．60 台では 1 段目は 24 デバイス（平均 60 受信箱，全体の 40%）に縮む．覆う受信箱を 30 台と揃える D ＝ 48 と全デバイスの D ＝ 60 は，オフラインの感度（`d1_offline_h4.py` と同じ関数）で**必ず**並べる（出すもの 7.）．D を台数に合わせる実機は今回は流さない（流すなら別の値・別の Iteration として事前登録する．B178 (5) (ii)）．
+7. **要約**：`<data_dir>/enronqa/summary_n60/`（追加だけ．既存の `summary/`・`summary_n15/` は変えない）を 60 台の `placement.json` で `atrium build-summary` を CPU で流して作る（`BUILD_SUMMARY_CPU=1`．運用ルール 8）．
+8. **deploy**：`render-compose` に k 個の node のサービスを出す形を足し（k ＝ 1 では今と同じ compose の文字列．試験で確かめる），`deploy.sh` の `/healthz` の確かめを placement の全 URL（60 個）に直す．`placement.tsv` はホスト → そのホストの全スロットの割り当て（スロットごとの `--shard-ids` を compose に埋める）．
+
+### 仮説（記述．向きの予測だけを記録する．採否は無い）
+
+- H-E1（持ち主の特定）：H4 の hit@3 は 60 台で 30 台より下がる（1 段目が覆う受信箱が 120 → 約 60）．60 台 − 30 台の差は −0.07〜−0.02 と見込み，区間は 0 を含まない．60 台の値はオフラインの N ＝ 30・D ＝ 12（60 受信箱）の 0.887 以上（デバイスの粒度が細かいので，同じ受信箱の数なら得点の最大のまとめで持ち主を残しやすい．推測）．オフラインの N ＝ 60・D ＝ 48 は 30 台の D ＝ 24 の 0.940 から ±0.01 の内．
+- H-E2（要求数）：probe の宛先は 24 のまま．回答の要求の宛先は 3 に近づく（候補の 3 受信箱が同じデバイスに載る問が減る）．質問者の要求（R30）は 1 問 27〜28．
+- H-E3（取得だけの処理量）：R30 は質問者の CPU が律速で要求の数がほぼ同じなので「差を出さない」（q が 3 ラウンドとも [0.95, 1.05]）．
+- H-E4（生成までの処理量）：P30 は GPU の PC 10 台の生成が律速で器が同じなので，q は 0.90〜1.05（下がるなら，同じホストの 2 つの node のプロセスの CPU の取り合いと，同じ GPU に生成が重なる問の割合の変化による．推測）．
+- H-E5（待ち時間）：P1 の e2e の中央値は 60 台で −5〜+10%．probe の段の中央値の差は 20 ms 以内．
+- H-E6（正答率）：P30 の V2 の 60 台 − 30 台の差は hit@3 と同じ向き（負）で，−0.05〜−0.01．
+- H-E7（模擬の資源）：CPU の専門家のホストの CPU の合計は 30 台の 1.0〜2.0 倍で，どのホストも MemAvailable の最小が 1 GiB を下回らない．
+
+ノイズの見積り：候補の集合が変わる問が 30 台 → 60 台では多い（1 段目が縮むので 5〜10% と見込む）．2,586 問の正答率の対応のある差の半幅は 1.96·√(0.10 × 2,586)/2,586 ≈ ±0.012，hit@3 は片方だけ当たる問を 5% として ±0.009．処理量の揺れは 1.5%（Iteration 61）．
+
+### 単一レバー
+
+**`d0010.D1_scale_emulation` の値 `devices_60`**：専門家のデバイスを 30 台（30 ホスト × 1 プロセス．1 台 5 受信箱）から **60 台（同じ 30 ホスト × 2 プロセス．1 デバイス 2〜3 受信箱．GPU のデバイス 20・CPU のデバイス 40）** にし，持ち主の特定・要求数・待ち時間・処理量・正答率を，30 台と同じ時間帯に交互に流して比べる．変えるのは `config.yaml` の `cluster.logical_devices: 60`（実行のときに `scripts/d0010/d1_config.py --devices 60` で足す．`config.yaml` の既定には書かない）だけで，ホスト・GPU・Ollama の数，データ・シャード・既存の要約・既存の質問ファイル・既存の results は変えない（追加だけ）．
+
+**実装（rc-executor が行う．変更するファイル）**
+- `src/atrium/manifest.py`：`select_logical_hosts` の ValueError を「`L > len(hosts)` かつ `L % len(hosts) != 0`」に絞り，スロットの並びを作る関数（例：`expand_host_slots(hosts, k, port) -> list[(host, j, url)]`）を足す．`plan_placement_balanced` はスロットの並びに配れる形にする（k ＝ 1 で今と同じ出力．試験で確かめる）．
+- `src/atrium/cli.py` の `cmd_plan`（`--tsv` の出力にスロットの番号・ポートを足す）と `cmd_render_compose`（k 個の node のサービス）．`docker/compose.node.yml`・`compose.node_gpu.yml` の node のサービスを k 個出せる形（ひな形の変更は k ＝ 1 で同じ文字列になること）．
+- `src/atrium/requester.py` の `_delegate_urls`（と gpu_nodes の送り先）：(ホスト, j) → URL で引く．
+- `scripts/remote/deploy.sh`：スロットごとの `--node-id`・`--shard-ids`，全 URL の `/healthz`．`scripts/d0010/d1_config.py`：`--devices` の choices は今 {30, 15} なので 60 を足す（30 以外は `cluster.logical_devices` を書く）．
+- `scripts/d0010/d1_chain.sh`・`d1_verdict.py`・`d1_offline_h4.py`・`d1_post.sh`：N ＝ 60 を受ける（出力は `results/d0010_d1_scale60/`）．
+- 試験（`tests/test_manifest.py`・`tests/test_shell_config.py` ほか）：60 の配置（150 受信箱が 1 回ずつ・各デバイス 2〜3 受信箱・各ホストにスロット 2 つ・URL が 60 個で重ならない），k ＝ 1 で既存の配置と compose が変わらない，45 のような割り切れない値で ValueError，委託の URL が同じ j の GPU のノード．
+
+### 比べる条件と実行
+
+- **質問集合**：H4（運用ルール 19）．R30・P30 は全 2,586 問，P1 は受信箱ごとの先頭 2 問（`question_limit: 2`．約 262 問）．Iteration 61 と同じ．
+- **セル**（各 N ∈ {30, 60}）：R30（取得だけ・p ＝ 30），P30（P-rrf・p ＝ 30．正答率の 1 点），P1（P-rrf・p ＝ 1）．Iteration 61 と同じ定義．
+- **順**：3 ラウンド．各ラウンドの中の N の順を `random.Random(62)` で決め（`results/d0010_d1_scale60/order.json` に書いて実機の前に commit），N を切り替えるたびと R → P の切り替えで deploy（Iteration 61 と同じ）．1 つの N の中は R30 → P30 → P1．run_id は `d0010_d1e_n{30,60}_{r30,p30,p1}_r{1,2,3}`．失敗した問だけを同じ run_id で 1 回流し直してよい．回数は結果を見て増やさない．
+- **最初の deploy**：enronqa の 30 台の構成（`d1_config.py` の 30 台の形）で deploy し，30 台の healthz を確かめる（`config.yaml` の既定は medrag なので既定の deploy では届かない．B178 (5) (iv)）．
+- **smoke**：本番の前に N ＝ 60 で R30・P1 の各受信箱の先頭 1 問を 1 回流してよい（集計に使わない）．
+- **中央は流さない**（デバイスの数に依らない．Iteration 61 と同じ理由）．
+- **後処理**（wafl500〜509．gpu4・wafl-ctrl5 の GPU は使わない）：P30 の**全ラウンド**（N ごとに 3 回）を `e3_post.sh` と同じ順で判定・検証する（Iteration 61 で一致は 0.999 に届かなかったので始めから全ラウンド．B178 (5) (v)）．加えて棄権の判定の段（`abstain`）を流し CRAG 式の得点を出す．時間に余裕があれば Iteration 61 の `d0010_d1_n30_p30_r1`・`d0010_d1_n15_p30_r1` にも流して CRAG 式を補う（B178 (5) (vi)．省いたら記録する）．後処理は 30 台の enronqa の構成（キー無し）で deploy した後に，Iteration 61 と同じ一時の差し替え（wafl500〜509 の配布物の `question_split` を `test` に．元は `config.yaml.d1e_bak`．後で戻して確かめる）で行い，scorer の image は更新しない．
+
+**出すもの（`results/d0010_d1_scale60/`：`verdict.json`・`d1_summary.json`・`acc_summary.json`・`per_run.json`・`analysis_report.md`）**
+1. **持ち主の特定**：hit@3 の N ごとの値，対応のある差（60 − 30）の 95% 区間（問のブートストラップ 10,000 回・種 62）と McNemar の正確検定（記述）．1 段目で持ち主のデバイスに probe が届いた割合（N ＝ 30・60 の両方．30 台の値は Iteration 61 の欠けを補う）．
+2. **要求数**：probe の宛先の数・回答の要求の宛先の数・質問者の HTTP 要求の総数．
+3. **処理量**：X と q ＝ X(60) ÷ X(30)．言葉は F2・Iteration 61 と同じ（3 ラウンドとも > 1.05 で上がる，< 0.95 で下がる，[0.95, 1.05] で差を出さない，それ以外は決まらない）．R30 に 1.5% の段を併記．
+4. **待ち時間**：P1・P30・R30 の e2e の p50・p95，P1 の同じ問の差の中央値と 95% 区間，段（probe・回答）ごとの内訳．
+5. **正答率**（P30 の 3 回の平均）：V2 と R3′ の N ごとの値と差の 95% 区間・McNemar（記述）．併記：CRAG 式の得点，露出 E_any．
+6. **ホストごとの負荷（模擬の記録）**：`load_log.sh` で全 31 台の CPU・MemAvailable・GPU・送受信を 1 秒ごと．N ごとに CPU・GPU の偏り（最大 ÷ 中央値），CPU の専門家 20 台の CPU の合計，各ホストの MemAvailable の最小．GPU のホストで 2 つの node のプロセスが同じ Ollama を使っていること（Ollama の container が 1 つ）を deploy の記録で示す．
+7. **オフラインの感度**（必須の記述）：H4 の選択を N ＝ 30（D ＝ 12・24）と N ＝ 60（D ＝ 12・24・48・60）で出し，hit@3・覆う受信箱の数の平均・probe の宛先の数．
+8. **配置**：60 デバイスの受信箱の数の分布，デバイスごと・ホストごとの文書数の最大 ÷ 最小．
+
+### ゲート（どれかが通らなければ実機または集計の前に止まり，原因を記録する）
+
+- **G-T（互換）**：`mise run check`．既存の試験は変更なしで通る．新しい試験は上の「実装」の項．
+- **G-PLACE**：`placement_n60.json` を実機の前に commit し，deploy が作った配置と一致．150 受信箱が 1 回ずつ，URL 60 個，各ホストにスロット 2 つ．
+- **G-PORT・G-DEPLOY**：60 台の deploy の後に質問者（wafl-ctrl5）から 60 個の URL の `/healthz` が全て 200（`node_port + 1` へ届くこと）．GPU のホストの Ollama の container は 1 つ．30 台の deploy の後は 30 個が 200 で，`node1` の container が止まっていること（30 台の測定に 2 つ目のプロセスが残らない）．
+- **G-REG（退行）**：30 台の R30 の r1 の候補の受信箱の集合が，Iteration 61 の `d0010_d1_n30_r30_r1` と一致 ≥ 0.999（実装の変更が k ＝ 1 の選択を変えていないこと）．
+- **G-OFF**：60 台の R30 の r1 の候補が，`d1_offline_h4.py` と同じ関数で H4 に当てた 60 台のオフラインの選択と一致 ≥ 0.99（同点の入れ替えは一致とみなす）．
+- **G-DELEG**：60 台の P30 の r1 で，CPU のデバイスの回答の委託先が `delegate_of` の GPU のホストの同じ j のノードであること（node のアクセスの記録か結果の欄で数え，外れ 0）．
+- **G0（決定性）**：各 N の 3 ラウンドで R30・P30 の候補の集合の一致 ≥ 0.999．
+- **G3（失敗）**：流し直しの後の各実行の失敗 ≤ 1%．
+- **G-MEM（模擬の資源．記録と停止）**：60 台の実行で，どのホストかの MemAvailable が 512 MiB を下回るか OOM で node が落ちたら，その実行を無効にして止め，原因を記録する（swap に入ると待ち時間が模擬の外の理由で伸びるため）．
+- **G-RUNNER・G-SAMP（95%）・G-QID**：Iteration 61 と同じ．
+
+### 固定する構成
+
+P2P の主構成（d0010 §2.1．E3 の P-rrf：`bm25_probe` D ＝ 24・`bm25_weight` 2・`owner_score: fused_max`・`owner_answer`・`owner_m` 3・`aggregate: max_score`・`save_candidates: true`・`fusion: rrf`・`inbox_context: rrf`・`k_context` 5・llama3.1:8b・温度 0・種 12・`http_pool: per_node`），専門家のホスト 30 台（CPU 20・GPU 10）と各ホストの Ollama 1 つ，委託の対応（CPU のホスト 2 台 → GPU のホスト 1 台），V2 の選択器（`results/d0009_b3_verify/answer_verifier_selector.json`．学習し直さない），判定モデル qwen3:8b，検証の LLM gemma4-12b-it-qat，質問者 wafl-ctrl5（CPU のみ），`transport: plain`，A2 の防御なし．`config.yaml` は各実行の後に `git checkout -- config.yaml` で戻す．
+
+### 期待効果
+
+d0010 D1 の「台数を増やしたら」に，生成の器（GPU 10 台・Ollama 10 個）を固定したまま論理的なデバイスの数だけを 2 倍にした比で答える．devices_15 では分けられなかった「デバイスの数」と「生成の台数」のうち，前者だけの効果を見られる．D 固定の実機と，覆う受信箱を揃えたオフラインの D ＝ 48 を並べ，「1 段目の網の広さ」と「デバイスの粒度」の効果を分けて書けるようにする．あわせて devices_150（k ＝ 5）が使う複数のプロセスの実装を小さい段で確かめる．
+
+### 成功条件（記述の完了の条件．構成の採否は無い）
+
+1. ゲート G-T・G-PLACE・G-PORT・G-DEPLOY・G-REG・G-OFF・G-DELEG・G0・G3・G-QID を全て通り，G-MEM で無効になった実行が無い（G-RUNNER・G-SAMP は記録）．
+2. 6 セル（R30・P30・P1 × N ＝ 30・60）の全てで 3 ラウンドが有効で，出すもの 1.〜8. の値が `d1_summary.json`・`acc_summary.json`・`analysis_report.md` に埋まる（CRAG 式の得点は併記で，欠けても完了を妨げないが理由を記録する）．
+3. 処理量は F2 の規則の言葉で，hit@3・正答率は差の 95% 区間と「0 を含むか」で書く．0 を含むときは「この大きさの集合では見分けられない（見込みの半幅 hit@3 約 0.009・正答率 約 0.012）」と書き，「違いが無い」とは書かない．仮説 H-E1〜H-E7 の向きが合うかを書く．
+4. hit@3 の差を「台数の効果」と書くときは，オフラインの N ＝ 60・D ＝ 48（覆う受信箱を揃えた）と 30 台の D ＝ 24 の差を必ず併記し，D 固定の差のうち 1 段目の網の広さで説明できる分を書く．
+5. 限界を書く：60 台は同じホストの CPU・メモリ・NIC を 2 プロセスで共有し，GPU のホストでは 1 つの Ollama を共有する模擬で，60 台の独立した PC の値ではない（生成の器は 30 台と同じ）．D ＝ 24 を固定したので 1 段目の網の広さが変わる．要約の IDF の元が配置で変わる．V2 はオフラインの当てはめ（運用ルール 11）．閉じたループの p 本の値．
+
 ## Iteration 61: デバイスを 15 台に減らしたときの持ち主の特定・正答率・待ち時間を測る
 
 **位置づけ**：Iteration 60 の評価（backlog B175 [auto-decided]）が，levers の d0010 節の順 14 `d0010.D1_scale_emulation` の最初の値 `devices_15` を次に決めた（levers は使い切っていない．D1 の後に B3 が残る）．**実機の測定の記述**（運用ルール 13）で，構成の採否は無い．値の順は入れ替えない（devices_15 を先にする．理由は下の「値の順」）．d0010 D1 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B176 [auto-decided]．**この節が事前登録である**．rc-executor は，実機を流す前に，実装・試験・`results/d0010_d1_scale/placement_n15.json`・`build_summary_n15.json`（数だけ）をこの節と同じか後の commit に入れて push し，その後に実機を流す．

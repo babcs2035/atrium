@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 from string import Template
 from typing import Literal
@@ -74,8 +75,26 @@ def render_compose(
     *,
     node_id: str | None = None,
     shard_ids: str | None = None,
+    extra_slots: Sequence[tuple[str, str]] = (),
     template_dir: Path = TEMPLATE_DIR,
 ) -> str:
-    """ひな形を読み，値を埋めた compose.yml の内容を返す（未定義の `${NAME}` があれば KeyError）．"""
-    template = Template((template_dir / f"compose.{role}.yml").read_text(encoding="utf-8"))
-    return template.substitute(compose_values(cfg, role, uid, gid, node_id, shard_ids))
+    """ひな形を読み，値を埋めた compose.yml の内容を返す（未定義の `${NAME}` があれば KeyError）．
+
+    extra_slots（d0010 D1 devices_60）：同じホストに置く 2 つ目以降のノードの (node_id, shard_ids)．ひな形の node のサービス
+    （ファイルの最後）を複製し，j 番目をサービス名 `node{j}`・ポート node_port + j で追加する．ollama は 1 つのまま共有する．
+    空なら従来と同じ文字列になる．
+    """
+    text = (template_dir / f"compose.{role}.yml").read_text(encoding="utf-8")
+    rendered = Template(text).substitute(compose_values(cfg, role, uid, gid, node_id, shard_ids))
+    if not extra_slots:
+        return rendered
+    marker = "\n  node:\n"
+    if role not in ("node", "node_gpu") or marker not in text:
+        raise ValueError("extra_slots requires a node role template with a `node:` service")
+    node_block = text[text.index(marker) + len(marker) :]
+    extras = ""
+    for j, (slot_node_id, slot_shard_ids) in enumerate(extra_slots, start=1):
+        values = compose_values(cfg, role, uid, gid, slot_node_id, slot_shard_ids)
+        values["NODE_PORT"] = str(cfg.cluster.node_port + j)
+        extras += f"\n  node{j}:\n" + Template(node_block).substitute(values)
+    return rendered + extras

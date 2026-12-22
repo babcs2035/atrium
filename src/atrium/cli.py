@@ -77,6 +77,7 @@ from atrium.manifest import (
     plan_placement_balanced,
     read_manifest,
     select_logical_hosts,
+    slots_per_host,
     write_json_model,
 )
 from atrium.paths import dataset_paths
@@ -137,6 +138,7 @@ def cmd_plan(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     scheme = url_scheme(cfg)
     if manifest.dataset == "enronqa":
         hosts = cfg.cluster.expert_hosts()
+        slots = slots_per_host(len(hosts), cfg.cluster.logical_devices)
         if cfg.cluster.logical_devices is not None:
             hosts = select_logical_hosts(hosts, args.gpu_hosts, cfg.cluster.logical_devices)
         placement = plan_placement_balanced(
@@ -146,6 +148,7 @@ def cmd_plan(args: argparse.Namespace, cfg: AtriumConfig) -> int:
             cfg.experiment.seed,
             args.gpu_hosts,
             scheme,
+            slots,
         )
     else:
         placement = plan_placement(
@@ -153,8 +156,12 @@ def cmd_plan(args: argparse.Namespace, cfg: AtriumConfig) -> int:
         )
     write_json_model(Path(args.out), placement)
     if args.tsv:
+        # 1 行 1 ホスト．スロットごとの受信箱の列をタブで並べる（j ＝ 0 が先頭．1 台に 1 つなら従来どおり 2 列）
+        shards_of_host: dict[str, list[str]] = {}
         for node in placement.nodes:
-            print(f"{node.host}\t{','.join(node.shard_ids)}")
+            shards_of_host.setdefault(node.host, []).append(",".join(node.shard_ids))
+        for host, per_slot in shards_of_host.items():
+            print("\t".join([host, *per_slot]))
     return 0
 
 
@@ -176,13 +183,27 @@ def cmd_node(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     return 0
 
 
+def _parse_extra_slot(spec: str) -> tuple[str, str]:
+    """`--extra-slot NODE_ID=SHARD_IDS` を (node_id, shard_ids) にする．"""
+    node_id, sep, shard_ids = spec.partition("=")
+    if not sep or not node_id or not shard_ids:
+        raise ValueError(f"--extra-slot must be NODE_ID=SHARD_IDS (got: {spec})")
+    return node_id, shard_ids
+
+
 def cmd_render_compose(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     """compose のひな形（docker/compose.<role>.yml）を，値を埋めた compose.yml として標準出力へ出す．"""
     from atrium.render import render_compose
 
     print(
         render_compose(
-            cfg, args.role, args.uid, args.gid, node_id=args.node_id, shard_ids=args.shard_ids
+            cfg,
+            args.role,
+            args.uid,
+            args.gid,
+            node_id=args.node_id,
+            shard_ids=args.shard_ids,
+            extra_slots=[_parse_extra_slot(spec) for spec in args.extra_slot],
         ),
         end="",
     )
@@ -1676,6 +1697,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--gid", type=int, required=True)
     p.add_argument("--node-id", default=None, help="role=node のとき必須")
     p.add_argument("--shard-ids", default=None, help="role=node のとき必須（カンマ区切り）")
+    p.add_argument(
+        "--extra-slot",
+        action="append",
+        default=[],
+        metavar="NODE_ID=SHARD_IDS",
+        help="role=node のとき，同じホストに置く 2 つ目以降のノード（j ＝ 1, 2, … の順．d0010 D1 devices_60）",
+    )
     p.set_defaults(func=cmd_render_compose)
 
     p = sub.add_parser(

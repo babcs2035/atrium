@@ -17,6 +17,20 @@
 
 ---
 
+## B179 [auto-decided 2026-12-23] Iteration 62（d0010 D1・値 devices_60）の事前登録で，複数のプロセスの形・Ollama の共有・委託の引き方・probe の D・後処理の範囲を自動で決めた
+- 状況: Iteration 62 の phase 1．B178 (5) の申し送り (i)〜(vii) を入れて，1 台に 2 つのノードのプロセスを置く 60 台の形を決める必要があった．tavily の外部検索は今回の権限の判定（auto mode）で拒否されたので，外部の情報は Iteration 61 で確かめた出典の引用だけにした．
+- 自動選択:
+  (1) **設定キー**：`cluster.logical_devices` のまま（新しいキーは足さない）．`len(experts)` を超える値は割り切れるときだけ受け，k ＝ L ÷ len(experts) 個のプロセスを各ホストに置く（割り切れなければ ValueError）．
+  (2) **デバイスの識別**：URL `http://h:(node_port + j)`，`node_id` は j ＝ 0 で `h`（今と同じ），j ≥ 1 で `h#j`．`NodeAssignment.host` は物理のホスト．`Placement` のキーは変えない．デバイスを URL で数える既存の実装（`device_index_of_inbox`・`_device_of_source`）に合わせた．
+  (3) **GPU のホストは 1 つの Ollama を 2 つの node で共有**：生成の器を 30 台と同じに保ち，「デバイスの数」だけを変えるため（devices_15 では生成の台数と混ざった）．12 GB に 8B を 2 つ載せられるかは確かめていない．
+  (4) **委託**：`delegate_of`（ホスト → GPU のホスト）は変えず，質問者は同じスロットの番号 j の GPU のノードの URL を引く（`_delegate_urls` のホスト → URL の表は 1 台 2 プロセスで黙って片寄るため直す）．
+  (5) **probe の D**：24 のまま（単一レバー原則）．D ＝ 48・60 はオフラインの感度で必ず並べ，台数の効果を書くときは D ＝ 48 の差を併記する（成功条件 4）．D を台数に合わせる実機は流さない．
+  (6) **後処理**：P30 の全ラウンドを判定し，棄権の判定の段も流して CRAG 式を出す．Iteration 61 の P30 r1 への補いは時間があれば行う．
+  (7) **新しいゲート**：G-PORT（60 個の URL の healthz），G-DELEG（委託先の j の一致），G-MEM（MemAvailable 512 MiB 未満・OOM で実行を無効にして止める），G-REG は Iteration 61 の 30 台の R30 r1 と比べる．
+  (8) **結果の置き場所**：`results/d0010_d1_scale60/`（Iteration 61 の `results/d0010_d1_scale/` は変えない）．run_id は `d0010_d1e_*`．
+- 根拠: 単一レバー原則，運用ルール 3・7・8・11・13・16・19・21・22，B178 (5)，Iteration 61 の学び．
+- 要レビュー（可逆）: (a) GPU のホストで Ollama を共有する形（別に持たせる案は VRAM と生成の器が変わる）．(b) D ＝ 24 固定を主にした判断（B178 (b) と同じ論点）．(c) node_id の名前 `h#1` が既存の記録の集計（ホスト名で引くもの．`failure_run` など）に影響しないか．今回流す経路では使わない．(d) tavily の外部検索が拒否されたので，この Iteration の外部の根拠は新しく確かめていない．
+
 ## B178 [auto-decided 2026-12-23] Iteration 61（d0010 D1・値 devices_15）は「完了（記述）」．次は同じレバーの値 `devices_60` とし，Iteration 62 とする
 - 状況: Iteration 61 の phase 3．ゲート（G-T・G-PLACE・G-DEPLOY 相当・G-REG・G-OFF・G0・G3・G-QID）は全て通過し，主の値は全て出た．欠けたのは併記の CRAG 式の得点と「1 段目で持ち主のデバイスに probe が届いた割合」（30 台）．偏差 9 件（B177）の妥当性を評価し，次の値を決める必要があった．
 - 自動選択:

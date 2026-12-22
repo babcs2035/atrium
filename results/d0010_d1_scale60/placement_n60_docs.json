@@ -1,0 +1,17 @@
+{
+ "n_devices": 60,
+ "n_hosts": 30,
+ "slots_per_host": 2,
+ "inboxes_per_device_min": 2,
+ "inboxes_per_device_max": 3,
+ "inbox_count_distribution": {
+  "2": 30,
+  "3": 30
+ },
+ "docs_per_device_min": 818,
+ "docs_per_device_max": 5490,
+ "device_max_over_min": 6.711491442542787,
+ "docs_per_host_min": 1636,
+ "docs_per_host_max": 9411,
+ "host_max_over_min": 5.752444987775061
+}

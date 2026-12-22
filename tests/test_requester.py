@@ -299,6 +299,25 @@ async def test_flood_score_asks_every_node_for_scores_then_selects_the_best(
     assert record["selected_sources"] == ["textbooks"]
 
 
+async def test_delegate_urls_pair_the_nodes_with_the_same_slot_number_of_the_gpu_host(
+    cfg: AtriumConfig, tmp_path: Path, corpus: dict[str, F32Array]
+) -> None:
+    requester = await _requester(
+        _cfg(cfg, "delegate_gpu"), tmp_path, AllRouter(), {"q": np.ones(DIM, np.float32)}
+    )
+    nodes = [
+        NodeAssignment(host=h, url=f"http://{h}:{8100 + j}", shard_ids=[f"{h}{j}"])
+        for h in ("cpu", "gpu")
+        for j in (0, 1)
+    ]
+    requester.placement = Placement(dataset="medrag", nodes=nodes, delegate_of={"cpu": "gpu"})
+    urls = [n.url for n in nodes]
+    assert requester._delegate_urls(urls) == {
+        "http://cpu:8100": "http://gpu:8100",
+        "http://cpu:8101": "http://gpu:8101",
+    }
+
+
 async def test_delegate_gpu_sends_the_retrieved_docs_to_the_paired_gpu_node(
     cfg: AtriumConfig, tmp_path: Path, corpus: dict[str, F32Array]
 ) -> None:

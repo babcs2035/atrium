@@ -14,6 +14,7 @@ from atrium.manifest import (
     plan_placement,
     plan_placement_balanced,
     select_logical_hosts,
+    slots_per_host,
 )
 
 
@@ -116,10 +117,20 @@ def test_select_logical_hosts_returns_all_hosts_when_equal_to_the_number_of_host
     assert select_logical_hosts(hosts, gpus, 30) == hosts
 
 
-def test_select_logical_hosts_rejects_more_devices_than_hosts() -> None:
+def test_select_logical_hosts_returns_all_hosts_for_a_multiple_of_the_number_of_hosts() -> None:
     hosts, gpus = _thirty_hosts()
-    with pytest.raises(ValueError, match="exceeds"):
-        select_logical_hosts(hosts, gpus, 60)
+    assert select_logical_hosts(hosts, gpus, 60) == hosts
+
+
+def test_select_logical_hosts_rejects_more_devices_than_hosts_that_is_not_a_multiple() -> None:
+    hosts, gpus = _thirty_hosts()
+    with pytest.raises(ValueError, match="not a multiple"):
+        select_logical_hosts(hosts, gpus, 45)
+
+
+def test_slots_per_host_is_one_up_to_the_number_of_hosts_and_the_quotient_above() -> None:
+    assert [slots_per_host(30, n) for n in (None, 15, 30)] == [1, 1, 1]
+    assert [slots_per_host(30, n) for n in (60, 150)] == [2, 5]
 
 
 def test_balanced_placement_on_15_logical_devices_gives_ten_inboxes_per_host() -> None:
@@ -148,3 +159,58 @@ def test_balanced_placement_on_15_logical_devices_gives_ten_inboxes_per_host() -
     delegates = list(placement.delegate_of.values())
     assert len(placement.delegate_of) == 10
     assert all(delegates.count(g) == 2 for g in set(delegates)) and len(set(delegates)) == 5
+
+
+def _enron_manifest() -> Manifest:
+    shards = [
+        ShardSpec(
+            shard_id=f"s{i}",
+            source=f"s{i}",
+            kind="faiss",
+            files=[],
+            n_docs=10 + i % 7,
+            dim=2,
+            encoder="e",
+            centroid=[0.0, 0.0],
+            description="",
+        )
+        for i in range(150)
+    ]
+    return Manifest(dataset="enronqa", sources=[s.source for s in shards], shards=shards)
+
+
+def test_balanced_placement_with_one_slot_per_host_is_unchanged_by_the_slots_argument() -> None:
+    hosts, gpus = _thirty_hosts()
+    manifest = _enron_manifest()
+    default = plan_placement_balanced(manifest, hosts, 8100, seed=12, gpu_hosts=gpus)
+    explicit = plan_placement_balanced(manifest, hosts, 8100, seed=12, gpu_hosts=gpus, slots=1)
+    assert default == explicit
+    assert [n.url for n in default.nodes] == [f"http://{h}:8100" for h in hosts]
+
+
+def test_balanced_placement_on_60_slots_runs_two_nodes_per_host_with_two_or_three_inboxes() -> None:
+    hosts, gpus = _thirty_hosts()
+    manifest = _enron_manifest()
+    placement = plan_placement_balanced(manifest, hosts, 8100, seed=12, gpu_hosts=gpus, slots=2)
+    assert len(placement.nodes) == 60
+    assert len({n.url for n in placement.nodes}) == 60
+    assert {len(n.shard_ids) for n in placement.nodes} <= {2, 3}
+    assert sorted(s for n in placement.nodes for s in n.shard_ids) == sorted(
+        s.shard_id for s in manifest.shards
+    )
+    assert [n.url for n in placement.nodes[:2]] == [
+        f"http://{hosts[0]}:8100",
+        f"http://{hosts[0]}:8101",
+    ]
+    assert all(sum(n.host == h for n in placement.nodes) == 2 for h in hosts)
+    assert len(placement.delegate_of) == 20  # CPU のホスト 20 台 → GPU のホスト 10 台は 30 台と同じ
+
+
+def test_slot_of_url_numbers_the_nodes_of_a_host_in_order() -> None:
+    hosts, gpus = _thirty_hosts()
+    placement = plan_placement_balanced(
+        _enron_manifest(), hosts, 8100, seed=12, gpu_hosts=gpus, slots=2
+    )
+    slots = placement.slot_of_url()
+    assert slots[f"http://{hosts[3]}:8100"] == (hosts[3], 0)
+    assert slots[f"http://{hosts[3]}:8101"] == (hosts[3], 1)

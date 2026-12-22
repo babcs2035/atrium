@@ -1,0 +1,18 @@
+{
+ "seed": 62,
+ "method": "random.Random(62); for each round shuffle ['n30','n60'] (3 rounds in order). Within one N: r30, p30, p1",
+ "order": {
+  "r1": [
+   "n60",
+   "n30"
+  ],
+  "r2": [
+   "n60",
+   "n30"
+  ],
+  "r3": [
+   "n60",
+   "n30"
+  ]
+ }
+}

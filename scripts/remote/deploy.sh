@@ -97,8 +97,15 @@ docker run --rm --user "$HOST_UID:$HOST_GID" -v "$PWD:/work" -v "$DATA_DIR:/data
   --manifest "/data/$DATASET/manifest.json" --out "artifacts/$DATASET/placement.json" --tsv \
   --gpu-hosts "${gpu_hosts[@]}" > "artifacts/$DATASET/placement.tsv"
 declare -A SHARDS_OF=()
-while IFS=$'\t' read -r host shard_ids; do SHARDS_OF[$host]=$shard_ids; done < "artifacts/$DATASET/placement.tsv"
-log "placement: ${#SHARDS_OF[@]} expert nodes"
+# placement.tsv は 1 行 1 ホスト：ホスト名とスロット（1 台に置くノードのプロセス）ごとの受信箱の列をタブで並べる（cluster.logical_devices が
+# ホスト数より大きいとき，スロットが 2 つ以上になる．d0010 D1 devices_60）．SHARDS_OF[host] はスロットの列のタブ区切りのまま持つ
+while IFS=$'\t' read -r host slot_columns; do SHARDS_OF[$host]=$slot_columns; done < "artifacts/$DATASET/placement.tsv"
+n_slots=0
+for host in "${!SHARDS_OF[@]}"; do
+  IFS=$'\t' read -ra _slots <<< "${SHARDS_OF[$host]}"
+  n_slots=$((n_slots + ${#_slots[@]}))
+done
+log "placement: ${#SHARDS_OF[@]} expert hosts, $n_slots expert nodes"
 
 # render_compose <host> <role> [render-compose の追加の引数...]: ひな形（docker/compose.<role>.yml）を config.yaml の値で埋め，
 # ノードの compose.yml として置く．UID・GID はノードで評価する（ノードのユーザーの UID は制御点と同じとは限らない）．
@@ -165,12 +172,16 @@ send_tls_files() {
 
 deploy_expert() {
   local host=$1
-  local shard_ids=${SHARDS_OF[$host]}
+  # スロットごとの受信箱の列（j ＝ 0 が先頭）．シャードの配布はホストの全スロットの和集合，ノードの --shard-ids はスロットごと
+  local slots=()
+  IFS=$'\t' read -ra slots <<< "${SHARDS_OF[$host]}"
+  local shard_ids=${slots[0]} all_shard_ids
+  all_shard_ids=$(IFS=,; echo "${slots[*]}")
   ensure_tunnel "$host"
   # ./ollama を docker に自動で作らせると root の所有になり，モデルの rsync が書き込めなくなる
   nssh "$host" "mkdir -p $REMOTE_DIR/shards $REMOTE_DIR/ollama"
   own_remote_dir "$host"
-  for sid in ${shard_ids//,/ }; do
+  for sid in ${all_shard_ids//,/ }; do
     # 行の先頭位置のキャッシュはノード側で作るので，--delete の対象から外す
     nrsync -aL --delete --exclude '*.offsets.npy' "$DS_DIR/shards/$sid/" "$(ssh_dest "$host"):$REMOTE_DIR/shards/$sid/"
   done
@@ -182,7 +193,10 @@ deploy_expert() {
   # GPU を持つ専門家（nvidia-smi で判定）は Ollama を GPU で動かし，llm.expert_model_gpu を使う
   local role=node model=$EXPERT_MODEL
   if has_gpu "$host"; then role=node_gpu model=$EXPERT_MODEL_GPU; fi
-  render_compose "$host" "$role" --node-id "$host" --shard-ids "$shard_ids"
+  # 2 つ目以降のスロットは node_id を `<host>#<j>` とし，同じ Ollama を共有する node<j> のサービスにする（ポートは node_port + j）
+  local extra_slot_args=() j
+  for ((j = 1; j < ${#slots[@]}; j++)); do extra_slot_args+=(--extra-slot "$host#$j=${slots[$j]}"); done
+  render_compose "$host" "$role" --node-id "$host" --shard-ids "$shard_ids" "${extra_slot_args[@]}"
   # 準集権（p0007 D．central_generation=gpu_nodes）は snippet_return でも GPU の専門家が /v1/generate で答えるので，モデルを配って読み込む
   local node_answers=""
   if [ "$ANSWER_MODE" != "retrieval_only" ] && [ "$ANSWER_MODE" != "snippet_return" ] && [ "$ANSWER_MODE" != "gold_context" ]; then node_answers=1; fi
@@ -191,7 +205,8 @@ deploy_expert() {
     send_ollama_model "$host" "$model"
   fi
   retry 3 nssh "$host" "cd $REMOTE_DIR && docker compose pull -q"
-  nssh "$host" "cd $REMOTE_DIR && docker compose up -d --force-recreate"
+  # --remove-orphans：前の deploy が 2 つ目のノード（node1）を置いていたら，今の compose に無いので止めて消す
+  nssh "$host" "cd $REMOTE_DIR && docker compose up -d --force-recreate --remove-orphans"
   # 宿る型は全ての専門家が，委託（B4．p0007 の owner_answer も同じ経路）は GPU の専門家だけが自分の LLM で答える
   if [ "$ANSWER_MODE" = local_answer ] || { { [ "$ANSWER_MODE" = delegate_gpu ] || [ "$ANSWER_MODE" = owner_answer ] || [ "$CENTRAL_GENERATION" = gpu_nodes ]; } && [ "$role" = node_gpu ]; }; then
     preload_ollama_model "$host" "exec -T node" "$model"
@@ -337,13 +352,20 @@ fi
 
 # ── 起動確認（PubMed のシャードは索引の組み立てに数分かかる）─────────────
 wait_healthy() {
-  local host=$1
-  for _ in $(seq 1 "$HEALTH_RETRIES"); do
-    if curl -fsS --max-time 5 "${HEALTH_CURL_ARGS[@]}" "$HEALTH_SCHEME://$host:$NODE_PORT/healthz"; then return 0; fi
-    sleep "$HEALTH_INTERVAL_S"
+  local host=$1 slots=() j
+  IFS=$'\t' read -ra slots <<< "${SHARDS_OF[$host]}"
+  # ホストの全スロット（ポート NODE_PORT + j）が応答するまで待つ
+  for ((j = 0; j < ${#slots[@]}; j++)); do
+    local ok=""
+    for _ in $(seq 1 "$HEALTH_RETRIES"); do
+      if curl -fsS --max-time 5 "${HEALTH_CURL_ARGS[@]}" "$HEALTH_SCHEME://$host:$((NODE_PORT + j))/healthz"; then ok=1; break; fi
+      sleep "$HEALTH_INTERVAL_S"
+    done
+    if [ -z "$ok" ]; then
+      nssh "$host" "cd $REMOTE_DIR && docker compose logs --tail 30"
+      return 1
+    fi
   done
-  nssh "$host" "cd $REMOTE_DIR && docker compose logs --tail 30 node"
-  return 1
 }
 # transport: tls・tls_token のノードは HTTPS だけで待ち受けるので，CA の証明書で検証して確かめる（/healthz はトークンを求めない）
 HEALTH_SCHEME=http

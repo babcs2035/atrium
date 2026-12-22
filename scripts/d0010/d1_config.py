@@ -1,11 +1,12 @@
 """d0010 D1（Iteration 61）：config.yaml を，デバイスの数の測定の条件 R・P と台数 N にする（コメントを保つため文字列で書き換える）．
 
 使い方（リポジトリの直下で．実行の後は `git checkout -- config.yaml` で元へ戻し，commit しない）:
-    uv run python scripts/d0010/d1_config.py {r,p} --parallel N --devices {30,15} [--limit-per-inbox N] [--split holdout4]
+    uv run python scripts/d0010/d1_config.py {r,p} --parallel N --devices {30,15,60} [--limit-per-inbox N] [--split holdout4]
 - R：取得だけ（f2_config.py の R_ARM．bm25_probe D＝24・answer_mode: retrieval_only・routing.top_m.enronqa＝3）．H4 の全 2,586 問．
 - P：P2P の主構成 P-rrf（e3_config.py の p_rrf．owner_answer・aggregate: max_score・save_candidates: true）．
   `--limit-per-inbox 2` で受信箱ごとの先頭 2 問（P1 の 262 問）．指定しなければ全問．
-- `--devices 15` は cluster.logical_devices: 15 を足す（30 は既定の挙動なのでキーを書かない）．
+- `--devices 15`・`--devices 60`（Iteration 62．同じ 30 ホストに 2 つのノードのプロセス）は cluster.logical_devices を足す
+  （30 は既定の挙動なのでキーを書かない）．
   ノードが読むので（atrium plan・質問者の要約の置き場所），N を変えたら deploy し直す．`--parallel` はノードが読まない値．
 """
 
@@ -24,6 +25,7 @@ from f2_config import R_ARM, R_TOP_M_ENRONQA, set_top_m_enronqa  # noqa: E402
 
 REDUCED_DEVICES = 15
 FULL_DEVICES = 30
+MULTIPLEXED_DEVICES = 60
 
 
 def main() -> None:
@@ -32,7 +34,10 @@ def main() -> None:
     parser.add_argument("condition", choices=["r", "p"])
     parser.add_argument("--parallel", type=int, required=True, help="experiment.parallel")
     parser.add_argument(
-        "--devices", type=int, choices=[FULL_DEVICES, REDUCED_DEVICES], required=True
+        "--devices",
+        type=int,
+        choices=[FULL_DEVICES, REDUCED_DEVICES, MULTIPLEXED_DEVICES],
+        required=True,
     )
     parser.add_argument(
         "--limit-per-inbox", type=int, default=None, help="受信箱ごとの先頭の数（既定は絞らない）"
@@ -54,7 +59,7 @@ def main() -> None:
             text = set_key(text, section, key, value)
     if args.condition == "r":
         text = set_top_m_enronqa(text, R_TOP_M_ENRONQA)
-    if args.devices == REDUCED_DEVICES:
+    if args.devices != FULL_DEVICES:
         text = set_key(text, "cluster", "logical_devices", str(args.devices))
     CONFIG.write_text(text, encoding="utf-8")
 

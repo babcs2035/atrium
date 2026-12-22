@@ -36,6 +36,26 @@ def test_node_compose_has_values_from_config_and_no_placeholders(cfg: AtriumConf
     assert "environment" not in node  # ノードの動作を環境変数で渡さない
 
 
+def test_node_compose_with_extra_slots_adds_nodes_sharing_one_ollama(cfg: AtriumConfig) -> None:
+    kwargs = {"node_id": "h", "shard_ids": "a,b", "template_dir": TEMPLATE_DIR}
+    single = render_compose(cfg, "node_gpu", 1001, 1002, **kwargs)
+    assert render_compose(cfg, "node_gpu", 1001, 1002, extra_slots=[], **kwargs) == single
+    text = render_compose(cfg, "node_gpu", 1001, 1002, extra_slots=[("h#1", "c,d")], **kwargs)
+    assert "${" not in text
+    services = yaml.safe_load(text)["services"]
+    assert list(services) == ["ollama", "node", "node1"]
+    node1 = services["node1"]
+    command = node1["command"]
+    assert command[command.index("--node-id") + 1] == "h#1"
+    assert command[command.index("--shard-ids") + 1] == "c,d"
+    assert node1["ports"] == [f"{cfg.cluster.node_port + 1}:8100"]
+    assert services["node"]["ports"] == [f"{cfg.cluster.node_port}:8100"]
+    assert (
+        services["node"]["command"][services["node"]["command"].index("--shard-ids") + 1] == "a,b"
+    )
+    assert command[command.index("--ollama-url") + 1] == "http://ollama:11434"
+
+
 def test_requester_compose_takes_ollama_parallelism_from_config(cfg: AtriumConfig) -> None:
     text = render_compose(cfg, "requester", 1000, 1000, template_dir=TEMPLATE_DIR)
     ollama = yaml.safe_load(text)["services"]["ollama"]

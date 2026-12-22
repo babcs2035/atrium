@@ -1,0 +1,537 @@
+{
+ "dataset": "enronqa",
+ "nodes": [
+  {
+   "host": "192.168.13.100",
+   "url": "http://192.168.13.100:8100",
+   "shard_ids": [
+    "dasovich-j",
+    "phanis-s"
+   ]
+  },
+  {
+   "host": "192.168.13.100",
+   "url": "http://192.168.13.100:8101",
+   "shard_ids": [
+    "kaminski-v",
+    "quenet-j"
+   ]
+  },
+  {
+   "host": "192.168.13.101",
+   "url": "http://192.168.13.101:8100",
+   "shard_ids": [
+    "shackleton-s",
+    "south-s"
+   ]
+  },
+  {
+   "host": "192.168.13.101",
+   "url": "http://192.168.13.101:8101",
+   "shard_ids": [
+    "solberg-g",
+    "taylor-m"
+   ]
+  },
+  {
+   "host": "192.168.13.102",
+   "url": "http://192.168.13.102:8100",
+   "shard_ids": [
+    "linder-e",
+    "mann-k"
+   ]
+  },
+  {
+   "host": "192.168.13.102",
+   "url": "http://192.168.13.102:8101",
+   "shard_ids": [
+    "jones-t",
+    "merriss-s"
+   ]
+  },
+  {
+   "host": "192.168.13.103",
+   "url": "http://192.168.13.103:8100",
+   "shard_ids": [
+    "kean-s",
+    "slinger-r"
+   ]
+  },
+  {
+   "host": "192.168.13.103",
+   "url": "http://192.168.13.103:8101",
+   "shard_ids": [
+    "beck-s",
+    "meyers-a"
+   ]
+  },
+  {
+   "host": "192.168.13.104",
+   "url": "http://192.168.13.104:8100",
+   "shard_ids": [
+    "brawner-s",
+    "sanders-r"
+   ]
+  },
+  {
+   "host": "192.168.13.104",
+   "url": "http://192.168.13.104:8101",
+   "shard_ids": [
+    "dickson-s",
+    "nemec-g"
+   ]
+  },
+  {
+   "host": "192.168.13.105",
+   "url": "http://192.168.13.105:8100",
+   "shard_ids": [
+    "kitchen-l",
+    "maggi-m"
+   ]
+  },
+  {
+   "host": "192.168.13.105",
+   "url": "http://192.168.13.105:8101",
+   "shard_ids": [
+    "lay-k",
+    "townsend-j"
+   ]
+  },
+  {
+   "host": "192.168.13.106",
+   "url": "http://192.168.13.106:8100",
+   "shard_ids": [
+    "ring-a",
+    "scott-s"
+   ]
+  },
+  {
+   "host": "192.168.13.106",
+   "url": "http://192.168.13.106:8101",
+   "shard_ids": [
+    "germany-c",
+    "sanchez-m"
+   ]
+  },
+  {
+   "host": "192.168.13.107",
+   "url": "http://192.168.13.107:8100",
+   "shard_ids": [
+    "farmer-d",
+    "panus-s"
+   ]
+  },
+  {
+   "host": "192.168.13.107",
+   "url": "http://192.168.13.107:8101",
+   "shard_ids": [
+    "benson-r",
+    "shapiro-r"
+   ]
+  },
+  {
+   "host": "192.168.13.108",
+   "url": "http://192.168.13.108:8100",
+   "shard_ids": [
+    "reitmeyer-j",
+    "steffes-j"
+   ]
+  },
+  {
+   "host": "192.168.13.108",
+   "url": "http://192.168.13.108:8101",
+   "shard_ids": [
+    "campbell-l",
+    "mckay-b"
+   ]
+  },
+  {
+   "host": "192.168.13.109",
+   "url": "http://192.168.13.109:8100",
+   "shard_ids": [
+    "holst-k",
+    "skilling-j"
+   ]
+  },
+  {
+   "host": "192.168.13.109",
+   "url": "http://192.168.13.109:8101",
+   "shard_ids": [
+    "haedicke-m",
+    "swerzbin-m"
+   ]
+  },
+  {
+   "host": "192.168.14.100",
+   "url": "http://192.168.14.100:8100",
+   "shard_ids": [
+    "pimenov-v",
+    "sager-e"
+   ]
+  },
+  {
+   "host": "192.168.14.100",
+   "url": "http://192.168.14.100:8101",
+   "shard_ids": [
+    "cash-m",
+    "gang-l"
+   ]
+  },
+  {
+   "host": "192.168.14.101",
+   "url": "http://192.168.14.101:8100",
+   "shard_ids": [
+    "harris-s",
+    "shankman-j"
+   ]
+  },
+  {
+   "host": "192.168.14.101",
+   "url": "http://192.168.14.101:8101",
+   "shard_ids": [
+    "bailey-s",
+    "lokay-m"
+   ]
+  },
+  {
+   "host": "192.168.14.102",
+   "url": "http://192.168.14.102:8100",
+   "shard_ids": [
+    "fossum-d",
+    "platter-p"
+   ]
+  },
+  {
+   "host": "192.168.14.102",
+   "url": "http://192.168.14.102:8101",
+   "shard_ids": [
+    "arora-h",
+    "rogers-b"
+   ]
+  },
+  {
+   "host": "192.168.14.103",
+   "url": "http://192.168.14.103:8100",
+   "shard_ids": [
+    "blair-l",
+    "schwieger-j"
+   ]
+  },
+  {
+   "host": "192.168.14.103",
+   "url": "http://192.168.14.103:8101",
+   "shard_ids": [
+    "gay-r",
+    "kuykendall-t",
+    "symes-k"
+   ]
+  },
+  {
+   "host": "192.168.14.104",
+   "url": "http://192.168.14.104:8100",
+   "shard_ids": [
+    "lenhart-m",
+    "watson-k"
+   ]
+  },
+  {
+   "host": "192.168.14.104",
+   "url": "http://192.168.14.104:8101",
+   "shard_ids": [
+    "lavorato-j",
+    "tholt-j"
+   ]
+  },
+  {
+   "host": "192.168.14.105",
+   "url": "http://192.168.14.105:8100",
+   "shard_ids": [
+    "bass-e",
+    "grigsby-m"
+   ]
+  },
+  {
+   "host": "192.168.14.105",
+   "url": "http://192.168.14.105:8101",
+   "shard_ids": [
+    "dean-c",
+    "sturm-f",
+    "williams-w3"
+   ]
+  },
+  {
+   "host": "192.168.14.106",
+   "url": "http://192.168.14.106:8100",
+   "shard_ids": [
+    "donohoe-t",
+    "mcconnell-m",
+    "shively-h"
+   ]
+  },
+  {
+   "host": "192.168.14.106",
+   "url": "http://192.168.14.106:8101",
+   "shard_ids": [
+    "arnold-j",
+    "badeer-r",
+    "keavey-p"
+   ]
+  },
+  {
+   "host": "192.168.14.107",
+   "url": "http://192.168.14.107:8100",
+   "shard_ids": [
+    "hyvl-d",
+    "king-j",
+    "ruscitti-k"
+   ]
+  },
+  {
+   "host": "192.168.14.107",
+   "url": "http://192.168.14.107:8101",
+   "shard_ids": [
+    "causholli-m",
+    "corman-s",
+    "ermis-f"
+   ]
+  },
+  {
+   "host": "192.168.14.108",
+   "url": "http://192.168.14.108:8100",
+   "shard_ids": [
+    "hyatt-k",
+    "pereira-s",
+    "whalley-g"
+   ]
+  },
+  {
+   "host": "192.168.14.108",
+   "url": "http://192.168.14.108:8101",
+   "shard_ids": [
+    "buy-r",
+    "motley-m",
+    "smith-m"
+   ]
+  },
+  {
+   "host": "192.168.14.109",
+   "url": "http://192.168.14.109:8100",
+   "shard_ids": [
+    "horton-s",
+    "staab-t",
+    "stepenovitch-j"
+   ]
+  },
+  {
+   "host": "192.168.14.109",
+   "url": "http://192.168.14.109:8101",
+   "shard_ids": [
+    "carson-m",
+    "davis-d",
+    "presto-k"
+   ]
+  },
+  {
+   "host": "192.168.15.100",
+   "url": "http://192.168.15.100:8100",
+   "shard_ids": [
+    "ward-k",
+    "weldon-c",
+    "whitt-m"
+   ]
+  },
+  {
+   "host": "192.168.15.100",
+   "url": "http://192.168.15.100:8101",
+   "shard_ids": [
+    "lucci-p",
+    "rapp-b",
+    "stclair-c"
+   ]
+  },
+  {
+   "host": "192.168.15.101",
+   "url": "http://192.168.15.101:8100",
+   "shard_ids": [
+    "derrick-j",
+    "keiser-k",
+    "zufferli-j"
+   ]
+  },
+  {
+   "host": "192.168.15.101",
+   "url": "http://192.168.15.101:8101",
+   "shard_ids": [
+    "stokley-c",
+    "storey-g",
+    "ybarbo-p"
+   ]
+  },
+  {
+   "host": "192.168.15.102",
+   "url": "http://192.168.15.102:8100",
+   "shard_ids": [
+    "hendrickson-s",
+    "hodge-j",
+    "lewis-a"
+   ]
+  },
+  {
+   "host": "192.168.15.102",
+   "url": "http://192.168.15.102:8101",
+   "shard_ids": [
+    "baughman-d",
+    "cuilla-m",
+    "williams-j"
+   ]
+  },
+  {
+   "host": "192.168.15.103",
+   "url": "http://192.168.15.103:8100",
+   "shard_ids": [
+    "fischer-m",
+    "hain-m",
+    "richey-c"
+   ]
+  },
+  {
+   "host": "192.168.15.103",
+   "url": "http://192.168.15.103:8101",
+   "shard_ids": [
+    "hayslett-r",
+    "may-l",
+    "wolfe-j"
+   ]
+  },
+  {
+   "host": "192.168.15.104",
+   "url": "http://192.168.15.104:8100",
+   "shard_ids": [
+    "love-p",
+    "quigley-d",
+    "saibi-e"
+   ]
+  },
+  {
+   "host": "192.168.15.104",
+   "url": "http://192.168.15.104:8101",
+   "shard_ids": [
+    "martin-t",
+    "tycholiz-b",
+    "white-s"
+   ]
+  },
+  {
+   "host": "192.168.15.105",
+   "url": "http://192.168.15.105:8100",
+   "shard_ids": [
+    "mckay-j",
+    "mims-thurston-p",
+    "whalley-l"
+   ]
+  },
+  {
+   "host": "192.168.15.105",
+   "url": "http://192.168.15.105:8101",
+   "shard_ids": [
+    "perlingiere-d",
+    "ring-r",
+    "scholtes-d"
+   ]
+  },
+  {
+   "host": "192.168.15.106",
+   "url": "http://192.168.15.106:8100",
+   "shard_ids": [
+    "gilbertsmith-d",
+    "giron-d",
+    "hernandez-j"
+   ]
+  },
+  {
+   "host": "192.168.15.106",
+   "url": "http://192.168.15.106:8101",
+   "shard_ids": [
+    "donoho-l",
+    "geaccone-t",
+    "griffith-j"
+   ]
+  },
+  {
+   "host": "192.168.15.107",
+   "url": "http://192.168.15.107:8100",
+   "shard_ids": [
+    "allen-p",
+    "rodrique-r",
+    "thomas-p"
+   ]
+  },
+  {
+   "host": "192.168.15.107",
+   "url": "http://192.168.15.107:8101",
+   "shard_ids": [
+    "heard-m",
+    "mccarty-d",
+    "schoolcraft-d"
+   ]
+  },
+  {
+   "host": "192.168.15.108",
+   "url": "http://192.168.15.108:8100",
+   "shard_ids": [
+    "dorland-c",
+    "neal-s",
+    "salisbury-h"
+   ]
+  },
+  {
+   "host": "192.168.15.108",
+   "url": "http://192.168.15.108:8101",
+   "shard_ids": [
+    "delainey-d",
+    "guzman-m",
+    "semperger-c"
+   ]
+  },
+  {
+   "host": "192.168.15.109",
+   "url": "http://192.168.15.109:8100",
+   "shard_ids": [
+    "crandell-s",
+    "lokey-t",
+    "mclaughlin-e"
+   ]
+  },
+  {
+   "host": "192.168.15.109",
+   "url": "http://192.168.15.109:8101",
+   "shard_ids": [
+    "forney-j",
+    "parks-j",
+    "zipper-a"
+   ]
+  }
+ ],
+ "delegate_of": {
+  "192.168.13.100": "192.168.15.100",
+  "192.168.13.101": "192.168.15.100",
+  "192.168.13.102": "192.168.15.101",
+  "192.168.13.103": "192.168.15.101",
+  "192.168.13.104": "192.168.15.102",
+  "192.168.13.105": "192.168.15.102",
+  "192.168.13.106": "192.168.15.103",
+  "192.168.13.107": "192.168.15.103",
+  "192.168.13.108": "192.168.15.104",
+  "192.168.13.109": "192.168.15.104",
+  "192.168.14.100": "192.168.15.105",
+  "192.168.14.101": "192.168.15.105",
+  "192.168.14.102": "192.168.15.106",
+  "192.168.14.103": "192.168.15.106",
+  "192.168.14.104": "192.168.15.107",
+  "192.168.14.105": "192.168.15.107",
+  "192.168.14.106": "192.168.15.108",
+  "192.168.14.107": "192.168.15.108",
+  "192.168.14.108": "192.168.15.109",
+  "192.168.14.109": "192.168.15.109"
+ }
+}
