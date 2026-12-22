@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 59,
-  "iteration_name": "受信箱の大きさ別に，正答率と持ち主の特定の差を記述する",
+  "iteration": 60,
+  "iteration_name": "受信箱をまたぐ重複の根拠を持つ問で，持ち主の特定と正答率を記述する",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.C1_enronqa_internal=inbox_size",
-  "experiment_dir": null,
-  "experiment_deadline": null,
-  "updated_at": 1797888165,
-  "last_slack_ts": "1797887819.716629",
-  "iteration_thread_ts": "1797888195.140899",
+  "current_lever": "d0010.C1_enronqa_internal=duplicated_evidence",
+  "experiment_dir": "results/d0010_c1_dup_evidence",
+  "experiment_deadline": 1797965337,
+  "updated_at": 1797912236,
+  "last_slack_ts": "1797890096.053699",
+  "iteration_thread_ts": "1797890493.165929",
   "notion_toggle_created": true,
-  "last_commit": "df8bf12"
+  "last_commit": "3c8c344"
 }

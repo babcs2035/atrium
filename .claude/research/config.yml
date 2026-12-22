@@ -657,7 +657,11 @@ levers:
             E_q は Q1 0.640 → Q4 0.294．H3 の Q1 は 58〜130 通の 26 受信箱だけ．次は値 duplicated_evidence（Iteration 60．backlog B173）．
             着手：Iteration 60（値 duplicated_evidence．事前登録は journal の Iteration 60．backlog B174）．除外のメールの test の質問から受信箱ごとに最大 20 問（種 12）の
             新しい質問集合 HD（question_split: dup_evidence．追加だけ）を作り，P-rrf（V2）と C* を実機で各 3 回交互に流す．主は hit@3_any（根拠を持つ受信箱のどれか），
-            ラベルの hit@3・根拠の取得・正答率の差（2 段の区間）を記述．scripts/d0010/c1_dup_evidence.py → results/d0010_c1_dup_evidence/"}
+            ラベルの hit@3・根拠の取得・正答率の差（2 段の区間）を記述．scripts/d0010/c1_dup_evidence.py → results/d0010_c1_dup_evidence/．
+            完了（値 duplicated_evidence）：Iteration 60（results/d0010_c1_dup_evidence/．journal の Iteration 60「実行済み（評価）」．記述で採否は無い．根拠の重複であり統合の質問ではない）．
+            HD 1,744 問・141 受信箱．hit@3_any 0.9214・hit@3_label 0.8050（H3 同じ受信箱 0.9403．差 −0.1353 は 0 を含まない）．P（V2）0.7978・C* 0.7896，差 +0.0082 [−0.0105, +0.0268]．
+            HD − H3 の P − C* の差の差 +0.0236（問の単位 [−0.0007, +0.0478]・受信箱の単位 [−0.0019, +0.0488]．0 を含む）．R3′ − C* −0.0231 [−0.0426, −0.0032]．
+            このレバーの値は全て閉じた．次は d0010.D1_scale_emulation（backlog B175）"}
   - {name: d0010.D1_scale_emulation, values: [devices_15, devices_60, devices_150],
      note: "d0010 D1（中．実機）．1 台で複数のノードのプロセスを動かし論理的なデバイスの数を変える（追加だけの設定キー cluster.nodes_per_host）．CPU を共有する模擬である点を記録"}
   - {name: d0010.B3_calibration, values: [reliability_diagram],
