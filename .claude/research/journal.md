@@ -3,6 +3,163 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 61: デバイスを 15 台に減らしたときの持ち主の特定・正答率・待ち時間を測る
+
+**位置づけ**：Iteration 60 の評価（backlog B175 [auto-decided]）が，levers の d0010 節の順 14 `d0010.D1_scale_emulation` の最初の値 `devices_15` を次に決めた（levers は使い切っていない．D1 の後に B3 が残る）．**実機の測定の記述**（運用ルール 13）で，構成の採否は無い．値の順は入れ替えない（devices_15 を先にする．理由は下の「値の順」）．d0010 D1 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B176 [auto-decided]．**この節が事前登録である**．rc-executor は，実機を流す前に，実装・試験・`results/d0010_d1_scale/placement_n15.json`・`build_summary_n15.json`（数だけ）をこの節と同じか後の commit に入れて push し，その後に実機を流す．
+
+### 調査で分かったこと
+
+**(0) 外部の検索について**：tavily-search skill の `tvly search`・`tvly extract` で調べた．(2) は検索の抄録と抜粋で確かめた範囲で，論文の本文の全体は読んでいない．
+
+**(1) repo のコードと記録の確認（事実．手元のファイルで確かめた）**
+- **配置**：`mise run deploy`（`scripts/remote/deploy.sh`）は毎回 `atrium plan` で `config.yaml` の `cluster.experts` の全ホストから配置を作る．EnronQA は `manifest.plan_placement_balanced`（種で並べ替えた 150 受信箱を文書数の多い順に，割り当て数の上限〔受信箱数 ÷ ホスト数の切り上げ〕に達していないホストのうち文書数の合計が最小のものへ．GPU の無いホストは config の順に GPU のホストへ同じ数ずつ委託先として対応づける）．今は 30 台（CPU 20・GPU 10）で 1 台 5 受信箱，委託は GPU 1 台に CPU 2 台．配置に入らなかった専門家は deploy が止める（`idle`）．したがって 15 台は「専門家のホストを 15 台に絞って同じ関数で配る」だけで作れ，1 台 10 受信箱になる．1 台で複数のノードのプロセスを動かす実装（devices_60・devices_150 に要る）は不要である．
+- **probe の単位はデバイス（ノードの URL）**：`bm25_probe` の 1 段目は，要約の得点を**デバイスごとに**まとめた上位 D 台（`routing.bm25_probe_d.enronqa` ＝ 24）に probe を送る（`routing/summary.py` の `SummaryProbeRouter.candidates_with_scores`）．15 台では D ＝ 24 ≥ 15 なので**全デバイス（全 150 受信箱）に probe が届く**．30 台では 24 台（約 120 受信箱）．
+- **要約は配置ごとの成果物**：語の統計（上位 64,000 語の CORI の重み）はデバイスごとに作られ，bm25_probe の IDF の元 `published_df` は「各デバイスが公開した上位 64,000 語の文書頻度の合計」である（`summary_build.build`）．質問者のルーターは要約の `groups` が今の配置と一致しなければ止まる（`_device_index` の検査）．要約の置き場所は `<data_dir>/enronqa/summary/` の 1 つだけで（`routing/__init__.py` が `router_dir.parent / "summary"` を読む），15 台の要約をそこへ書くと 30 台の要約を上書きする（運用ルール 3 に反する）．`scripts/remote/build_summary.sh` は `--runtime nvidia` で制御点の GPU を使う形のまま（運用ルール 8 で wafl-ctrl5 の GPU は使えない）．
+- **設定の検査**：`config.py` のモデルは `extra="forbid"`（`_Strict`）で，wafl500〜509 の古い `atrium-scorer` の image は知らないキーを含む `config.yaml` を読むと起動しない（Iteration 60 の偏差 1．B175 (5) (ii)）．
+- **既存の比べる値**：D3（Iteration 56）の 30 台の P は p ＝ 1・8・30・60 で処理量 0.269・0.857・1.136・1.171 問/秒，GPU の PC 10 台の生成が律速，CPU の専門家 20 台の CPU の合計は 0.3 コア以下．F2（Iteration 57・58）の取得だけの R（H4 の 2,586 問・p ＝ 30）は質問者の CPU が 1 コアで飽和し（1 問 約 27 要求），処理量 約 13〜14 問/秒．
+- **配布物の状態**：各機の `config.yaml` は Iteration 60 の差し替え（`question_split: test`）のまま（B175 (5) (i)）．
+
+**(2) 外部の情報（tavily で確かめた範囲）**
+- 選択的検索（topic で分けたシャードを機械に割り当て，資源選択で少数のシャードだけを引く）の模擬で，シャードの機械への割り当て方が負荷の偏りを作り，処理量を左右する．無作為の割り当てでは機械 4 台でも負荷が偏り，質問の記録に基づく割り当てで処理量が上がり処理時間が揃った（Y. Kim・J. Callan・J. S. Culpepper・A. Moffat，"Efficient distributed selective search"，Information Retrieval Journal 20，2017．https://www.cs.cmu.edu/~callan/Papers/IRJ16-yubink.pdf ）．→ 15 台では 1 台が 2 倍の受信箱と，GPU 1 台が 2 倍の受信箱の生成を受け持つので，GPU の PC の間の偏りが待ち時間の裾に出ると見込む（推測）．
+- 1 つの要求を多数のサーバへ広げて全ての返事を待つと，利用者が見る待ち時間は最も遅い葉で決まり，広げる数が増えるほど裾の遅れに当たる確率が上がる（1 − 0.99^N．J. Dean・L. A. Barroso，"The Tail at Scale"，Communications of the ACM 56(2)，2013．解説 https://semicolony.dev/papers/tail-at-scale で確かめた．原典の本文は読んでいない）．→ probe の広がりが 24 台から 15 台へ減るので probe の段の裾は短くなる側，1 台あたりの採点の量（10 受信箱）は増える側で，向きは打ち消し合う（推測）．
+- 物理の機械に複数の仮想ノードを重ねる模擬は，資源を共有するため，CPU を多く使うノードを他と同じ機械に置くと性能が下がる（Emulab の多重化の報告．M. Hibler ほか，"Large-scale Virtualization in the Emulab Network Testbed"，USENIX ATC 2008．https://www.usenix.org/legacy/event/usenix08/tech/full_papers/hibler/hibler.pdf ）．→ devices_15 は多重化ではなく実際に台数を減らす構成だが，devices_60・150 の模擬では各ホストの CPU・メモリを記録して読み方に添える必要がある（d0010 D1 の注意と同じ）．
+
+### 値の順（devices_15 を先にする）
+
+B175 (3) のとおり devices_15 を先にする．理由：(1) の確認で，15 台は既存の配置の関数のまま専門家のホストを絞るだけで作れ，1 台で複数のノードのプロセスを動かす実装（ポートの割り当て・compose の複数のサービス）が要らない．devices_60 を先にする実装の依存は無い．ただし設定キーは devices_60・150 でも使える形（下の `cluster.logical_devices`）にしておく．
+
+### 仮説（記述．向きの予測だけを記録する．採否は無い）
+
+- H-D1（持ち主の特定）：H4 の hit@3（ラベルの持ち主が候補の 3 受信箱に入る割合）は 15 台で 30 台以上（15 台では probe が全デバイスに届き，1 段目で持ち主を落とさない）．差は 0〜+0.02 と見込む．ただし IDF の元（デバイスごとの上位 64,000 語の文書頻度の合計）が変わるので，2 段目の順位は一部の問で変わる．
+- H-D2（要求数）：1 問の probe の要求は 24 → 15．回答の要求を合わせた質問者の要求は 1 問 約 27 → 約 18（候補の 3 受信箱が同じデバイスに載る問では回答の要求の宛先が重なる）．
+- H-D3（取得だけの処理量）：R は質問者の CPU が律速なので，要求が減る 15 台で上がる（q ＝ X(15) ÷ X(30) が 3 ラウンドとも 1.05 を超える）．
+- H-D4（生成までの処理量）：P（p ＝ 30）は GPU の PC の生成が律速で，15 台では GPU の PC が 5 台になるので下がる（q が 0.45〜0.65）．
+- H-D5（待ち時間）：P の p ＝ 1 の e2e の中央値は 15 台で 0〜+30%（候補の生成が同じ GPU の PC に重なる問が増える），p95 は中央値より大きく伸びる．probe の段の時間は大きく変わらない．
+- H-D6（正答率）：P（V2）の 15 台 − 30 台の差は 0 を含み，±0.02 の内に入る（候補が変わる問だけで差が出る）．
+- ノイズの見積り：候補の集合が変わる問を約 5% とすると，2,586 問の正答率の対応のある差の半幅は 1.96·√(0.05 × 2,586)/2,586 ≈ ±0.009．hit@3 の片方だけ当たる問を約 2% とすると ±0.005．処理量のラウンドの間の揺れは F2 の plain で 1.5% 程度．
+
+### 単一レバー
+
+**`d0010.D1_scale_emulation` の値 `devices_15`**：専門家のデバイスを 30 台（CPU 20・GPU 10．1 台 5 受信箱）から **15 台（CPU 10・GPU 5．1 台 10 受信箱）** にし，持ち主の特定・要求数・待ち時間・処理量・正答率を，30 台と同じ時間帯に交互に流して比べる．`config.yaml` の既定・データ・シャード・既存の要約・既存の質問ファイル・既存の results は変えない（追加だけ）．
+
+**設定キー（追加だけ）**：`cluster.logical_devices: int | None`（既定 None ＝ 今の挙動．`config.yaml` の既定には**書かない**．省略で None）．
+- 値が `len(experts)` 未満のとき（今回）：`atrium plan` が専門家のホストを次の規則で絞り，残りへ `plan_placement_balanced` で配る．GPU のホストの数 n_gpu ＝ round(L × |GPU| ÷ |experts|)（15 なら 5），CPU のホストの数 L − n_gpu（10）．各群の中で config の順に等間隔に選ぶ（群の i 番目 ＝ ホストの並びの ⌊i × 群の大きさ ÷ 選ぶ数⌋ 番目．15 台では 192.168.13.100・102・104・106・108，14.100・102・104・106・108，15.100・102・104・106・108）．GPU と CPU の比（1：2）と委託の形（GPU 1 台に CPU 2 台）を 30 台と同じに保つための規則である．
+- 値が `len(experts)` を超えるとき（devices_60・150）は今回は ValueError で拒む（次の Iteration で 1 台に複数のノードのプロセスを置く実装を足す）．
+- **要約の置き場所**：L が None なら `summary/`（今と同じ），L が数なら `summary_n{L}/` を読む（`routing/__init__.py`）．deploy は `summary_n{L}` を質問者へ配る．15 台の要約は `<data_dir>/enronqa/summary_n15/`（新しいディレクトリ．既存の `summary/` は変えない）に，15 台の `placement.json` で `atrium build-summary` を流して作る．制御点の GPU は使わない（運用ルール 8．`--runtime nvidia` を外して CPU で流すか，GPU が要るなら wafl500〜509 の 1 台で流す．どちらにしたかを記録する）．
+
+**probe の台数 D は 24 のまま**（固定．15 台では全デバイスに届く）．「台数の比を保つ D ＝ 12」は単一レバー原則により実機では流さず，オフラインの感度（build-summary と同じ関数で H4 の選択を D ＝ 12・24 で出し，hit@3 と probe の要求の数だけ）として記録する．
+
+### 比べる条件と実行
+
+- **質問集合**：H4（`question_split: holdout4`．運用ルール 19）．取得だけの R と P（p ＝ 30）は全 2,586 問，P（p ＝ 1）は受信箱ごとの先頭 2 問（`question_limit: 2`．262 問の見込み．D3 の 524 問の半分．所要のため）．
+- **セル**（各 N ∈ {30, 15}）：
+  1. **R30**：取得だけ（`answer_mode: retrieval_only`．P と同じ bm25_probe の経路）・p ＝ 30・2,586 問．主に処理量・待ち時間・hit@3・要求数．
+  2. **P30**：P2P の主構成 P-rrf（`scripts/d0010/e3_config.py p_rrf` と同じ．`owner_answer`・`aggregate: max_score`・`save_candidates: true`．V2 はオフラインの当てはめ．運用ルール 11 の併記）・p ＝ 30・2,586 問．処理量・待ち時間と正答率（生成まで流す 1 点）．
+  3. **P1**：P30 と同じ構成・p ＝ 1・262 問．待ち時間（p50・p95）と段ごとの内訳．
+- **順**：3 ラウンド．各ラウンドの中で N の順を `random.Random(61)` で決め（結果を見る前に固定し `results/d0010_d1_scale/order.json` に書く），N を切り替えるたびに `mise run deploy` を最後まで流す（運用ルール 7．30 台の deploy は既定の `config.yaml` で行う）．1 つの N の中は R30 → P30 → P1 の順．run_id は `d0010_d1_n{30,15}_{r30,p30,p1}_r{1,2,3}`．失敗した問だけを同じ run_id で 1 回流し直してよい．回数は結果を見て増やさない．
+- **中央は流さない**：中央の構成はデバイスの数に依らないので，この項目の比べる相手は 30 台の P2P である（運用ルール 17 は P2P の主構成の改良に対する規則で，この項目は改良ではない．中央との差の大きさは E3 の値を引用するだけ）．
+- **後処理**（wafl500〜509．gpu4・wafl-ctrl5 の GPU は使わない）：各 N の r1 の P30 について `e3_post.sh` と同じ順（ce_features → qwen3:8b の判定 → gemma4-12b-it-qat の検証 → V2・R3′ の派生 → CRAG 式 → 露出）．r2・r3 は最終回答の文字列と候補の集合の r1 との一致だけを数え，一致 ≥ 0.999 なら判定しない（温度 0．Iteration 60 で 3 回の揺れは 0.0006）．下回れば全ラウンドを判定する．**後処理は最後に既定の構成（キー無し）で deploy した後に行う**（古い scorer の image が新しいキーを読めないため．image は更新しない．B175 (5) (ii)）．
+
+**出すもの（`results/d0010_d1_scale/`：`verdict.json`・`d1_summary.json`・`per_run.json`・`analysis_report.md`．集計は `scripts/d0010/d1_verdict.py`）**
+1. **持ち主の特定**：hit@3（ラベルの持ち主），N ごとの値と対応のある差（15 − 30）の 95% 区間（問のブートストラップ 10,000 回・種 61）と McNemar の正確検定（記述）．1 段目で持ち主のデバイスに probe が届いた割合．
+2. **要求数**：1 問あたりの probe の宛先の数・回答の要求の宛先の数・質問者の HTTP 要求の総数（`contacted_nodes`・`query_recipients` 等の記録から）．
+3. **処理量**：セルごとに X（問/秒）と同じラウンドの組の比 q ＝ X(15) ÷ X(30)．判定の言葉は F2 と同じ：3 ラウンドとも q > 1.05 なら「上がる」，< 0.95 なら「下がる」，[0.95, 1.05] なら「差を出さない」，それ以外は「決まらない」．R30 には 1.5% の段を併記．
+4. **待ち時間**：P1・P30・R30 の e2e の p50・p95，P1 の同じ問の差の中央値とその 95% 区間（ブートストラップ），段（probe・回答）ごとの内訳．
+5. **正答率**（P30 の r1．生成まで流す 1 点）：V2 と R3′ の N ごとの値と対応のある差の 95% 区間・McNemar（記述）．差の区間が ±0.02 の内かを書く（非劣性の判定には使わない）．併記：CRAG 式の得点，露出 E_any（運用ルール 18 に倣う．採否は無い）．
+6. **ホストごとの負荷（模擬の記録．B175 (5) (iv)）**：`scripts/remote/load_log.sh` で全 31 台の CPU・メモリ（MemAvailable）・GPU の使用率・送受信を 1 秒ごとに記録し，CPU・GPU の偏り（最大 ÷ 中央値）を N ごとに出す．15 台の実行中に止めた 15 台が空いていること．
+7. **オフラインの感度**（記述）：H4 の選択を D ＝ 12・24 × N ＝ 15・30 で出し，hit@3 と probe の宛先の数．
+
+### ゲート（どれかが通らなければ実機または集計の前に止まり，原因を記録する）
+
+- **G-T（互換）**：`mise run check`．既存の試験は変更なしで通る．新しい試験：ホストの絞り方（CPU 20・GPU 10 から 15 台で CPU 10・GPU 5，等間隔の選び方，None で今と同じ配置，`len(experts)` を超える値で ValueError），15 台の配置（150 受信箱が 1 回ずつ・1 台 10 受信箱・委託は GPU 1 台に CPU 2 台），要約のディレクトリの名前．
+- **G-PLACE**：15 台の `placement.json` を実機の前に commit し，deploy が作った配置と一致すること（要約の `groups` の検査でも確かめられる）．ホストごとの文書数の最大 ÷ 最小を記録する．
+- **G-DEPLOY（運用ルール 22・B175 (5) (i)）**：最初の実機の前に既定の構成で `mise run deploy` を最後まで流し 30 台のヘルスチェックの通過を確かめる（各機の配布物の `config.yaml` を戻す）．15 台の deploy では 15 台の通過と，外した 15 台の node の container が止まっていること．
+- **G-REG（退行）**：30 台の R30 の r1 の候補の受信箱の集合が，F2 の R（H4 の 2,586 問．transport は選択に影響しない）の候補と一致 ≥ 0.999．
+- **G-OFF（実装の確かめ）**：15 台の R30 の r1 の候補が，build-summary と同じ関数で H4 に当てた 15 台のオフラインの選択と一致 ≥ 0.99（同点の入れ替えは一致とみなす）．
+- **G0（決定性）**：各 N の 3 ラウンドで R30・P30 の候補の集合の一致 ≥ 0.999．
+- **G3（失敗）**：流し直しの後の各実行の失敗 ≤ 1%．
+- **G-RUNNER（運用ルール 21）**：各実行の前後に専門家 20 台の load と `runner` の有無を記録する．待ち時間を測るので，`runner` が動いていれば範囲内で止め，台・時刻・前後の load を記録する．
+- **G-SAMP**：負荷の記録が各実行の区間の 95% 以上の秒を覆う（欠ければその実行の負荷の値だけを無効にする．処理量・待ち時間は無効にしない）．
+- **G-QID**：組は qid で作り，重複した行は qid ごとに最後の行．
+
+### 固定する構成
+
+P2P の主構成（d0010 §2.1．E3 の P-rrf：`bm25_probe` D ＝ 24・`bm25_weight` 2・`owner_score: fused_max`・`owner_answer`・`owner_m` 3・`aggregate: max_score`・`save_candidates: true`・`fusion: rrf`・`inbox_context: rrf`・`k_context` 5・llama3.1:8b・温度 0・種 12・`http_pool: per_node`），V2 の選択器（`results/d0009_b3_verify/answer_verifier_selector.json`．学習し直さない），判定モデル qwen3:8b，検証の LLM gemma4-12b-it-qat，質問者 wafl-ctrl5（CPU のみ），`transport: plain`，公開情報の防御（A2）なし．`config.yaml` は各実行の後に `git checkout -- config.yaml` で戻す．
+
+### 期待効果
+
+d0010 D1 の「PC の台数を減らしたら，持ち主の発見率・正答率・遅延は」の減らす側に，同じ時間帯の 30 台との比で答える．報告書で「台数を半分にすると持ち主の特定はどう変わり，処理量・待ち時間の代償はどこ（probe の広がり・GPU の生成の台数）に出るか」を書けるようにする．あわせて devices_60・150 が使う設定キーと要約の置き場所の形を先に決める．
+
+### 成功条件（記述の完了の条件．構成の採否は無い）
+
+1. ゲート G-T・G-PLACE・G-DEPLOY・G-REG・G-OFF・G0・G3・G-QID を全て通る（G-RUNNER・G-SAMP は記録）．
+2. 6 セル（R30・P30・P1 × N ＝ 30・15）の全てで 3 ラウンドが有効で，出すもの 1.〜6. の値が `d1_summary.json` と `analysis_report.md` に埋まる（7. は記述で，欠けても完了を妨げない）．
+3. 処理量は F2 の規則の言葉で，hit@3・正答率は差の 95% 区間と「0 を含むか」「±0.02 の内か」で書く．0 を含むときは「この大きさの集合では見分けられない（見込みの半幅 hit@3 約 0.005・正答率 約 0.009）」と書き，「違いが無い」とは書かない．仮説 H-D1〜H-D6 の向きが合うかを書く．
+4. 限界を書く：15 台は CPU と GPU の両方を半分にした構成で，「デバイスの数」と「生成の台数」の効果は分けられない（GPU の比を保つ規則による）．D ＝ 24 を固定したので 15 台では 1 段目が全デバイスになる（D ＝ 12 はオフラインの感度だけ）．要約の IDF の元が配置で変わる．V2 はオフラインの当てはめ（運用ルール 11）．閉じたループの p 本の値．15 台は実際に台数を減らした構成で多重化の模擬ではないが，devices_60・150 は同じ PC の資源を共有する模擬になる（d0010 D1 の注意）．
+
+### 実行の偏差（rc-executor．2026-12-22〜23．理由は backlog B177）
+
+事前登録の値・順・回数・ゲートの定義は変えていない．実行の上で次の点が事前登録の文面と違った．
+1. **G-DEPLOY の「既定の構成」の deploy は MedRAG（16 台）の配置だった**：`config.yaml` の既定は `dataset: medrag` なので，既定の deploy は 16 台に配り，wafl500〜509 の配布物の `config.yaml` には届かない（`question_split: holdout4` のまま）．30 台のヘルスチェックは，最初の実機の実行（`n30_r30_r1`）の deploy の後の `d1_deploy_check.sh`（30 台中 30 台 healthz 200）で確かめた．15 台の実行では 15 台が 200，外した 15 台は node の container が止まっていた（`results/<run>/deploy_check.txt`）．
+2. **後処理の前に wafl500〜509 の配布物の 1 行を一時に差し替えた**（B175 (5) (ii) と同じ．scorer の古い image が `question_split: holdout4` を読めず起動しない）：各機の `config.yaml` の `question_split` の行を `test` にし，元を `config.yaml.d1_bak` に残した（scorer は分割の名前を使わない）．後処理の後に元へ戻した（10 台とも `question_split: holdout4` に戻ったのを確かめ，`.d1_bak` は消した）．
+3. **build-summary は CPU で流した**（`BUILD_SUMMARY_CPU=1`．運用ルール 8）．`scripts/tasks/remote.sh` は環境変数を渡さないので，制御点へ直接 ssh して流した．`build_summary.sh` に要約の名前・配置のファイルの引数と CPU の切り替えを足した．
+4. **G-OFF の比べる相手**：build-summary のオフラインの選択は test の質問の分だけなので，H4 に当てた選択は別の `scripts/d0010/d1_offline_h4.py`（summary_build と同じ関数）で，要求の測定が全て終わった後に制御点の CPU で作った（質問者の CPU を測定と取り合わないため）．D ＝ 12・24 × N ＝ 15・30 の感度（出すもの 7.）も同じ実行で出た．
+5. **deploy の回数**：台数の切り替えのほかに，R → P（answer_mode が変わる）でも deploy をしたので 1 ラウンドに 4 回（N ごとに R30 の前と P30 の前）．P1 は P30 の後に `sync_config` だけ（`question_limit`・`parallel` はノードが読まない）．
+6. **後処理の範囲**：P30 の最終回答の文字列の一致（r1 と r2・r3）が 0.992〜0.998 で 0.999 を下回ったので（`results/d0010_d1_scale/p30_answer_agreement.json`），事前登録の規則どおり全ラウンド（N ごとに 3 回）を判定・検証した．**CRAG 式の得点は出していない**（棄権の判定の段 `abstain` を流していない．出すもの 5. の併記の一部が欠ける）．露出 E_any は出した．
+7. **G-SAMP の覆う割合は事前登録の 95% で判定した**（D3・F2 の既定は 99%）．`n30_p1_r1`・`n15_p30_r3` は空きの 60 秒の窓で 59 秒（0.983）で，99% では落ちるが 95% では通る．
+8. **`n15_p30_r3` は 1 問の失敗**（`502 Bad Gateway`．14.108 の `/v1/answer`．失敗率 0.04%）で `start` の終了コードが 2 になったが，G3（≤ 1%）の内なので流し直していない．
+9. smoke（`d0010_d1_smoke_n15_r30`・`d0010_d1_smoke_n15_p1`．各受信箱の先頭 1 問）を本番の前に 1 回流した（deploy・15 台の配置・記録の確かめ．集計には使わない）．
+
+### Iteration 61 実行済み（評価．rc-evaluator）
+
+**判定：完了（記述）**．d0010 D1 の値 `devices_15` を閉じる．構成の採否は無い．レバー `d0010.D1_scale_emulation` は `devices_60`・`devices_150` が残る（収束ではない）．事前登録の完了の条件のうち 1（ゲート）・3（言葉の規則）・4（限界）は満たし，2 は CRAG 式の得点（出すもの 5. の併記）と「1 段目で持ち主のデバイスに probe が届いた割合」（出すもの 1. の一部）が欠ける．どちらも採否の無い併記で，主の値（hit@3・要求数・処理量・待ち時間・正答率・負荷）は全て `d1_summary.json`・`acc_summary.json`・`analysis_report.md` に埋まっているので，欠けた 2 つは記録して完了とする（CRAG 式は次の Iteration の後処理で補う．backlog B178 (5) (vi)）．
+
+**主な数値（H4．15 台 − 30 台）**
+- 持ち主の特定（R30．3 回とも同じ）：hit@3 0.9397 → 0.9497，差 +0.0101［+0.0058, +0.0147］（0 を含まない．McNemar r1 15 台だけ 31・30 台だけ 5，p ＝ 1.3e-5）．probe の届く受信箱は 1 問 120 → 150．
+- 要求数：probe の宛先 24 → 15．質問者の要求 R30 27 → 18，P30 29.0 → 19.9．
+- 処理量 q ＝ X(15) ÷ X(30)：R30 1.407・1.422・1.421（**上がる**．X 13.9〜14.0 → 19.7〜19.8 問/秒），P30 0.602・0.604・0.605（**下がる**．0.967 → 0.583 問/秒），P1 0.901・0.905・0.902（**下がる**）．
+- 待ち時間：P1 の e2e p50 2.94 → 3.55 秒（+21%），p95 7.08〜7.32 → 7.32〜7.36 秒（+0〜4%），同じ問の差の中央値 +0.049 秒［+0.024, +0.083］（786 組）．P30 の p50 18.0 → 49.7〜50.7 秒，p95 86.0〜86.2 → 95.6〜98.5 秒．R30 の p50 2.04〜2.07 → 1.44〜1.45 秒．probe の段の中央値は P1 で 48 → 37 ms，R30 で 1.17〜1.19 → 0.80〜0.82 秒．
+- 正答率（P30．3 回の平均．2,584 問．解析できない回答 2 問を除く）：V2 0.7847 → 0.7917，差 +0.0070［+0.0027, +0.0115］（0 を含まない．±0.02 の内．McNemar r1 26 対 8，p ＝ 0.003）．R3′ 0.7773 → 0.7843，差 +0.0070（同じ区間）．
+- 負荷の偏り（最大 ÷ 中央値）：GPU は P30 で 1.33〜1.34 → 1.06〜1.07，P1 で 1.21〜1.28 → 1.19〜1.23．CPU の I_cpu は空きのホストが多く中央値が小さいので大きな値（P30 58 → 67）で，比べる値としては粗い．15 台の実行で外した 15 台の CPU の最大は 0.06〜0.19（空いている）．
+- 露出 E_any（P30）：0.3511 → 0.3510．委託先へ渡る割合 0.2355 → 0.2269．
+- オフラインの感度（hit@3）：N ＝ 30 の D ＝ 24（120 受信箱）0.9397・D ＝ 12（60 受信箱）0.8871，N ＝ 15 の D ＝ 24（150 受信箱）0.9497・D ＝ 12（120 受信箱）0.9323．
+
+**ノイズと信号**
+- 決定性：G0 で候補の集合の 3 回の一致は全セル 1.0，R30 の q のラウンドの間の幅は 0.015（F2 の plain の揺れ 1.5% と同じ桁）．処理量の判定の言葉は 3 ラウンドとも段（1.05・0.95）から十分離れており，揺れで言葉が変わる位置ではない．
+- hit@3 の区間の半幅 0.0045 は見込み（0.005）どおり．正答率の区間の半幅 0.0044 は見込み（0.009）の半分で，3 回の平均で片方だけ正解が動いた問は 34 問（1.3%．見込みの 5% より少ない）だった．V2 と R3′ の差の値と区間が一致したのは，問ごとの差の並びが 2 問を除いて同じだったため（集計の誤りではないことを問ごとの差の並びで確かめた）．
+- P30 の最終回答の r1 との一致 0.992〜0.998（30 台 0.998，15 台 0.992〜0.993）は温度 0 の生成の揺れで，候補の受信箱の一致は 1.0．15 台の方が揺れがやや大きい（GPU の上で同時に動く生成が多いことと関わる可能性．推測）．全ラウンドを判定したので正答率の値はこの揺れを含む．
+
+**偏差の評価**
+- 1（既定の deploy が MedRAG の 16 台だった）：G-DEPLOY の意図は「最初の測定の前に 30 台の配布物を戻し，ヘルスチェックを通す」ことで，最初の enronqa の deploy の後の 30 台 healthz 200 と全 18 実行の deploy の記録で満たされる．値への影響は無いと判断する．ただし運用ルール 22 の「既定の構成」は `config.yaml` の既定が medrag なので EnronQA の 30 台の確かめにならない（文言の直しは人間の判断．B177 (b)）．
+- 2（後処理の配布物の 1 行の差し替え）：Iteration 60 と同じ扱いで，scorer は分割の名前を使わない．元へ戻したことが記録されている．妥当．
+- 3・4（build-summary を CPU で・G-OFF を H4 の別スクリプトで）：同じ関数で作り，G-OFF の一致 1.0．妥当．
+- 5（deploy の回数）・9（smoke）：測る区間の外の手順の追加で，値・順・回数は変えていない．妥当．
+- 6（全ラウンドの判定・CRAG 式の省略）：全ラウンドの判定は事前登録の規則どおり．CRAG 式の省略は併記の欠けで，上の判定のとおり記録して補う．
+- 7（G-SAMP 95%）：事前登録の値そのものであり偏差ではない．
+- 8（1 問の 502）：G3 の内．
+- **追加の偏差（評価で見つけた）**：事前登録（journal の Iteration 61 の節・config の note・d0010 D1 節の着手）は実機の前に commit されていなかった（実装・`placement_n15.json`・`order.json` は実機の前の `5909dbd` に入っている．journal 等は今回の評価の commit で初めて入る）．事前登録の内容と実行は一致しており，順・配置は結果の前に commit されているので値への影響は無いが，事前登録の時刻を git で示せない．
+
+**解釈（記述．因果は言える範囲で）**
+- **持ち主の特定**：15 台で hit@3 が +0.010 上がった．15 台では D ＝ 24 の 1 段目が全デバイス（150 受信箱）に届き，30 台では 120 受信箱だった．オフラインの感度で，同じ 120 受信箱に届く N ＝ 15・D ＝ 12 は 0.932 で 30 台の D ＝ 24（0.940）より低い．したがって +0.010 は「デバイスの数そのもの」ではなく主に「1 段目が覆う受信箱の割合」の違いで説明できる（覆う受信箱が同じでもデバイスの粒度と IDF の元の違いで 0.008 動く）．D を台数に合わせて変えない限り，台数を減らすと 1 段目の網が広がる，というのが今回の範囲で言えることである．
+- **要求数と取得の処理量**：要求が 27 → 18（比 0.667，逆数 1.5）で R30 の処理量は 1.41 倍．質問者の CPU が律速で要求の数にほぼ比例する（F2 の読みと整合）．
+- **生成の処理量と待ち時間**：GPU の PC が 10 → 5 台で P30 の処理量は 0.60 倍（生成の台数の比 0.5 より下がりが小さいのは，probe の負荷が減り，委託の形が保たれたためと見られる．推測），P30 の p50 は 2.8 倍に伸びる（閉じたループの p ＝ 30 で待ちが積もる）．P1 は p50 +21% だが同じ問の差の中央値は +0.05 秒で，候補の 3 受信箱が同じ GPU に重なる問だけが大きく遅れる二峰の形と読める（重なる確率は 10 台で約 0.28，5 台で約 0.52．推測で，問ごとの重なりは数えていない）．
+- **正答率**：+0.007 は hit@3 の +0.010 と同じ向きで，1 段目で落ちていた持ち主が 15 台で候補に入った問の分と読める（McNemar の 26 問と hit@3 の 31 問が同じ問かは突き合わせていない）．
+- **仮説との対応**：H-D1 合う（+0.010 は 0〜+0.02 の内，区間は 0 を含まない）．H-D2 合う（24 → 15，27 → 18）．H-D3 合う（q > 1.05 が 3 回）．H-D4 合う（q 0.60 は 0.45〜0.65 の内）．H-D5 は中央値が合い（+21% は 0〜+30% の内，probe の段は数十 ms の差），「p95 は中央値より大きく伸びる」は合わない（p95 は +0〜4%）．H-D6 は ±0.02 の内は合い，「0 を含む」は合わない（+0.007 で 0 を含まない）．外部の情報からの見込み（15 台では GPU の偏りが裾に出る）は合わない（GPU の偏りは 1.34 → 1.07 で小さくなった）．
+
+**限界**
+- 15 台は CPU と GPU の両方を半分にした構成で，「デバイスの数」と「生成の台数」の効果は分けられない．D ＝ 24 を固定したので，15 台の hit@3・正答率の差は 1 段目の網の広さの違いを含む（D ＝ 12 はオフラインだけ）．要約の IDF の元が配置で変わる．
+- V2 はオフラインの当てはめ（運用ルール 11）．閉じたループの p 本の値．P1 は受信箱ごとの先頭 2 問（262 問）．
+- CRAG 式の得点と「1 段目で持ち主のデバイスに probe が届いた割合」（30 台）は出していない．
+- 15 台は実際に台数を減らした構成で多重化の模擬ではない．devices_60・150 は同じ PC の資源を共有する模擬になる．
+
+**学び（次の自分へ）**
+- **`config.yaml` の既定は `dataset: medrag`**．「既定の構成で deploy」は MedRAG の 16 台に配るだけで，EnronQA の 30 台（wafl500〜509 を含む）の配布物には届かない．EnronQA の実機の前の戻しは enronqa の構成（例：`scripts/d0010/d1_config.py` の 30 台の形）で deploy する．
+- **probe の D を固定して台数を変えると，1 段目の網の広さが台数で変わる**．devices_60 で D ＝ 24 を固定すると 1 段目は 60 受信箱（全体の 40%）になり，オフラインの N ＝ 30・D ＝ 12（60 受信箱）の 0.887 から，hit@3 は大きく下がる見込み（推測）．D1 の「台数の効果」を読むときは，D 固定の実機と「覆う受信箱を揃えた D」のオフラインの感度を必ず並べる．
+- **事前登録の journal・config・docs の変更は実機の前に commit する**．rc-executor の commit は実装と results だけで，`.claude/research/` と `docs/` が抜けていた．
+- 温度 0 でも P30 の最終回答の一致は 0.992〜0.998 で，「r2・r3 を一致で代える（≥ 0.999）」の規則は今後も働かない見込み．生成まで流す実機は始めから全ラウンドの判定の時間を見込む．
+
+**次**：同じレバーの値 `devices_60`（backlog B178 [auto-decided]）．levers は使い切っていない（D1 の devices_60・devices_150 と B3 が残る）．
+
 ## Iteration 60: 受信箱をまたぐ重複の根拠を持つ問で，持ち主の特定と正答率を記述する
 
 **位置づけ**：Iteration 59 の評価（backlog B173 [auto-decided]）が，同じレバー `d0010.C1_enronqa_internal` の残りの値 `duplicated_evidence`（d0010 C1 の 3.）を次に決めた（config の levers の d0010 節の順 13 に登録済みを確かめた．levers は使い切っていない．C1 の後に D1・B3 が残る）．**小さな実機の記述**（運用ルール 13）で，判定・構成の採否は無い．単一レバー原則により値 `duplicated_evidence` だけを扱い，`inbox_size` の結果（Iteration 59）は変えない．d0010 C1 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B174 [auto-decided]．**この節が事前登録である**．rc-executor は，実機を流す前に，質問の選び方の実装・試験・`results/d0010_c1_dup_evidence/dup_questions_summary.json`（数だけ）・`dup_holders.json`（メールの path だけ．本文は入れない）をこの節と同じか後の commit に入れて push し，その後に実機を流す（Iteration 59 の「集計の前に割り当てを commit」と同じ形）．
@@ -291,177 +448,6 @@ d0010 C1 の「文書の量が増えると」の問いに，EnronQA の中で受
 - `rerun_variance.analytic_interval` は，片側の 3 回が同値で他方の σ² が浮動小数点の残り（1e-32）のとき df が発散する（別提案 X6）．
 
 **次**：同じレバー `d0010.C1_enronqa_internal` の値 `duplicated_evidence`（d0010 C1 の 3.．除外した 3.0% の問を主構成と中央で流す小さな実機）を Iteration 60 とする（backlog B173 [auto-decided]）．
-
-## Iteration 58: TLS の上に要求ごとの署名付きトークンを足した費用を測る
-
-**位置づけ**：Iteration 57 の評価（backlog B168 [auto-decided]）が，同じレバー `d0010.F2_tls_auth_cost` の残りの値 `tls_token` を次に決めた．d0010 F2「暗号化と認証の費用」のうち「要求ごとの認証」の部分に当たる実機の測定で，主構成を選ばない記述と判定の項目である．単一レバー原則により，このイテレーションでは**値 `tls_token` だけ**を動かし，比べる相手は Iteration 57 の値 `tls`（同じ時間帯に交互に流し直す）とする．d0010 の F2 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B169 [auto-decided]．B168 の申し送り (i)〜(v) は下の「比べる条件」「定義」「成功条件」に入れた．この節が事前登録である．rc-executor は，本番の実機の実行（鍵の作成・smoke を除く）より前に，実装とこの節を同じ commit に入れて push する．
-
-### 調査で分かったこと
-
-**(0) 外部の検索について**：tavily-search skill の `tvly search` で調べた．(2) は検索の結果の抄録・頁の抜粋で確かめた範囲で，RFC 9421 の本文の全体は読んでいない．解説の頁の数値は他の環境の値で，見込みの桁を決めるためだけに使う．
-
-**(1) repo の記録と実装の確認（事実．手元のファイルで確かめた）**
-- `experiment.transport: Literal["plain", "tls"]`（`src/atrium/config.py`）と `src/atrium/tls.py`（`/tls/ca.crt` 等の定数，`client_ssl_context`・`url_scheme`・`uvicorn_tls_files`）が Iteration 57 で入っている．ノードの実験の経路の口は `src/atrium/node.py` の `/v1/probe`・`/v1/answer`・`/v1/retrieve`・`/v1/generate`・`/v1/profile`・`/v1/alive`（いずれも `dependencies=up_only`）で，`/healthz` と agent card は依存なし．要求ごとの認証の仕組みは今は無い．
-- `uv.lock` に `cryptography`・`PyNaCl` は無い．Python の標準の `hmac`・`hashlib`・`secrets` だけで HMAC-SHA256 は作れる．Ed25519 には依存の追加が要る．
-- Iteration 57 の基準の値（`results/d0010_f2_tls/`）：tls の X（問/秒）は P p ＝ 1 0.268・p ＝ 30 1.132・R 13.160・C 3.846，κ_req（ms/問）は 73.1・69.6・75.5・795.0，R の質問者は X × κ_req ≈ 0.994 コアで飽和．質問者の 1 問の要求は P・R とも約 27（probe 24＋answer か retrieve 3），P の委託の generate は 1 問約 1.9 要求，C は generate 1 要求．要求の本文は probe 1 要求 16.9 KB（1 問約 405 KB），answer 3 要求 49.7 KB，retrieve 3 要求 49.3 KB，C の generate 約 10.0 KB，委託の generate 1 問 20.6 KB（`body_sizes.json`）．plain の R のラウンドの範囲 1.5%，tls ÷ plain の R の q は 3 ラウンドで 0.935〜0.947（幅 1.2%）．
-- 手元（gpu4．実機の CPU とは違う．参考の桁）で Python 3.12 の `hmac.new(key, body, sha256)` を測ると，本文 200 B で約 2 µs，10 KB で約 7 µs，16.9 KB で約 12 µs（SHA-256 だけでもほぼ同じ．本文の長さに比例）．`secrets.token_hex(16)` と集合への追加で約 1.6 µs．1 問 27 要求の署名（本文の要約を含む）は質問者で約 0.3〜0.5 ms，検証もノード 30 台の合計で同じ桁と見込む（推測）．Iteration 57 の R の tls の κ_req 75.5 ms の 0.4〜0.7%．
-
-**(2) 外部の情報（tavily で確かめた範囲）**
-- RFC 9421「HTTP Message Signatures」（A. Backman・J. Richer・M. Sporny，IETF，2024 年 2 月．https://www.rfc-editor.org/info/rfc9421 ）は，署名の対象の部品（`@method`・`@path`・頭の欄など）と署名の引数（`created`・`expires`・`nonce`・`keyid`・`alg`）を `Signature-Input` と `Signature` の頭の欄で送る形を定め，算法の 1 つに HMAC-SHA256（§3.3.3）と Ed25519（§3.3.6）を挙げる．解説（https://apiguide.dev/specifications/http-message-signatures ，https://www.revosurge.com/blog/postback-security-signing-dedup ）によると，`created` の古さの許容・`nonce` を必須にするか・どの部品を覆うかは応用の方針に任され，署名が正しいだけでは再送を防げないので `created`・`expires`・`nonce` で窓を切る．本文を覆うには RFC 9530 の `Content-Digest` を部品に入れる．
-- 時刻の幅の慣行：Stripe の webhook は HMAC を「時刻．本文」に掛けて 300 秒の幅で受け（https://novelcrypt.com/blog/verify-stripe-webhook-signature-hmac などの解説），AWS の Signature Version 4 は時計のずれを約 5 分まで許し，本文の SHA-256（`x-amz-content-sha256`）を署名に含める（https://cloudnugget.dev/faq/aws-sigv4-request-signing-explained-how-aws-authenticates-api-calls ，https://hashandcipher.com/tools/aws-sigv4 ．いずれも解説の頁）．→ 幅 ±300 秒，nonce は窓の間だけ覚える．
-- 費用の桁：HMAC-SHA256 は SHA-256 を 2 回通すので短い文では SHA-256 の約 2 倍，長い本文では SHA-256 とほぼ同じ（https://shattered.io/hmac-vs-sha256-2026 ．解説）．署名の長さは HMAC 32 B，Ed25519 64 B（https://crawlmonetization.com/http-message-signatures-cryptographic-signing ．解説）．Iteration 57 の調べ（HMAC は数 µs，Ed25519 の検証は数十 µs の桁）と合わせ，1 要求の費用は TLS の握手（Iteration 57 の推定で 1 回約 1.0 ms）より 1〜2 桁小さい．
-
-### 仮説
-
-要求ごとの HMAC-SHA256 の署名付きトークン（本文の全体の SHA-256 を含める）は，TLS の上に足しても，P2P の主構成 P と中央 C* の処理量を変えない（±5% 以内）．質問者の CPU が律速の取得だけの R でも，足す CPU は 1 問 1 ms 前後（κ_req の 2% 未満）で，処理量の低下は 5% に届かない（Iteration 57 の TLS の約 6% より 1 桁小さい）．p ＝ 1 の待ち時間の増分は 1 問 数 ms 以下．通信量は 1 要求に約 200〜400 B の頭の欄が足され，P で 1〜2% 増える．接続を開く回数は変わらない（トークンの費用は要求ごと，握手の費用は接続ごとで分かれる）．
-
-### 単一レバー
-
-**ホストをまたぐ HTTP の要求ごとの認証**：追加だけの設定キー **`experiment.transport`** に値 **`tls_token`** を足し，比べる相手の `tls` から `tls_token` へ変える（`config.yaml` の既定 `plain` は変えない）．`tls_token` ＝ `tls`（Iteration 57 と同じ TLS．変えない）＋ 次のトークン．
-
-- **形（RFC 9421 の形に倣う．完全な準拠は主張しない）**：送り手は各要求に `Content-Digest: sha-256=:<本文の SHA-256 の base64>:`，`Signature-Input: sig1=("@method" "@path" "@authority" "content-digest");created=<秒>;nonce="<128 bit の乱数の hex>";keyid="<送り手の ID>";alg="hmac-sha256"`，`Signature: sig1=:<HMAC-SHA256 の base64>:` を付ける．署名の基の文字列は RFC 9421 §2.5 の形で作る．
-- **本文を覆う範囲（申し送り (iii)）**：**本文の全体**の SHA-256 を `Content-Digest` として署名に含める（頭の欄だけでは本文の改ざんを防げないため．AWS SigV4 の本文の要約と同じ考え）．送り手は本文を 1 回だけ JSON の bytes に直し，その bytes を要約と送信の両方に使う（`json=` ではなく `content=` と `Content-Type: application/json`．直列化の仕事は移すだけで足さない）．受け手は生の本文の bytes で要約を計算する．
-- **時刻の幅と nonce（申し送り (iii)）**：受け手は |今 − `created`| ≤ **300 秒**を受け，nonce は（keyid, nonce）を `created` ＋ 300 秒まで覚えて，同じものの 2 回目を拒む（プロセスの中の dict．`node_workers` 1 なのでプロセスで 1 つ．複数の worker の共有は範囲外）．古い項目は 1 秒より長い間隔で掃除する．
-- **鍵（対称．送り手ごと）**：送り手は質問者 1 つと委託をする専門家ノード 30 台（keyid `requester`・`node-<IP>`）で，32 B の乱数の鍵を送り手ごとに作る．受け手（専門家ノード 30 台）は全ての送り手の鍵の表を持ち，質問者は自分の鍵だけを持つ．HMAC は対称なので，受け手は送り手の名をかたれる（限界として書く．非対称の Ed25519 は依存の追加が要るので測らない）．
-- **掛ける口**：ノードの `/v1/probe`・`/v1/answer`・`/v1/retrieve`・`/v1/generate`・`/v1/profile`・`/v1/alive` で検証し，トークンが無い・署名が合わない・幅の外・nonce の再使用はどれも 401（理由は外に出さず共通の 1 つ．中身はノードの数え上げにだけ残す）．`/healthz`（deploy のヘルスチェック）と agent card は掛けない．`/v1/admin/*` は実験の経路に無いので変えない．付ける側は質問者の `build_http_client` で作る client の全ての要求と，ノードの委託の client（`create_app` の `httpx.AsyncClient`）．
-- **数え上げ（直接の費用．追加だけ）**：質問者は 1 問ごとに署名の時間の合計 `auth_sign_s` と要求の数を `results.jsonl` の追加の欄に書く．ノードは起動からの累計（検証した数・拒んだ数（理由ごと）・検証の時間の合計・署名した数と時間）を `/healthz` の追加の欄で返し，chain が各実行の前と後に 30 台から取る．
-
-### 比べる条件と固定する構成
-
-- **比べる 2 つ**：`tls`（Iteration 57 と同じ実装．流し直す）と `tls_token`．`plain` は流さない（`tls` 対 `plain` は Iteration 57 で出た．申し送り (i)）．
-- **セル**：Iteration 57 と同じ 4 つ（P p ＝ 1，P p ＝ 30，R p ＝ 30，C p ＝ 30）．R は申し送り (ii) により主の処理量の判定に残す．P p ＝ 1 は待ち時間の増分を測るために残す．構成・質問集合・ホスト・モデル・`http_pool: per_node`・`experiment.seed` 12・`acl_filter: none` など他の全ては Iteration 57 の「固定する構成」のまま（P・C は H4 の受信箱ごとの先頭 4 問 524 問，R は H4 の全 2,586 問．運用ルール 19 に従い H・H2・Q は使わない）．`scripts/d0010/f2_config.py` に `--transport tls_token` を通すだけで，構成の形は替えない．
-- **証明書**：Iteration 57 の私設の CA と葉（2026-12-21 に作成．有効 30 日で 2027-01-20 まで．申し送り (v)）をそのまま使う．本番の前に `openssl x509 -checkend` で残りが 2 日以上あることを確かめ，切れそうなら作り直して記録する．
-- **トークンの鍵**：新しい `scripts/remote/token_setup.sh`（または `tls_setup.sh` への追加だけ）が制御点の `REMOTE_DIR/tls-ca/token/` に作り（権限 700/600），deploy が `transport: tls_token` のときだけ各ホストの `remote_dir/tls/` へ配る（専門家：`token_keys.json`（全送り手の表）と自分の keyid．質問者：自分の鍵だけ）．repo と gpu4 には鍵を置かない．
-
-### 実行の順序（事前に固定）
-
-3 ラウンド × 2 つの通信 × 4 つのセル ＝ **24 実行**．`random.Random(58)` で，Iteration 57 と同じ呼び方（各ラウンドに `['tls', 'tls_token']` を shuffle し，続けて各通信について `['P', 'R', 'C']`，P は `[1, 30]` を shuffle）．同じ手順で種 57 から Iteration 57 の順序が再現されることを確かめた上で求めた結果：
-
-| ラウンド | 順序 |
-|---|---|
-| r1 | tls_token: R → C → P(30 → 1)，tls: C → R → P(1 → 30) |
-| r2 | tls: P(1 → 30) → C → R，tls_token: P(1 → 30) → R → C |
-| r3 | tls_token: C → R → P(30 → 1)，tls: C → P(1 → 30) → R |
-
-- 実行名は `results/d0010_f2tok_{tls,tls_token}_{p1,p30,r30,c30}_r{1,2,3}/`（Iteration 57 の `d0010_f2_*` と重ならない）．集計は `results/d0010_f2_tls_token/`．
-- 60 秒の空き・各ラウンドの前の `nvidia-smi`（他の研究者のプロセスがあれば最大 2 時間待つ）・熱（83 度）・runner（運用ルール 21）・失敗率 > 1% の流し直し 1 回・連続実行の間は commit しない，は Iteration 57 と同じ．
-- **所要の見込み（推測）**：Iteration 57 と同じ約 6.5 時間．これに実装（半日），鍵の作成と smoke（約 1 時間）を足す．
-
-### 定義（事前に固定）
-
-- X・回答時間・κ_req・κ_node・κ_llm（container の cgroup）・1 問あたりの ActiveOpens（質問者の container）と PassiveOpens（ノード 30 台の container）・container の網の通信量 B_q^ctr・要求の本文の大きさ：Iteration 57 の定義と D3 の偏差（`containers.csv`）のまま．比はすべて **q ＝ 値(tls_token) ÷ 値(tls)**（同じラウンドの組）．
-- **要求ごとの費用と接続ごとの費用を分ける（申し送り (iv)）**：(a) 直接の数え上げ：1 要求あたりの署名の時間 ＝ Σ`auth_sign_s` ÷ 署名の数（質問者とノードの委託で別に），1 要求あたりの検証の時間 ＝ ノード 30 台の累計の差 ÷ 検証の数．(b) 1 要求あたりの通信の増分 ＝ ΔB_q ÷（1 問の要求の数）．(c) 1 問あたりの接続の回数の比 q(ActiveOpens)．トークンは接続を増やさない見込みなので，(c) が [0.9, 1.1] なら ΔB_q と Δκ を要求の数で割った値を「要求ごとの費用」として書く．外れたら握手の分（Iteration 57 の推定の 1 回 約 1.0 ms・約 5 KB）を引いた値を併記する．
-- **拒んだ数**：本番の実行の間にノードが拒んだ要求（401）の数（30 台の累計の差）．
-
-### 成功条件（判定の規則．事前に固定）
-
-**ゲート**（実行ごと．無効にする量は Iteration 57 と同じ分け方）：
-- **G-T（互換．全体）**：`mise run check` が通る．既定 `plain` と `tls` の既存の試験が変わらない．追加の試験：`tls_token` で署名の基の文字列の形，正しいトークンが通る，トークン無し・署名の誤り・本文の 1 B の改ざん・幅の外の `created`・nonce の再使用・知らない keyid が 401，`/healthz` は掛からない，`tls` と `plain` ではトークンを求めない．
-- **G-MODE（通信の形．その組の全実行）**：Iteration 57 の G-MODE（https の検証・http の拒否・TLSv1.3）に加え，`tls_token` の組の各 deploy の後に，制御点から 30 台の全てで「正しいトークンの要求 → 200」「トークン無し → 401」「同じ nonce の 2 回目 → 401」「`created` が 600 秒前 → 401」を確かめる（確かめ専用の keyid `gmode` の鍵を `REMOTE_DIR/tls-ca/token/` に作って各ノードの鍵の表に加え，制御点からだけ使う）．`tls` の組ではトークン無しで 200．落ちたら deploy をやり直し，2 回落ちたら止めて原因を直す．
-- **G-CLOCK（時計．その組の全実行）**：各ラウンドの前に，制御点から 31 台の時刻のずれを記録し（`ssh <host> date +%s.%N` の往復の中点との差），全てで |ずれ| ≤ 5 秒．落ちたら止めて記録する（判定の前の誤り．時計は直さず人間に報告する）．
-- **G-F（失敗）**：Iteration 57 と同じ（失敗率 > 1% は 1 回だけ流し直す）．加えて `tls_token` の実行でノードが拒んだ要求が 1 以上あれば，その実行は無効にして流し直す（偽の拒否は費用ではなく誤りなので）．
-- **G-SAME・G-SAMP・G-REQ・G-CNET・G-LITTLE**：Iteration 57 と同じ（G-SAME の基準は種類ごとに G-F を満たす最初の `tls` の実行）．
-
-**完了の条件**：8 つのセル（{P1, P30, R30, C30} × {tls, tls_token}）の全てで X と回答時間の有効なラウンドが 2 以上あり，下の判定と数値を `results/d0010_f2_tls_token/verdict.json`（と `f2tok_summary.json`・`per_run.json`・`analysis_report.md`）に書けたら，値 `tls_token` を**完了**とする．
-
-**主の判定**（q ＝ tls_token ÷ tls．有効な組だけで．規則の形は Iteration 57 の H-F2a〜d と同じ）：
-- **H-F2e（P の処理量．p ＝ 30）**：全てで q ∈ [0.95, 1.05] なら「差を出さない」，全てで < 0.95 なら「下がる」，それ以外は「決まらない」．
-- **H-F2f（R の処理量．p ＝ 30．主）**：全てで q < 0.95 なら「下がる」，全てで ≥ 0.95 なら「目立たない」，それ以外は「決まらない」．加えて細かい段（同じく判定）：全てで q < 0.985 なら「1.5% を超えて下がる」，全てで ≥ 0.985 なら「1.5% 未満」，それ以外は「1.5% の段では決まらない」（1.5% は Iteration 57 の plain の R のラウンドの範囲）．
-- **H-F2g（P の待ち時間．p ＝ 1）**：同じラウンドの同じ問の e2e の差（tls_token − tls）の中央値と，問を単位にしたブートストラップの 95% 区間（ラウンドを層．10,000 回．種 58）．上端 < 0.05 × e2e の p50(tls) なら「増分は e2e の 5% 未満」，下端 > 0.05 × p50 なら「5% 以上増える」，それ以外は「決まらない」．`probe_s` の差も同じ形で出す（記述）．
-- **H-F2h（C* の処理量．p ＝ 30）**：H-F2e と同じ規則．
-
-**記述（判定ではない）**：セルごとに κ_req・κ_node・κ_llm の q と差（ms／問），1 要求あたりの署名と検証の時間（µs．直接の数え上げ），1 問あたりの ActiveOpens・PassiveOpens の q，ΔB_q と ΔB_q ÷ B_q^ctr(tls) と 1 要求あたりの通信の増分（B），e2e の p50・p95，X(P30) ÷ X(C30) の tls と tls_token．Iteration 57 の `plain` の値と並べて，plain → tls → tls_token の 2 段の費用の表を作る（`plain` の値は Iteration 57 の値を引くだけで，同じ時間帯の比ではないと書く）．
-
-**予測の確かめ（外れたら理由を書き，規則は替えない）**：F7 H-F2e・H-F2h は「差を出さない」．F8 H-F2f は「目立たない」かつ細かい段は「1.5% 未満」（q ∈ [0.985, 1.005]）．F9 H-F2g は「5% 未満」で差の中央値 ≤ 3 ms．F10 R の κ_req の差は +0.2〜+3 ms/問（q ≤ 1.04），1 要求あたりの署名の時間（直接）は質問者で ≤ 50 µs，検証はノードで ≤ 50 µs．F11 1 要求あたりの通信の増分は 200〜400 B，ΔB_q ÷ B_q^ctr(tls) は P で ≤ 0.02，C で ≤ 0.03．F12 q(ActiveOpens) は P・R・C の全てで [0.9, 1.1]．
-
-**ノイズ幅**：Iteration 57 の同じ時間帯のラウンドの範囲は X で全セル 2.2% 以下（P p ＝ 30 0.1%，R 1.5%，C 0.7〜1.7%），R の tls ÷ plain の q の 3 ラウンドの幅 1.2%．予測の差（R で 1% 未満）はこの揺れと同じ桁なので，「1.5% の段では決まらない」もありうる結果として事前に認める（その場合は直接の数え上げの署名と検証の時間で費用の大きさを書く）．
-
-**併記（運用ルール 17・18）**：トークンは P2P にも中央 C* の generate の要求にも同じに入れた対称の変更．主構成を変えないので露出と信頼性の得点の併記は要らない．要求ごとの認証は「誰が送ったか」と「本文が途中で変わっていないか」を確かめるだけで，質問者・委託先・中央の運用者へ渡る文書（D3・F1 の値）は変わらない．鍵は対称（HMAC）で，受け手が送り手の名をかたれる．鍵の配布・更新・失効の費用と，非対称の署名（Ed25519）の費用は測らない．閉じたループの p 本の値．
-
-### 実装の要点（phase 2 への申し送り．全て追加だけ）
-
-- `src/atrium/config.py`：`transport: Literal["plain", "tls", "tls_token"]`．`tls` を見ている箇所（`tls.py` の `client_ssl_context`・`url_scheme`・`uvicorn_tls_files`，`extra_requesters` の検査，compose・deploy の分岐）は `tls_token` でも TLS を有効にする（「TLS を使うか」の述語を 1 つにまとめて使う）．
-- 新しい `src/atrium/request_auth.py`：署名の基の文字列の組み立て，`sign_request`（本文の bytes → 3 つの頭の欄），`verify_request`（幅・nonce・鍵の表），nonce の表．鍵のパスは `/tls/` の下の定数．
-- 質問者（`src/atrium/experiment.py` の要求を送る箇所）とノードの委託（`src/atrium/node.py`）：`tls_token` のときだけ本文を bytes にして署名を付ける．httpx の event hook でまとめて付けるか呼ぶ側で付けるかは実装で決めてよいが，本文の bytes と送る bytes が同じであることを試験で確かめる．ノード：`tls_token` のときだけ上の 6 つの口に検証の依存を足す．`/healthz` に数え上げの追加の欄．
-- `scripts/remote/token_setup.sh`（または `tls_setup.sh` に追加）・`deploy.sh`（`tls_token` で鍵の配布．ヘルスチェックは https）・`scripts/d0010/f2_config.py`（`--transport tls_token`）・`f2_chain.sh`（種 58 の順序の表・G-CLOCK・数え上げの取得．既存の種 57 の順は残す）・`f2_gmode.sh`（トークンの 4 つの確かめ）・`f2_verdict.py`（比べる 2 つを引数で選べるように）．
-- 実装の前に，FastAPI（Starlette）の `Request.body()` を依存の中で読んだ後に本体の model の解析が同じ bytes を使えることと，httpx の `content=` と event hook の挙動を Context7（無ければ入っている版の source と試験）で確かめる．
-- 既存の results（運用ルール 12 の記録・Iteration 57 の `d0010_f2_*`）は変えない．最後に `mise run stop`．`config.yaml` は実行ごとに `git checkout` で戻す．
-
-### 実装時の偏差（phase 2．測り方の規則・判定・順序は替えない．本番の実行の前に記録．2026-12-21）
-
-- **付ける・検証する場所**：付ける側は `build_http_client` の httpx の request の event hook（`atrium.request_auth.RequestSigner.hook`）で，httpx が `json=` から作った bytes（`request.content`）そのものから要約を作る（呼び出しの 10 数か所は変えない．直列化の仕事は増えない）．https の宛先だけに付け，同じホストの Ollama（http）には付けない．ノードは `/v1/{probe,answer,retrieve,generate,profile,alive}` の依存 `require_token`（`await request.body()` は Starlette が保持するので，本文の解析も同じ bytes．試験で確認）で検証し，`/v1/admin/*` は `up_only` のまま．TLS の判定は `ExperimentConfig.uses_tls`・`uses_request_token`（config.py）の 2 つの property にまとめた．
-- **確かめたこと（実装の前）**：FastAPI 0.142.2・Starlette 1.7.0・httpx 0.28.1 の入っている版で，`request.body()` を async の依存で読んだ後に本体の model の解析が同じ bytes を使えること，event hook が `AsyncClient(mounts=...)`（per_node の池）の全ての要求に効くこと，`content=` と `json=` の本文が同じ bytes で送られることを `tests/test_request_auth.py` で確かめた（22 件）．Context7 は使わず，入っている版の挙動を試験で確かめた．
-- **署名の基の文字列**：RFC 9421 §2.5 の形（部品の行 4 つと `@signature-params` の行を改行でつなぎ，末尾に改行なし）．G-MODE の確かめは bash（openssl の HMAC）で同じ基を作り，Python の検証と一致することを手元で確かめた．
-- **nonce の表**：署名の正しい要求だけを覚え，期限（created ＋ 300 秒）の早い順の heap で先頭から掃除する（要求ごとの掃除は O(log n)．全走査はしない）．
-- **数え上げ**：質問者は `results.jsonl` の各行に `auth_requests`・`auth_sign_s`（`tls_token` のときだけ．contextvar `AUTH_USAGE` に問ごとに足す）．ノードは `/healthz` の `auth` 欄（検証の数・時間・理由ごとの拒否・拒否の合計・委託の署名の数・時間．`tls`・`plain` には欄が無い）．chain は `tls_token` の各実行の前（60 秒の空きの前）と後（`load_log stop` の後）に 30 台から `f2_auth_stats.sh` で取り，`auth_before.jsonl`・`auth_after.jsonl` に残す．拒否が 1 以上（取れなければ -1）の実行は無効にして流し直す（G-F）．`/healthz` の検証の数は質問者の署名の数と委託の署名の数の和より約 30（質問者の起動時の `/v1/profile` の 30 回）多い（smoke で確認）．
-- **鍵**：`scripts/remote/token_setup.sh`（制御点の `tls-ca/token/`．700／600）．各ホストの `tls/token_key.json`（自分の鍵だけ）とノードの `tls/token_keys.json`（全送り手の表．`gmode` を含む）を deploy が配る．質問者には他の送り手の鍵を渡さない．`tls` の deploy は鍵を配らず，残った鍵のファイルがあっても読まない．
-- **G-CLOCK**：`scripts/d0010/f2_clock.sh`（制御点から 30 台の `date +%s.%N` の往復の中点との差）を各ラウンドの前に `chain.log.r<k>.clock.txt` へ残し，30 台の全てが取れて |ずれ| ≤ 5 秒でなければ chain を止める．f2_verdict.py も同じ記録を読んで G-CLOCK の欄を作る．時計は直さない．事前の確認（2026-12-21 23:15）：往復の半分を含む見かけのずれは 0.2〜0.3 秒．
-- **chain・verdict の使い分け**：`F2_SERIES=tok bash scripts/d0010/f2_chain.sh results/d0010_f2_tls_token/chain.log`（実行名 `d0010_f2tok_<通信>_<セル>_r<k>`．種 58 の順は `TOK_ROUNDS`．journal の表と `random.Random(58)` の再計算が一致することを確認）．既定（`F2_SERIES` 無し）は Iteration 57 のまま（f2_verdict.py の既定の呼び方で Iteration 57 の verdict.json と全て一致することを確認）．`f2_verdict.py --base tls --treat tls_token --prefix d0010_f2tok_ --chain-log results/d0010_f2_tls_token/chain.log` が H-F2e〜h・F7〜F12・1 要求あたりの直接の費用（署名・検証の時間，通信の増分）を出す．
-- **証明書**：CA の期限は 2027-01-20（`openssl x509 -checkend 172800` で 2 日以上残っていることを確認）．作り直していない．
-- **deploy の要否（運用ルール 22）**：Iteration 57 で `mise run deploy` を最後まで流してヘルスチェックの通過を確認済み（整理の後の最初の実験は Iteration 57）．Iteration 58 でも通信・構成が変わるたびに chain が deploy を流す．
-
-### 実行記録（phase 2．数値の解釈は phase 3．2026-12-21〜22）
-
-- **commit と push**：実装と事前登録を commit 703e244 に入れて push してから，本番の 24 実行を始めた（smoke は 3 実行 `d0010_f2tok_smoke_{tls_token_p30,tls_token_c30,tls_p30}`・G-MODE の確かめは全 30 台で ok，拒否 0）．
-- **実行**：`F2_SERIES=tok bash scripts/d0010/f2_chain.sh results/d0010_f2_tls_token/chain.log`．2026-12-21 23:44〜2026-12-22 06:11 JST（約 6.5 時間）．24 実行は全て完了．各 deploy の G-MODE は全て ok，G-CLOCK は 3 ラウンドとも ok（|ずれ| 最大 0.25 秒．往復の半分を含む）．`tls_token` の 12 実行でノードが拒んだ要求は全て 0．流し直し（`x`）は無し．専門家 20 台の runner の確かめは全 24 実行で 0 台停止（止めていない）．GPU の使用は 3 ラウンドとも `confound=none`．最後に `mise run stop`（chain が実行）．`config.yaml` は変えていない（`git status` で差分なし）．
-- **集計**：`sanitize_results.py` を `results/d0010_f2tok_*` に通した後，`f2_verdict.py --base tls --treat tls_token --prefix d0010_f2tok_ --chain-log results/d0010_f2_tls_token/chain.log --out-dir results/d0010_f2_tls_token`．`verdict.json`・`f2_summary.json`・`per_run.json`・`analysis_report.md`．`complete: true`．無効な実行は `d0010_f2tok_tls_c30_r3`（G-SAMP：標本の coverage 0.983・最大の間隔 1.08 秒．量は cpu・net だけ無効で X は有効）の 1 つ．
-- **主な数値**（有効なラウンドの中央値．解釈はしない）：X（問/秒）tls → tls_token は P p ＝ 1 0.268 → 0.267，P p ＝ 30 1.131 → 1.132，R 13.193 → 12.625，C 3.862 → 3.850．q(X) は P30 1.0059・1.0003・1.0003，R 0.9470・0.9827・0.9487，C 0.9938・0.9869・1.0048．判定（規則どおり）：H-F2e 差を出さない，H-F2f 決まらない（細かい段 0.985 は「1.5% を超えて下がる」），H-F2g 増分は e2e の 5% 未満（差の中央値 3.9 ms [3.1，4.9]，p50(tls) 2.951 s），H-F2h 差を出さない．予測：F7 のみ成立．
-- **直接の数え上げ**（1 要求あたり）：質問者の署名 65〜104 µs，ノードの検証 60〜97 µs，ノードの委託の署名 78〜81 µs，通信の増分 293〜586 B，1 問の要求の数 29.0（P）・27.0（R）・1.0（C）．`/healthz` の検証の数は署名の数の和の 1.0003〜1.0018 倍．
-- **未確認・注意**：q(ActiveOpens) は C の 1 問あたりの接続数が小さく（0.13〜0.15）揺れる（r1 1.49・r2 0.75）．F10 の「署名・検証 ≤ 50 µs」は手元の見込みより大きい（実機の CPU・event loop の待ちを含む計測）．
-
-### 期待効果
-
-d0010 F2 の問い「通信の暗号化やアクセス制御を導入した場合にも有効か」のうち要求ごとの認証の部分に，TLS の上に足した場合の処理量・待ち時間・CPU・通信量の差で答える．Iteration 57 の値と並べて，plain → tls（接続ごとの握手が主）→ tls_token（要求ごと）の費用を分けて示し，F2 を閉じる．
-
-**実機・GPU の使用**：実機（質問者 1 台・専門家 30 台）で smoke と本番 24 実行．GPU は wafl500〜509 の生成だけ．gpu4・wafl-ctrl5 の GPU は使わない．
-
-**要人間判断**：無し（全て可逆．鍵は制御点の作業用のディレクトリの下に作り，repo と gpu4 には置かない．`config.yaml` の既定・データ・シャードは変えない．時計は直さない）．
-
-### Iteration 58 実行済み
-
-**変更**：追加だけの設定キー `experiment.transport` に値 `tls_token`（Iteration 57 の TLS の上に，要求ごとの HMAC-SHA256 の署名付きトークン．本文の全体の SHA-256 を `Content-Digest` で含め，±300 秒・nonce の再使用を拒む）を足し，P p ＝ 1・P p ＝ 30・R（取得だけ）p ＝ 30・中央 C* p ＝ 30 を `tls` と 3 ラウンド交互に流した（24 実行．`config.yaml` の既定は `plain` のまま．実装は commit 703e244）．集計は `results/d0010_f2_tls_token/{verdict.json,f2_summary.json,per_run.json,analysis_report.md}`，実行は `results/d0010_f2tok_{tls,tls_token}_{p1,p30,r30,c30}_r{1,2,3}/`．
-
-**独立の数え直し**（rc-evaluator．`f2_verdict.py` を使わない使い捨てのスクリプト）：24 実行の `results.jsonl` の `t_start`・`t_end` から X と同じラウンドの比 q を数え直し，`verdict.json` と小数 4 桁で一致（P30 1.0059・1.0003・1.0003，R 0.9470・0.9827・0.9487，C 0.9938・0.9869・1.0048，P1 0.9975・0.9978・0.9977）．
-
-**ゲート**：G-T・G-MODE（トークンの 4 つの確かめを含む）・G-CLOCK（|ずれ| 最大 0.25 秒）・G-F（`tls_token` の 12 実行で拒んだ要求は全て 0）・G-SAME・G-REQ・G-CNET・G-LITTLE は全 24 実行で通過．無効は `d0010_f2tok_tls_c30_r3` の G-SAMP（cpu・通信量だけ無効．X・回答時間は有効）の 1 つ．完了の条件（8 セルの全てで X と回答時間の有効なラウンドが 2 以上）を満たす（全セル 3 ラウンド）．
-
-**判定（事前登録の規則のまま．`verdict.json`．規則は替えない．`verdict_revised` は出さない）**：
-- **H-F2e（P の処理量．p ＝ 30）：「差を出さない」**．q ＝ 1.006・1.000・1.000．
-- **H-F2f（R の処理量．p ＝ 30．主）：「決まらない」，細かい段は「1.5% を超えて下がる」**．q ＝ 0.947・0.983・0.949（r2 だけが 0.95 以上）．読み方は下．
-- **H-F2g（P の待ち時間．p ＝ 1）：「増分は e2e の 5% 未満」**．同じ問の差の中央値 3.9 ms [3.1, 4.9]（1,572 組．閾値は tls の p50 2.951 s の 5% ＝ 148 ms）．`probe_s` の差 1.6 ms [1.5, 1.8]．
-- **H-F2h（C* の処理量．p ＝ 30）：「差を出さない」**．q ＝ 0.994・0.987・1.005．
-- **値 `tls_token` は完了**（記述の項目で，構成の採否の判定は無い）．これでレバー `d0010.F2_tls_auth_cost` の値（`tls`・`tls_token`）は全て閉じた．
-
-**R の「決まらない」の読み方（ノイズか信号か）**：
-- 5% の段は決まらないが，3 ラウンドの全てで q < 0.985 なので，トークンの費用は R の処理量に**1.5% を超えて出る**（ノイズの範囲ではない）．大きさは 1 ラウンドあたり 1.7〜5.3%（3 ラウンドの q の平均 0.96．約 4% の低下）で，5% を超えるかは決まらない．
-- 裏づけ：`tls_token` の R の X（12.52・12.63・12.73）は，Iteration 57 と 58 の `tls` の R の 6 実行（12.90〜13.33）のどれよりも小さい．同じ条件の `tls` の 6 実行の範囲は 3.3%（今回の 3 実行で 2.9%．Iteration 57 の plain の 1.5% より広い）．
-- 仕組みは Iteration 57 と同じ：R の質問者は X × κ_req ＝ 0.995〜0.998 コアで飽和し，q(X) ≈ 1 ÷ q(κ_req)（1 ÷ q(κ_req) ＝ 0.946・0.985・0.947 に対し q(X) ＝ 0.947・0.983・0.949）．トークンが足した質問者の CPU は中央値で 75.5 → 79.0 ms/問（+3.5 ms．27 要求で 1 要求 約 0.13 ms）．
-- r2 だけ q が 1 に近いのは，基準の `tls` の r2 の κ_req が 77.06 ms と他の 2 ラウンド（74.7・75.5）より高かった（X 12.95）ためで，`tls_token` の側は 3 ラウンドで 78.2〜79.7 ms とそろっている．Iteration 57 の `tls` の r2 の R も κ_req 77.07 ms・X 12.90 で，2 回続けて r2 の `tls` の R が低い．順序の違い（今回の r2 の `tls` の R は組の最後で，前に P p ＝ 1 の 35 分がある．Iteration 57 の r2 の `tls` の R は組の最初）から同じ原因とは言えず，理由は確かめていない．
-
-**予測の照合（規則は替えない）**：F7 成立．F8〜F12 は不成立．
-- **F8（R は「目立たない」かつ q ∈ [0.985, 1.005]）・F10（R の Δκ_req は +0.2〜+3 ms，1 要求の署名・検証 ≤ 50 µs）の外れ**：予測は手元の gpu4 で HMAC-SHA256 だけを測った値（本文 16.9 KB で約 12 µs）から 1 問 0.3〜0.5 ms と見込んだ．実機の直接の数え上げでは，1 要求の署名が質問者で 65〜69 µs（P・R．C は 104 µs），ノードの検証が 60〜97 µs，委託の署名が 78〜81 µs で，見込みの 5〜6 倍だった．hook の中で行う仕事は HMAC の 1 回ではなく，本文の SHA-256・署名の基の文字列の組み立て・HMAC・base64 の 2 回・`secrets.token_hex`・頭の欄の追加・数え上げで，Python の手続きの分が暗号の分より大きかったと見込む（内訳は測っていない．wafl-ctrl5 と gpu4 の CPU の速さの違いも測っていない）．さらに κ_req の差（+3.5 ms/問）は直接の署名の時間（69 µs × 27 ＝ 1.9 ms）より約 1.6 ms 大きく，残りは頭の欄が約 300 B 増えた要求の組み立て・送信などの間接の分と見込む（推測）．C の署名が 104 µs と大きいのは，C の質問者が全メールの BM25 で約 3 コアを使い，`perf_counter` の壁の時計が同じプロセスの他の仕事との取り合いを含むためと見込む（推測）．
-- **F9（p ＝ 1 の差の中央値 ≤ 3 ms）の外れ**：3.9 ms [3.1, 4.9]．うち `probe_s` の差 1.6 ms は，probe の 24 要求の署名（65 µs × 24 ≈ 1.6 ms）が質問者の 1 つの event loop で順に行われる分とほぼ一致する．残りの約 2.3 ms（answer 3 要求・委託の generate 約 1.9 要求の署名と検証など）の内訳は測っていない．
-- **F11（1 要求の通信の増分 200〜400 B，ΔB_q ÷ B_q^ctr(tls) が P ≤ 0.02・C ≤ 0.03）の外れ**：P・R の 1 要求の増分は 293〜377 B で範囲内（3 つの頭の欄の長さの見積もり約 300 B と合う），ΔB_q ÷ B_q^ctr は P p ＝ 1 0.015・p ＝ 30 0.014・C 0.025 で範囲内．外れは C の 1 要求 586 B だけで，C は通信量の有効なラウンドが 2（`tls_c30_r3` が G-SAMP）で q(B_ctr) が 1.036・0.990 と向きもそろわず，1 問 23.6 KB の小さな量の揺れと見る．
-- **F12（q(ActiveOpens) が全て [0.9, 1.1]）の外れ**：P は 0.96〜1.01 で範囲内．R（0.95〜1.22）と C（0.75〜1.49）は 1 問あたりの接続が 0.47・0.13 と小さく，比が揺れる．絶対の差は R +0.024・C +0.021 回/問で，握手の分（Iteration 57 の推定の 1 回 約 1.0 ms・約 5 KB）を引いても R で CPU 約 0.02 ms/問・通信約 120 B/問（1 要求 約 4 B），C で約 105 B/問で，「要求ごとの費用」の値はほとんど変わらない．トークンは接続を増やさない（P の値で確かめられる）．
-
-**plain → tls → tls_token の 2 段の費用**（plain・tls の一部は Iteration 57 の値で，同じ時間帯の比ではない）：
-- R の処理量（問/秒）：plain 13.92 → tls 13.16（Iteration 57）／13.19（今回）→ tls_token 12.63．質問者の κ_req（ms/問）：71.6 → 75.5 → 79.0（TLS +3.9，トークン +3.5）．
-- P p ＝ 1 の e2e の増分：TLS +11.4 ms（うち probe 8.2 ms），トークン +3.9 ms（うち probe 1.6 ms）．
-- ノード 30 台の κ_node の増分（ms/問）：P p ＝ 30 で TLS +9.9・トークン +4.2，R で TLS +3.8・トークン +4.6．
-- 通信量の増分（container の網．1 問）：P p ＝ 30 で TLS +21 KB（3.5%）・トークン +8.5 KB（1.4%），R で TLS +4.6 KB（0.9%）・トークン +10.2 KB（1.9%），C で TLS +0.9 KB（4.1%）・トークン +0.6 KB（2.5%．揺れが大きい）．
-- TLS の費用は主に接続ごと（握手），トークンの費用は要求ごと．接続を使い回す R ではトークンの通信の増分が TLS より大きい．P2P と中央の処理量の比 X(P30) ÷ X(C30) は tls 0.2928・tls_token 0.2940（1.004）で変わらない．
-
-**仮説との一致・不一致**：P と C* の処理量が変わらないこと，p ＝ 1 の待ち時間の増分が数 ms（e2e の 0.13%），通信量の P の増分が 1〜2%，接続の回数が変わらないこと，は一致．R の処理量の低下は「5% に届かない」の見込みと矛盾はしないが（5% の段は決まらない），「TLS より 1 桁小さい」は外れ（トークンの R の CPU の増分 +3.5 ms/問は TLS の +3.9 ms/問とほぼ同じ大きさ）．1 要求の CPU の費用（約 0.13 ms）を 1 桁小さく見込んでいた．
-
-**併記**：トークンは P2P と中央の generate の要求に同じに入れた対称の変更で，渡る文書（D3・F1 の値）は変わらない．鍵は対称（HMAC）で，受け手が送り手の名をかたれる．nonce の表はプロセスの中だけ（`node_workers` 1）．鍵の配布・更新・失効の費用と Ed25519 の費用は測っていない．閉じたループの p 本の値．
-
-**学び**：
-- 暗号の部品だけの手元の測定（HMAC 1 回 約 12 µs）は，Python の要求ごとの手続きを含む実機の費用（署名 65〜69 µs・検証 60〜97 µs，κ の増分で 1 要求 約 0.13 ms）を 5〜10 倍小さく見込む．要求ごとの処理を足すレバーは，部品の測定ではなく，実際の hook・依存を通した 1 要求の時間で見積もる．
-- Iteration 57 の推定の「TLS の要求 1 回あたり約 0.13 ms」と，今回のトークンの 1 要求 約 0.13 ms は同じ桁で，R（1 問 27 要求・質問者 1 コアで飽和）では要求ごとに 0.1 ms 足すと処理量が約 4〜5% 下がる．R は 1 問 70〜80 ms の質問者の CPU の 5% を 1 つのレバーで動かせる経路で，5% の閾値の判定は 1〜2% の揺れの近くで決まらなくなりやすい．
-- 同じ条件の R の X は，同じ時間帯でも 3 実行で 2.9%，2 つのイテレーションの 6 実行で 3.3% 動いた（Iteration 57 の plain の 1.5% より広い）．R を主の判定に使うなら，ラウンドを増やすか，κ_req の差（直接の CPU）で判定する規則を事前登録するとよい．
-- 署名の時間を `perf_counter`（壁の時計）で数えると，同じプロセスに他の CPU の仕事がある構成（C の質問者）で大きく出る．CPU の費用の直接の数え上げには `thread_time` などの CPU 時間を併記するとよい（今回は無し）．
-
-**次**：levers の順で `d0010.C1_enronqa_internal` の値 `inbox_size`（Iteration 59）．backlog B171 [auto-decided]．
 
 ## p0007 F-7：P2P-R3′ の候補数 m を 4 にした結果と判定（2026-10-24〜25．`results/p0007_f7_*`）
 

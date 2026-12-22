@@ -663,7 +663,14 @@ levers:
             HD − H3 の P − C* の差の差 +0.0236（問の単位 [−0.0007, +0.0478]・受信箱の単位 [−0.0019, +0.0488]．0 を含む）．R3′ − C* −0.0231 [−0.0426, −0.0032]．
             このレバーの値は全て閉じた．次は d0010.D1_scale_emulation（backlog B175）"}
   - {name: d0010.D1_scale_emulation, values: [devices_15, devices_60, devices_150],
-     note: "d0010 D1（中．実機）．1 台で複数のノードのプロセスを動かし論理的なデバイスの数を変える（追加だけの設定キー cluster.nodes_per_host）．CPU を共有する模擬である点を記録"}
+     note: "d0010 D1（中．実機）．1 台で複数のノードのプロセスを動かし論理的なデバイスの数を変える（追加だけの設定キー cluster.nodes_per_host）．CPU を共有する模擬である点を記録．
+            着手：Iteration 61（値 devices_15．事前登録は journal の Iteration 61．backlog B176）．設定キーは cluster.logical_devices（既定 None．config.yaml の既定には書かない．
+            len(experts) を超える値は次の Iteration で実装）．15 台は GPU 5・CPU 10（比 1：2 と委託の形を保ち，config の順に等間隔に選ぶ）で 1 台 10 受信箱．bm25_probe の D は 24 のまま（15 台では全デバイスに届く）．
+            要約は summary_n15/ に追加だけで作る．H4 で R30（取得だけ・2,586 問）・P30（P-rrf・2,586 問．正答率の 1 点）・P1（約 262 問）を N ＝ 30・15 で 3 ラウンド交互（種 61）．
+            scripts/d0010/d1_*.py・d1_chain.sh → results/d0010_d1_scale/．
+            完了（値 devices_15）：Iteration 61（journal の Iteration 61「実行済み（評価）」．記述で採否は無い）．15 台 − 30 台：hit@3 +0.0101 [+0.0058, +0.0147]（0.9397 → 0.9497），
+            要求 27 → 18，処理量の比 R30 1.41（上がる）・P30 0.60（下がる）・P1 0.90（下がる），P30 の p50 18.0 → 49.7 秒，正答率 V2 +0.0070 [+0.0027, +0.0115]．CRAG 式は未出力．
+            次は devices_60（backlog B178）．1 台に 2 つのノードのプロセスを置く実装が要る．D ＝ 24 固定だと 1 段目は 60 受信箱に縮む（オフラインの N30・D12 で hit@3 0.887）"}
   - {name: d0010.B3_calibration, values: [reliability_diagram],
      note: "d0010 B3（低．再集計）．V2 の得点（と B2 の確率）の確信度の較正（ECE）と，判定モデルの 4 分類による部分点を試す"}
 

@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 60,
-  "iteration_name": "受信箱をまたぐ重複の根拠を持つ問で，持ち主の特定と正答率を記述する",
+  "iteration": 61,
+  "iteration_name": "デバイスを 15 台に減らしたときの持ち主の特定・正答率・待ち時間を測る",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.C1_enronqa_internal=duplicated_evidence",
-  "experiment_dir": "results/d0010_c1_dup_evidence",
-  "experiment_deadline": 1797965337,
-  "updated_at": 1797912236,
+  "current_lever": "d0010.D1_scale_emulation=devices_15",
+  "experiment_dir": "results/d0010_d1_scale",
+  "experiment_deadline": 1798001179,
+  "updated_at": 1797969336,
   "last_slack_ts": "1797890096.053699",
-  "iteration_thread_ts": "1797890493.165929",
+  "iteration_thread_ts": "1797912911.907999",
   "notion_toggle_created": true,
-  "last_commit": "3c8c344"
+  "last_commit": "4138590"
 }
