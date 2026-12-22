@@ -1,9 +1,10 @@
-"""d0010 D1（Iteration 61）：H4 の質問に，build-summary と同じ関数（summary_build の bm25_probe の選択）を N ∈ {30, 15} の配置に当てたオフラインの選択を書く．
+"""d0010 D1（Iteration 61・62）：H4 の質問に，build-summary と同じ関数（summary_build の bm25_probe の選択）を N ∈ {30, 15, 60} の配置に当てたオフラインの選択を書く．
 
 使い方（制御点のコンテナ．build_summary.sh と同じ mount．CPU のみ）:
     python /scripts/d0010/d1_offline_h4.py --data-dir /data --work-dir /frontier --out-dir /results/d0010_d1_offline \
         --placement n30=/results/d0010_d1_scale/placement_n30.json --placement n15=/results/d0010_d1_scale/placement_n15.json
-出力：selection_n{N}_D{D}.json（D ∈ {24, 12}．質問 ID → 選んだ受信箱 3 個．D = 24 は実機の設定で G-OFF が使う）と，
+Iteration 62 は --placement n30=... --placement n60=... で流し，出力先は results/d0010_d1_offline60/．
+出力：selection_n{N}_D{D}.json（D ∈ {24, 12, 48, 60}．質問 ID → 選んだ受信箱 3 個．D = 24 は実機の設定で G-OFF が使う）と，
 offline_sensitivity.json（N × D の hit@3（持ち主が選んだ 3 受信箱に入る割合）・probe の宛先のデバイスの数 min(D, N)・probe の受信箱の数の平均）．
 選択の関数は summary_build.build と同じ（要約の重み・1 段目・bm25_fuse の重み）で，質問の分割だけ holdout4 にしている．
 """
@@ -38,7 +39,12 @@ from atrium.routing.advert import top_m
 from atrium.summary_build import BM25_PROBE_OWNER_M, TERM_SIZE
 
 SPLIT = "holdout4"
-DEPTHS = (24, 12)
+DEPTHS = (
+    24,
+    12,
+    48,
+    60,
+)  # 先頭が実機の D（G-OFF が使う）．48・60 は Iteration 62（覆う受信箱を 30 台の D ＝ 24 に揃える値と全デバイス）
 
 
 def main() -> None:
@@ -98,6 +104,10 @@ def main() -> None:
                 ),
                 "probe_devices": float(min(depth, int(device_of_source.max()) + 1)),
                 "probe_inboxes_mean": float(mask.sum(axis=1).mean()),
+                # 1 段目が持ち主の受信箱を含む割合（持ち主のデバイスに probe が届く割合）
+                "owner_in_first_stage": float(
+                    mask[np.arange(len(qset.gold)), np.asarray(qset.gold)].mean()
+                ),
             }
     (out_dir / "offline_sensitivity.json").write_text(
         json.dumps(sensitivity, indent=1), encoding="utf-8"

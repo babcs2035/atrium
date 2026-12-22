@@ -3,14 +3,17 @@
 #   bash scripts/d0010/d1_post.sh ce        # P30 の全候補の ce_features（score-server．fp16・最大長 1,024．b3ic_hosts.sh scorers-up・tunnels-open scorer の後）
 #   bash scripts/d0010/d1_post.sh judge     # P30 の最終回答と全候補を qwen3:8b で採点（Ollama と SSH の転送は呼び出し側が先に開く）
 #   bash scripts/d0010/d1_post.sh verify    # P30 の検証の得点（gemma4-12b-it-qat．V2 の特徴量）
-# 環境変数: B3IC_HOSTS（b3ic_hosts.sh の使う機．wafl500〜509 の 10 台を呼び出し側が渡す）．D1_P_ROUNDS（既定 "1"．r2・r3 の一致が 0.999 を下回るときは "1 2 3"）．
+# 環境変数: D1_P_NS・D1_PREFIX（下），B3IC_HOSTS（b3ic_hosts.sh の使う機．wafl500〜509 の 10 台を呼び出し側が渡す）．D1_P_ROUNDS（既定 "1"．r2・r3 の一致が 0.999 を下回るときは "1 2 3"）．
 # 後処理は最後に既定の構成（キー無し）で deploy した後に行う（古い scorer の image が新しい設定キーを読めないため．B175 (5) (ii)）．
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
 STAGE=${1:?usage: d1_post.sh ce|judge|verify}
 HOSTS=scripts/d0009/b3ic_hosts.sh
+# D1_P_NS（既定 "30 15"．Iteration 62 は "30 60"）・D1_PREFIX（既定 d0010_d1．Iteration 62 は d0010_d1e）
+D1_P_NS=${D1_P_NS:-30 15}
+D1_PREFIX=${D1_PREFIX:-d0010_d1}
 P_RUNS=()
-for k in ${D1_P_ROUNDS:-1}; do for n in 30 15; do P_RUNS+=("d0010_d1_n${n}_p30_r${k}"); done; done
+for k in ${D1_P_ROUNDS:-1}; do for n in $D1_P_NS; do P_RUNS+=("${D1_PREFIX}_n${n}_p30_r${k}"); done; done
 RETRY_WAIT_S=60
 VERIFY_MODEL=gemma4-12b-it-qat
 OLLAMA_URLS=$(bash $HOSTS urls ollama)
@@ -41,7 +44,7 @@ case "$STAGE" in
     # 1 実行ずつ採点する．同じ (質問，回答) は，この段の先の実行の進捗から使い回す
     for r in "${P_RUNS[@]}"; do
       share=()
-      for f in artifacts/enronqa/judge_raw/d0010_d1_*.qwen3_8b.progress.jsonl; do
+      for f in artifacts/enronqa/judge_raw/d0010_d1*_*.qwen3_8b.progress.jsonl; do
         [ -e "$f" ] && share+=(--share-progress "$f")
       done
       judge_until_done --with-candidates "${share[@]}" --run-dir "results/$r" || exit $?
