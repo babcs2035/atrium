@@ -1,0 +1,645 @@
+{
+ "iteration": 60,
+ "split": "dup_evidence",
+ "scope_note": "この集合の問は「根拠のメールとほぼ同じメール（Jaccard >= 0.9）が別の受信箱にもある」問であり，複数の持ち主にまたがる情報の統合を要する質問ではない（根拠の重複である）",
+ "n_questions_hd": 1744,
+ "identification_P_rrf": {
+  "hit_at_3_any": {
+   "mean": 0.9214449541284404,
+   "by_run": [
+    0.9214449541284404,
+    0.9214449541284404,
+    0.9214449541284404
+   ]
+  },
+  "hit_at_3_label": {
+   "mean": 0.805045871559633,
+   "by_run": [
+    0.805045871559633,
+    0.805045871559633,
+    0.805045871559633
+   ]
+  },
+  "owner_count_distribution": {
+   "0": {
+    "mean": 0.07855504587155963,
+    "by_run": [
+     0.07855504587155963,
+     0.07855504587155963,
+     0.07855504587155963
+    ]
+   },
+   "1": {
+    "mean": 0.1817660550458716,
+    "by_run": [
+     0.18176605504587157,
+     0.18176605504587157,
+     0.18176605504587157
+    ]
+   },
+   "2": {
+    "mean": 0.6731651376146789,
+    "by_run": [
+     0.6731651376146789,
+     0.6731651376146789,
+     0.6731651376146789
+    ]
+   },
+   "3": {
+    "mean": 0.06651376146788991,
+    "by_run": [
+     0.06651376146788991,
+     0.06651376146788991,
+     0.06651376146788991
+    ]
+   }
+  },
+  "by_holder_count": {
+   "1": {
+    "n_questions": 1477,
+    "hit_at_3_any": {
+     "mean": 0.9262017603249829,
+     "by_run": [
+      0.926201760324983,
+      0.926201760324983,
+      0.926201760324983
+     ]
+    },
+    "hit_at_3_label": {
+     "mean": 0.8388625592417062,
+     "by_run": [
+      0.8388625592417062,
+      0.8388625592417062,
+      0.8388625592417062
+     ]
+    }
+   },
+   "2": {
+    "n_questions": 160,
+    "hit_at_3_any": {
+     "mean": 0.875,
+     "by_run": [
+      0.875,
+      0.875,
+      0.875
+     ]
+    },
+    "hit_at_3_label": {
+     "mean": 0.69375,
+     "by_run": [
+      0.69375,
+      0.69375,
+      0.69375
+     ]
+    }
+   },
+   "3_or_more": {
+    "n_questions": 107,
+    "hit_at_3_any": {
+     "mean": 0.9252336448598131,
+     "by_run": [
+      0.9252336448598131,
+      0.9252336448598131,
+      0.9252336448598131
+     ]
+    },
+    "hit_at_3_label": {
+     "mean": 0.5046728971962616,
+     "by_run": [
+      0.5046728971962616,
+      0.5046728971962616,
+      0.5046728971962616
+     ]
+    }
+   }
+  }
+ },
+ "selection_V2": {
+  "bank": {
+   "share": {
+    "mean": 0.4516437308868501,
+    "by_run": [
+     0.45126146788990823,
+     0.45126146788990823,
+     0.45240825688073394
+    ]
+   },
+   "accuracy": {
+    "mean": 0.8853147551385554,
+    "by_run": [
+     0.8856416772554002,
+     0.8843710292249047,
+     0.8859315589353612
+    ]
+   },
+   "n_questions_run1": 787
+  },
+  "other_holder": {
+   "share": {
+    "mean": 0.3497706422018349,
+    "by_run": [
+     0.34977064220183485,
+     0.35034403669724773,
+     0.349197247706422
+    ]
+   },
+   "accuracy": {
+    "mean": 0.8349732782348877,
+    "by_run": [
+     0.8344262295081967,
+     0.8346972176759411,
+     0.8357963875205254
+    ]
+   },
+   "n_questions_run1": 610
+  },
+  "outside": {
+   "share": {
+    "mean": 0.19858562691131498,
+    "by_run": [
+     0.19896788990825687,
+     0.19839449541284404,
+     0.19839449541284404
+    ]
+   },
+   "accuracy": {
+    "mean": 0.5332050662713154,
+    "by_run": [
+     0.5331412103746398,
+     0.5346820809248555,
+     0.5317919075144508
+    ]
+   },
+   "n_questions_run1": 347
+  },
+  "none": {
+   "share": {
+    "mean": 0.0,
+    "by_run": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "accuracy": {
+    "mean": null,
+    "by_run": [
+     null,
+     null,
+     null
+    ]
+   },
+   "n_questions_run1": 0
+  }
+ },
+ "evidence_retrieval": {
+  "P_all_candidates_context_has_evidence": {
+   "mean": 0.8790137614678898,
+   "by_run": [
+    0.8790137614678899,
+    0.8790137614678899,
+    0.8790137614678899
+   ]
+  },
+  "P_chosen_context_has_evidence": {
+   "mean": 0.7675840978593271,
+   "by_run": [
+    0.7672018348623854,
+    0.7677752293577982,
+    0.7677752293577982
+   ]
+  },
+  "C_star_top5": {
+   "by_run": [
+    {
+     "any": 0.8549311926605505,
+     "count_0": 0.14506880733944955,
+     "count_1": 0.07339449541284404,
+     "count_2_or_more": 0.7815366972477065
+    },
+    {
+     "any": 0.8549311926605505,
+     "count_0": 0.14506880733944955,
+     "count_1": 0.07339449541284404,
+     "count_2_or_more": 0.7815366972477065
+    },
+    {
+     "any": 0.8549311926605505,
+     "count_0": 0.14506880733944955,
+     "count_1": 0.07339449541284404,
+     "count_2_or_more": 0.7815366972477065
+    }
+   ],
+   "mean": {
+    "any": 0.8549311926605506,
+    "count_0": 0.14506880733944955,
+    "count_1": 0.07339449541284404,
+    "count_2_or_more": 0.7815366972477064
+   }
+  }
+ },
+ "accuracy": {
+  "n_questions": 1744,
+  "build_info": {
+   "n_questions": 1744,
+   "runs": {
+    "P": [
+     {
+      "run": "d0010_c1_dup_p_rrf_r1_V2",
+      "rows": 1744,
+      "failed": 0,
+      "unparsed": 0,
+      "unjudged": 0
+     },
+     {
+      "run": "d0010_c1_dup_p_rrf_r2_V2",
+      "rows": 1744,
+      "failed": 0,
+      "unparsed": 0,
+      "unjudged": 0
+     },
+     {
+      "run": "d0010_c1_dup_p_rrf_r3_V2",
+      "rows": 1744,
+      "failed": 0,
+      "unparsed": 0,
+      "unjudged": 0
+     }
+    ],
+    "C": [
+     {
+      "run": "d0010_c1_dup_cstar_r1",
+      "rows": 1744,
+      "failed": 0,
+      "unparsed": 0,
+      "unjudged": 0
+     },
+     {
+      "run": "d0010_c1_dup_cstar_r2",
+      "rows": 1744,
+      "failed": 0,
+      "unparsed": 0,
+      "unjudged": 0
+     },
+     {
+      "run": "d0010_c1_dup_cstar_r3",
+      "rows": 1744,
+      "failed": 0,
+      "unparsed": 0,
+      "unjudged": 0
+     }
+    ]
+   }
+  },
+  "P_V2": {
+   "mean": 0.797782874617737,
+   "by_run": [
+    0.7975917431192661,
+    0.7975917431192661,
+    0.7981651376146789
+   ]
+  },
+  "C_star": {
+   "mean": 0.7895642201834864,
+   "by_run": [
+    0.7895642201834863,
+    0.7895642201834863,
+    0.7895642201834863
+   ]
+  },
+  "P_V2_vs_C_star": {
+   "delta": 0.00821865443425085,
+   "bootstrap_two_stage_ci95": [
+    -0.010512232415902142,
+    0.026758409785932715
+   ],
+   "analytic_ci95": [
+    -0.01042688456843762,
+    0.026864193436939146
+   ],
+   "analytic_note": "df = 4.31e+56 が上限を超えるので t を Z_975 に置き換えた（浮動小数点の残りによる桁あふれの回避）"
+  },
+  "majority_mcnemar": {
+   "b_only_p": 145,
+   "c_only_central": 131,
+   "p": 0.43397059099328233,
+   "acc_p": 0.7975917431192661,
+   "acc_c": 0.7895642201834863
+  },
+  "P_R3p_vs_C_star": {
+   "n_questions": 1744,
+   "delta": -0.023126911314984677,
+   "bootstrap_two_stage_ci95": [
+    -0.04262232415902141,
+    -0.0032492354740061174
+   ],
+   "analytic_ci95": [
+    -0.042440736489831106,
+    -0.003813086140138318
+   ],
+   "analytic_note": "df = 3.53e+06 が上限を超えるので t を Z_975 に置き換えた（浮動小数点の残りによる桁あふれの回避）"
+  }
+ },
+ "truthfulness_score": {
+  "lambda": 1.0,
+  "P_V2": {
+   "correct": 0.797782874617737,
+   "dont_know": 0.010321100917431193,
+   "fabricated": 0.19189602446483178,
+   "fabricated_upper": 0.19189602446483178,
+   "fabricated_lexmax": 0.202217125382263,
+   "abstain_unparsed": 0.0,
+   "unjudged": 0.0,
+   "score": 0.6058868501529052,
+   "score_upper": 0.6058868501529052,
+   "score_floor": 0.595565749235474
+  },
+  "C_star": {
+   "correct": 0.7895642201834864,
+   "dont_know": 0.01261467889908257,
+   "fabricated": 0.1978211009174312,
+   "fabricated_upper": 0.1978211009174312,
+   "fabricated_lexmax": 0.21043577981651376,
+   "abstain_unparsed": 0.0,
+   "unjudged": 0.0,
+   "score": 0.591743119266055,
+   "score_upper": 0.591743119266055,
+   "score_floor": 0.5791284403669725
+  },
+  "score_diff_P_minus_C": {
+   "diff": 0.01414373088685017,
+   "bootstrap_two_stage_ci95": [
+    -0.02236238532110092,
+    0.05026758409785932
+   ]
+  }
+ },
+ "exposure": {
+  "P_rrf": {
+   "total_docs": 73772,
+   "runs": {
+    "d0010_c1_dup_p_rrf_r1": {
+     "E_any_requester": 0.19404381065987095,
+     "docs_to_delegates_unique": 9509,
+     "share_to_delegates": 0.1288971425473079
+    },
+    "d0010_c1_dup_p_rrf_r2": {
+     "E_any_requester": 0.19404381065987095,
+     "docs_to_delegates_unique": 9509,
+     "share_to_delegates": 0.1288971425473079
+    },
+    "d0010_c1_dup_p_rrf_r3": {
+     "E_any_requester": 0.19404381065987095,
+     "docs_to_delegates_unique": 9509,
+     "share_to_delegates": 0.1288971425473079
+    }
+   }
+  },
+  "central_C_star": {
+   "E_any_collected_at_requester": 1.0,
+   "docs_sent_to_generator_per_question_median": 5.0,
+   "unique_docs_in_contexts": 5057
+  }
+ },
+ "comparison_with_H3": {
+  "H3_reference": {
+   "n_questions": 2683,
+   "n_questions_same_inboxes": 2563,
+   "delta_all": -0.012548142626413222,
+   "hit_at_3_label_all": 0.9407379798732762,
+   "delta_same_inboxes": -0.015346599037586162,
+   "hit_at_3_label_same_inboxes": 0.9403043308622708
+  },
+  "HD_minus_H3_same_inboxes": {
+   "P_minus_C_star": {
+    "question_unit": {
+     "difference": 0.023565253471836925,
+     "ci95": [
+      -0.000688753876322781,
+      0.04778583890843703
+     ],
+     "n_a": 1744,
+     "n_other": 2563,
+     "bootstrap": {
+      "samples": 10000,
+      "seed": 12,
+      "paired": false,
+      "stratified": true
+     }
+    },
+    "inbox_unit": {
+     "difference": 0.023565253471836925,
+     "ci95": [
+      -0.001858413487930059,
+      0.04880831899924826
+     ],
+     "contains_zero": true,
+     "n_inboxes_a": 141,
+     "n_inboxes_b": 132,
+     "bootstrap": {
+      "samples": 10000,
+      "seed": 12,
+      "unit": "inbox",
+      "paired": false
+     }
+    }
+   },
+   "hit_at_3_label": {
+    "question_unit": {
+     "difference": -0.1352584593026378,
+     "ci95": [
+      -0.15649793215555158,
+      -0.11408337308092939
+     ],
+     "n_a": 1744,
+     "n_other": 2563,
+     "bootstrap": {
+      "samples": 10000,
+      "seed": 12,
+      "paired": false,
+      "stratified": true
+     }
+    },
+    "inbox_unit": {
+     "difference": -0.1352584593026378,
+     "ci95": [
+      -0.16148752220145338,
+      -0.10934675830327763
+     ],
+     "contains_zero": false,
+     "n_inboxes_a": 141,
+     "n_inboxes_b": 132,
+     "bootstrap": {
+      "samples": 10000,
+      "seed": 12,
+      "unit": "inbox",
+      "paired": false
+     }
+    }
+   }
+  },
+  "note": "記述（判定しない）．質問集合・採点の時点が違う．区間が 0 を含むかだけを見る"
+ },
+ "gates": {
+  "G-DSET": {
+   "n_sdup_paths": 2250,
+   "n_eq0_paths": 2250,
+   "n_intersection": 2250,
+   "jaccard": 1.0,
+   "pass": true
+  },
+  "G-HD-N": {
+   "n_sdup_test_questions": 2722,
+   "n_sdup_test_questions_eq0": 2722,
+   "n_hd_questions": 1744,
+   "n_hd_inboxes": 141,
+   "max_per_inbox": 20,
+   "n_inboxes_at_cap": 45,
+   "pass": true
+  },
+  "G-DISJ": {
+   "n_other_questions": 22752,
+   "n_other_gold": 22752,
+   "n_qid_overlap": 0,
+   "n_path_overlap": 0,
+   "hd_paths_all_in_sdup": true,
+   "pass": true
+  },
+  "G-HOLD": {
+   "n_questions": 1744,
+   "n_questions_without_holder": 0,
+   "holder_count_distribution_capped_at_3": {
+    "1": 1477,
+    "2": 160,
+    "3": 107
+   },
+   "n_questions_with_same_inbox_copy": 182,
+   "pass": true
+  },
+  "G0_P": {
+   "base": "d0010_c1_dup_p_rrf_r1",
+   "pairs": [
+    {
+     "run": "d0010_c1_dup_p_rrf_r2",
+     "n_compared": 1744,
+     "inbox_set_match": 1.0,
+     "context_match": 1.0,
+     "pass": true
+    },
+    {
+     "run": "d0010_c1_dup_p_rrf_r3",
+     "n_compared": 1744,
+     "inbox_set_match": 1.0,
+     "context_match": 1.0,
+     "pass": true
+    }
+   ],
+   "pass": true
+  },
+  "G0_C": {
+   "base": "d0010_c1_dup_cstar_r1",
+   "pairs": [
+    {
+     "run": "d0010_c1_dup_cstar_r2",
+     "n_compared": 1744,
+     "order_match": 1.0,
+     "pass": true
+    },
+    {
+     "run": "d0010_c1_dup_cstar_r3",
+     "n_compared": 1744,
+     "order_match": 1.0,
+     "pass": true
+    }
+   ],
+   "pass": true
+  },
+  "G3": {
+   "runs": {
+    "d0010_c1_dup_p_rrf_r1": {
+     "n": 1744,
+     "n_failed": 0,
+     "share": 0.0,
+     "pass": true
+    },
+    "d0010_c1_dup_p_rrf_r2": {
+     "n": 1744,
+     "n_failed": 0,
+     "share": 0.0,
+     "pass": true
+    },
+    "d0010_c1_dup_p_rrf_r3": {
+     "n": 1744,
+     "n_failed": 0,
+     "share": 0.0,
+     "pass": true
+    },
+    "d0010_c1_dup_cstar_r1": {
+     "n": 1744,
+     "n_failed": 0,
+     "share": 0.0,
+     "pass": true
+    },
+    "d0010_c1_dup_cstar_r2": {
+     "n": 1744,
+     "n_failed": 0,
+     "share": 0.0,
+     "pass": true
+    },
+    "d0010_c1_dup_cstar_r3": {
+     "n": 1744,
+     "n_failed": 0,
+     "share": 0.0,
+     "pass": true
+    }
+   },
+   "pass": true
+  },
+  "G-QID": {
+   "runs": {
+    "d0010_c1_dup_p_rrf_r1": {
+     "rows": 1745,
+     "unique_qids": 1744
+    },
+    "d0010_c1_dup_p_rrf_r2": {
+     "rows": 1744,
+     "unique_qids": 1744
+    },
+    "d0010_c1_dup_p_rrf_r3": {
+     "rows": 1745,
+     "unique_qids": 1744
+    },
+    "d0010_c1_dup_cstar_r1": {
+     "rows": 1744,
+     "unique_qids": 1744
+    },
+    "d0010_c1_dup_cstar_r2": {
+     "rows": 1744,
+     "unique_qids": 1744
+    },
+    "d0010_c1_dup_cstar_r3": {
+     "rows": 1745,
+     "unique_qids": 1744
+    }
+   },
+   "note": "rerun_variance.read_results は qid ごとの最後の行を採る．rows > unique_qids の run は再開で追記された行",
+   "pass": true
+  },
+  "H3_reference_values": {
+   "delta_all": -0.012548142626413222,
+   "hit_at_3_label_all": 0.9407379798732762,
+   "pass": true
+  }
+ },
+ "G_DRIFT": {
+  "n_questions": 200,
+  "agreement": 0.97,
+  "min_agreement": 0.97,
+  "pass_descriptive": true,
+  "disagreements": {
+   "E3 False -> 今回 True": 4,
+   "E3 True -> 今回 False": 2
+  },
+  "note": "記述．通らなければ H3 と比べる値に「採点の時点の違いを含む」と添える（止めない）"
+ }
+}

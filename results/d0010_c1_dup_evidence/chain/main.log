@@ -1,0 +1,58 @@
+[2026-12-22_07:30:50] BEGIN d0010_c1_dup_p_rrf_r1
+[07:30:54] max GPU memory used on wafl500-509: 32 MiB
+[07:31:56] max GPU memory used on wafl500-509: 32 MiB
+[07:32:58] max GPU memory used on wafl500-509: 32 MiB
+[07:32:58] d0010_c1_dup_p_rrf_r1 confound=none
+[07:35:22] d0010_c1_dup_p_rrf_r1 deployed
+[07:35:24] d0010_c1_dup_p_rrf_r1 cool: max 51C after 0s
+[08:08:19] d0010_c1_dup_p_rrf_r1 start=2 inner=2
+[08:09:50] d0010_c1_dup_p_rrf_r1 resume start=0 inner=0
+[08:09:52] d0010_c1_dup_p_rrf_r1 analyze=0
+[2026-12-22_08:09:52] BEGIN d0010_c1_dup_cstar_r1
+[08:09:57] max GPU memory used on wafl500-509: 32 MiB
+[08:11:00] max GPU memory used on wafl500-509: 32 MiB
+[08:12:02] max GPU memory used on wafl500-509: 32 MiB
+[08:12:02] d0010_c1_dup_cstar_r1 confound=none
+[08:14:25] d0010_c1_dup_cstar_r1 deployed
+[08:14:28] d0010_c1_dup_cstar_r1 cool: max 52C after 0s
+[08:27:16] d0010_c1_dup_cstar_r1 start=0 inner=0
+[08:27:18] d0010_c1_dup_cstar_r1 analyze=0
+[2026-12-22_08:27:18] BEGIN d0010_c1_dup_p_rrf_r2
+[08:27:23] max GPU memory used on wafl500-509: 32 MiB
+[08:28:25] max GPU memory used on wafl500-509: 32 MiB
+[08:29:28] max GPU memory used on wafl500-509: 32 MiB
+[08:29:28] d0010_c1_dup_p_rrf_r2 confound=none
+[08:31:53] d0010_c1_dup_p_rrf_r2 deployed
+[08:31:56] d0010_c1_dup_p_rrf_r2 cool: max 51C after 0s
+[09:04:52] d0010_c1_dup_p_rrf_r2 start=0 inner=0
+[09:04:54] d0010_c1_dup_p_rrf_r2 analyze=0
+[2026-12-22_09:04:54] BEGIN d0010_c1_dup_cstar_r2
+[09:05:00] max GPU memory used on wafl500-509: 32 MiB
+[09:06:02] max GPU memory used on wafl500-509: 32 MiB
+[09:07:04] max GPU memory used on wafl500-509: 32 MiB
+[09:07:04] d0010_c1_dup_cstar_r2 confound=none
+[09:09:30] d0010_c1_dup_cstar_r2 deployed
+[09:09:33] d0010_c1_dup_cstar_r2 cool: max 51C after 0s
+[09:22:20] d0010_c1_dup_cstar_r2 start=0 inner=0
+[09:22:22] d0010_c1_dup_cstar_r2 analyze=0
+[2026-12-22_09:22:22] BEGIN d0010_c1_dup_p_rrf_r3
+[09:22:27] max GPU memory used on wafl500-509: 32 MiB
+[09:23:29] max GPU memory used on wafl500-509: 32 MiB
+[09:24:31] max GPU memory used on wafl500-509: 32 MiB
+[09:24:31] d0010_c1_dup_p_rrf_r3 confound=none
+[09:26:51] d0010_c1_dup_p_rrf_r3 deployed
+[09:26:53] d0010_c1_dup_p_rrf_r3 cool: max 51C after 0s
+[09:59:48] d0010_c1_dup_p_rrf_r3 start=2 inner=2
+[10:01:19] d0010_c1_dup_p_rrf_r3 resume start=0 inner=0
+[10:01:21] d0010_c1_dup_p_rrf_r3 analyze=0
+[2026-12-22_10:01:21] BEGIN d0010_c1_dup_cstar_r3
+[10:01:26] max GPU memory used on wafl500-509: 32 MiB
+[10:02:29] max GPU memory used on wafl500-509: 32 MiB
+[10:03:31] max GPU memory used on wafl500-509: 32 MiB
+[10:03:31] d0010_c1_dup_cstar_r3 confound=none
+[10:05:49] d0010_c1_dup_cstar_r3 deployed
+[10:05:52] d0010_c1_dup_cstar_r3 cool: max 53C after 0s
+[10:18:39] d0010_c1_dup_cstar_r3 start=2 inner=2
+[10:20:08] d0010_c1_dup_cstar_r3 resume start=0 inner=0
+[10:20:09] d0010_c1_dup_cstar_r3 analyze=0
+[2026-12-22_10:20:12] ALL DONE

@@ -1,0 +1,10 @@
+[2026-12-22_07:22:13] BEGIN d0010_c1_dup_smoke_p
+[07:22:21] max GPU memory used on wafl500-509: 32 MiB
+[07:23:23] max GPU memory used on wafl500-509: 32 MiB
+[07:24:25] max GPU memory used on wafl500-509: 32 MiB
+[07:24:25] d0010_c1_dup_smoke_p confound=none
+[07:26:48] d0010_c1_dup_smoke_p deployed
+[07:26:51] d0010_c1_dup_smoke_p cool: max 56C after 0s
+[07:30:34] d0010_c1_dup_smoke_p start=0 inner=0
+[07:30:36] d0010_c1_dup_smoke_p analyze=0
+[2026-12-22_07:30:39] ALL DONE

@@ -1,0 +1,73 @@
+{
+ "all": {
+  "n": 1744,
+  "n_unlabeled": 1744,
+  "failure_rate": 0.0,
+  "selection": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "mean_selected_sources": 0.0,
+   "mean_relevant_sources": 0.0,
+   "mean_shards_queried": 0.0,
+   "query_reduction_vs_all": 1.0
+  },
+  "label_consistency": null,
+  "accuracy": null,
+  "latency": {
+   "embed_s": {
+    "p50": 3.41300037689507e-05,
+    "p95": 4.87018798594363e-05,
+    "n": 1744
+   },
+   "probe_s": {
+    "p50": 0.04821699598687701,
+    "p95": 0.09543633547000353,
+    "n": 1744
+   },
+   "route_s": {
+    "p50": 0.009256423509214073,
+    "p95": 0.009878636212670244,
+    "n": 1744
+   },
+   "generate_s": {
+    "p50": 22.90191507099371,
+    "p95": 82.54215618904418,
+    "n": 1744
+   },
+   "e2e_s": {
+    "p50": 23.05047739947622,
+    "p95": 82.60084551204928,
+    "n": 1744
+   }
+  },
+  "mean_bytes_received": 2616.6869266055046,
+  "mean_snippets_exposed": 0.0,
+  "exposure": {
+   "mean_docs_exposed": 9.845183486238533,
+   "mean_query_recipients": 24.0
+  },
+  "gold_doc_retrieval": null
+ },
+ "test": {
+  "n": 0,
+  "n_unlabeled": 0,
+  "failure_rate": 0.0,
+  "selection": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "mean_selected_sources": 0.0,
+   "mean_relevant_sources": 0.0,
+   "mean_shards_queried": 0.0,
+   "query_reduction_vs_all": 1.0
+  },
+  "label_consistency": null,
+  "accuracy": null,
+  "latency": {},
+  "mean_bytes_received": 0.0,
+  "mean_snippets_exposed": 0.0,
+  "exposure": null,
+  "gold_doc_retrieval": null
+ }
+}

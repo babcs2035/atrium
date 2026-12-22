@@ -94,6 +94,29 @@ d0010 C1 の「EnronQA の中で一般性を点検する」のうち，主評価
 4. 「複数の持ち主にまたがる情報の統合ではない（根拠の重複である）」を全ての報告に明記する．
 5. 限界を書く：HD は受信箱あたり最大 20 問で全 2,722 問ではない（大きい受信箱の問の一部だけ），HD の問は「ほぼ同じメール」の定義（語の集合の Jaccard ≥ 0.9）に依る，P-bm25 腕と oracle は流していない，V2 はオフラインの当てはめ（運用ルール 11），H3 との比較は質問集合と採点の時点が違う（G-DRIFT），受信箱の性質との交絡（因果は言わない）．
 
+### 実行記録（phase 2．rc-executor．数値のみ．評価は phase 3）
+
+- **commit の順（事前登録）**：実機の前に `4d46afd`（選び方の実装・試験）と `acde809`（`dup_questions_summary.json`・`dup_holders.json`）を commit して push した．その後に実機を流した．
+- **HD の作成**：`atrium data enronqa dup-evidence`（gpu4 の CPU．10 分未満）で質問・gold を作り，クエリ埋め込み（`dup-evidence-queries`）は wafl500 の GPU（使用前 32 MiB・他の研究者のプロセス無し）で arctic（hf-cache を読み取り専用で mount，現在の src を mount した atrium-full の container）で作った（1,744 × 768 の fp32）．制御点の `<data_dir>/enronqa/` と gpu4 の `artifacts/enronqa/` に追加だけで置いた（md5 一致）．既存のファイルは変えていない．
+- **ゲート**：G-T `mise run check` ＝ pytest 1,399 passed，ruff・format・mypy 通過（1 回目は他の処理と並行で `test_failure_run` が 1 回落ちたが，単独で再実行して通り，全体も再実行して通った）．G-DSET ＝ S_dup 2,250 通で EQ0 と一致（Jaccard 1.0）．G-HD-N ＝ S_dup の test の質問 2,722 問，HD 1,744 問・141 受信箱（20 問の受信箱 45）．G-DISJ ＝ 既存の 22,752 問と qid・正解の path の重なり 0．G-HOLD ＝ |D(q)| ≥ 1（1：1,477・2：160・3 以上：107．同じ受信箱の写しがある問 182）．G0 ＝ P の候補の受信箱・文脈の一致 1.0，C* の上位 5 通の一致 1.0．G3 ＝ 全 6 実行で失敗 0．G-QID ＝ 再開で追記された行（P r1・r3，C* r3 に 1 行ずつ）を qid ごとの最後の行にして 1,744 問．G-DRIFT（記述）＝ H3 の P-rrf r1 の無作為 200 問の最終回答の判定の一致率 0.97（194/200．E3 の誤 → 今回の正 4・E3 の正 → 今回の誤 2）．
+- **deploy（運用ルール 22）**：整理後の最初の実験なので，実機の前に `mise run deploy` を既定の構成で最後まで流し，30 台のヘルスチェック通過を確かめた（`predeploy.log`．約 3 分）．その後 smoke（`d0010_c1_dup_smoke_p`．`E3_LIMIT=1`＝141 問・失敗 0）で dup_evidence の経路を確かめてから本番を流した．
+- **実機**：`scripts/d0010/e3_chain.sh`（腕は `e3_config.py p_rrf`・`rb`，`--split dup_evidence`）で P r1 → C* r1 → P r2 → C* r2 → P r3 → C* r3．各 1,744 問．所要（start の開始〜終了）：P 約 32〜33 分，C* 約 12 分．全体 07:30〜10:20（約 2 時間 50 分）．P r1・P r3・C* r3 は 1 回目の start が失敗した問を残し（inner=2），同じ run_id で 1 回流し直して完走（各 1 行の追記）．config.yaml は各腕の後に戻した．専門家 `192.168.13.100`・`.14.100` の load は実験の前後で 0.0〜0.6，`runner` は 0 台で，停止はしていない（運用ルール 21）．GPU：各腕の前に他の研究者の使用 0（32 MiB），温度 ≤ 53 度で開始，実行中の最高温度 80〜81 度（熱の減速の記録の行：P r2 に 1・C* r1 に 6・r2 に 13・r3 に 4 行．実行は無効にしない）．
+- **後処理**（wafl500〜509．gpu4・wafl-ctrl5 の GPU は不使用）：ce_features（P 3 回）→ qwen3:8b の判定（P の最終回答と全候補・C* の最終回答・G-DRIFT の 200 問）→ 棄権の判定（CRAG 式）→ 検証（gemma4-12b-it-qat．P 3 回・各 5,232 候補・失敗 0）→ V2・R3′ の派生（`c1_dup_evidence.py derive`）→ `aggregate`．scripts：`c1_dup_post.sh`・`c1_dup_evidence.py`．
+
+**主な数値（記述．判定は phase 3）**
+- 持ち主の特定（P-rrf．3 回とも同じ）：hit@3_any 0.9214，hit@3_label 0.8050（H3 は 0.9407）．|D(q)| 別の hit@3_any は 1：0.9262・2：0.8750・3 以上：0.9252，hit@3_label は 1：0.8389・2：0.6937・3 以上：0.5047．候補に入った根拠の持ち主の数 0・1・2・3 の割合は 0.0786・0.1818・0.6732・0.0665．
+- V2 が選んだ候補の区分（割合・正答率）：bank 0.4516・0.8853，他の持ち主 0.3498・0.8350，それ以外 0.1986・0.5332．
+- 根拠の取得：P の全候補の文脈に E(q) の要素が入る割合 0.8790，選んだ候補の文脈 0.7676．C* の上位 5 通に入る割合 0.8549（入った数 0・1・2 以上：0.1451・0.0734・0.7815）．
+- 正答率（1,744 問）：P（V2）0.7978，C* 0.7896，差 +0.0082，区間 1（2 段）［−0.0105, +0.0268］，区間 2（解析的．df が上限を超えたので Z_975 に置換）［−0.0104, +0.0269］，3 回の多数決の McNemar b/c = 145/131・p = 0.4340．R3′ − C* ＝ −0.0231［−0.0426, −0.0032］．
+- 併記：CRAG 式の得点（λ = 1）P 0.6059・C* 0.5917，差 +0.0141［−0.0224, +0.0503］．露出 E_any：P 0.1940（重複なしの文書 約 14,315 通 ÷ 73,772．HD の問が触れる受信箱に限る），委託先へ渡る割合 0.1289，中央は構成上 1．
+- H3 との比べる値（HD と同じ受信箱に絞った H3 は 2,563 問．P − C* −0.0153，hit@3_label 0.9403）：HD − H3 の P − C* の差の差 +0.0236（問の単位［−0.0007, +0.0478］・受信箱の単位［−0.0019, +0.0488］．どちらも 0 を含む），hit@3_label の差 −0.1353（問の単位［−0.1565, −0.1141］・受信箱の単位［−0.1615, −0.1093］．どちらも 0 を含まない）．
+
+**偏差・異常（実行上）**
+1. 後処理の scorer の container が起動しなかった：wafl500〜509 の古い image の `atrium-scorer` が，最後に deploy された config.yaml の `question_split: dup_evidence` を読めず終了（Literal に無い）．各機の `~/workspace/ktakahashi/atrium/config.yaml`（deploy が書く配布物）の該当行だけを `test` に替え（`config.yaml.c1dup_bak` に元を残した），再起動して通った．次の deploy で上書きされる．image を更新する案（全機で約 6.5 GB の pull）は採らなかった．
+2. wafl500 の home 直下に誤って `ktakahashi_tmp/`（src の複製）を作ったので，作った直後に自分で削除した（運用ルール 15 の「規則に反して作ったディレクトリは削除してよい」）．他のファイル・ディレクトリには触れていない．
+3. クエリ埋め込みは運用ルールの通り wafl500 の GPU だが，`atrium data enronqa dup-evidence-queries` の実行のために，現在の src を container に mount した（image が古く新しい step が無いため）．出力の形・順序は既存の `holdout4-queries` と同じ関数．
+4. 事前登録の「E_any（P）」は HD の問が触れる受信箱に限った実行の値で，H3 の 0.359 とは母集団が違う（記述のみ）．
+
 ## Iteration 59: 受信箱の大きさ別に，正答率と持ち主の特定の差を記述する
 
 **位置づけ**：Iteration 58 の評価（backlog B171 [auto-decided]）が d0010 F2 を閉じ，levers の d0010 節の順 13 `d0010.C1_enronqa_internal` の値 `inbox_size` を次に決めた．d0010 C1 の 1.（受信箱の大きさ別．メール数の 4 分位）に当たる，既存の results の再集計（運用ルール 13）で，**判定の無い記述**である．単一レバー原則により値 `inbox_size` だけを扱い，値 `duplicated_evidence`（C1 の 3.）は次の Iteration に回す（B171 (4) (iv)）．d0010 C1 節と §G.1 の表，config の note に着手を書いた（運用ルール 16）．設計の自動の決定は backlog B172 [auto-decided]．この節が事前登録である．rc-executor は，集計の結果を開く前に，`results/d0010_c1_inbox_size/inbox_quartiles.json`（下の境界と受信箱の割り当て）と集計のスクリプトをこの節と同じ commit に入れて push する．
