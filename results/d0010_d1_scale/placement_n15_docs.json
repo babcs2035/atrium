@@ -1,0 +1,7 @@
+{
+ "n_nodes": 15,
+ "inboxes_per_node": 10,
+ "docs_per_node_min": 4814,
+ "docs_per_node_max": 5659,
+ "max_over_min": 1.1755297050270046
+}

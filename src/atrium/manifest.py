@@ -158,6 +158,32 @@ def plan_placement(
     return Placement(dataset=manifest.dataset, nodes=nodes)
 
 
+def select_logical_hosts(
+    hosts: Sequence[str], gpu_hosts: Sequence[str], logical_devices: int
+) -> list[str]:
+    """専門家のホストを logical_devices 台に絞る（d0010 D1．GPU と CPU の比と config.yaml の順を保つ）．
+
+    GPU のホストの数は round(L × GPU の数 ÷ 全体の数)，CPU のホストの数は残り．各群の中で config の順に等間隔
+    （群の i 番目 ＝ 並びの ⌊i × 群の大きさ ÷ 選ぶ数⌋ 番目）に選ぶ．GPU 1 台に CPU 2 台という委託の形を 30 台と同じに
+    保つための規則である．logical_devices が全体の数を超える値は，1 台に複数のノードを置く実装が要るので拒む．
+    """
+    if logical_devices > len(hosts):
+        raise ValueError(
+            f"cluster.logical_devices={logical_devices} exceeds the {len(hosts)} expert hosts "
+            "(running several nodes on one host is not implemented)"
+        )
+    gpus = [h for h in hosts if h in set(gpu_hosts)]
+    cpus = [h for h in hosts if h not in set(gpu_hosts)]
+    n_gpu = int(logical_devices * len(gpus) / len(hosts) + 0.5)
+    n_cpu = logical_devices - n_gpu
+
+    def evenly(group: Sequence[str], k: int) -> list[str]:
+        return [group[i * len(group) // k] for i in range(k)] if k > 0 else []
+
+    chosen = set(evenly(gpus, n_gpu)) | set(evenly(cpus, n_cpu))
+    return [h for h in hosts if h in chosen]
+
+
 def plan_placement_balanced(
     manifest: Manifest,
     hosts: Sequence[str],

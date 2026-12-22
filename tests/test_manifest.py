@@ -13,6 +13,7 @@ from atrium.manifest import (
     group_files_into_shards,
     plan_placement,
     plan_placement_balanced,
+    select_logical_hosts,
 )
 
 
@@ -95,3 +96,55 @@ def test_balanced_placement_gives_every_host_the_same_number_and_pairs_cpus_with
         s.shard_id for s in shards
     )
     assert placement.delegate_of == {"c1": "g1", "c2": "g1", "c3": "g2", "c4": "g2"}
+
+
+def _thirty_hosts() -> tuple[list[str], list[str]]:
+    """config.yaml と同じ並び（13.x の CPU 10 台，14.x の CPU 10 台，15.x の GPU 10 台）の 30 台．"""
+    hosts = [f"192.168.{s}.10{n}" for s in (13, 14, 15) for n in range(10)]
+    return hosts, [h for h in hosts if h.startswith("192.168.15.")]
+
+
+def test_select_logical_hosts_keeps_the_gpu_cpu_ratio_and_picks_evenly() -> None:
+    hosts, gpus = _thirty_hosts()
+    chosen = select_logical_hosts(hosts, gpus, 15)
+    assert chosen == [f"192.168.{s}.10{n}" for s in (13, 14, 15) for n in (0, 2, 4, 6, 8)]
+    assert sum(h in gpus for h in chosen) == 5
+
+
+def test_select_logical_hosts_returns_all_hosts_when_equal_to_the_number_of_hosts() -> None:
+    hosts, gpus = _thirty_hosts()
+    assert select_logical_hosts(hosts, gpus, 30) == hosts
+
+
+def test_select_logical_hosts_rejects_more_devices_than_hosts() -> None:
+    hosts, gpus = _thirty_hosts()
+    with pytest.raises(ValueError, match="exceeds"):
+        select_logical_hosts(hosts, gpus, 60)
+
+
+def test_balanced_placement_on_15_logical_devices_gives_ten_inboxes_per_host() -> None:
+    hosts, gpus = _thirty_hosts()
+    shards = [
+        ShardSpec(
+            shard_id=f"s{i}",
+            source=f"s{i}",
+            kind="faiss",
+            files=[],
+            n_docs=10 + i % 7,
+            dim=2,
+            encoder="e",
+            centroid=[0.0, 0.0],
+            description="",
+        )
+        for i in range(150)
+    ]
+    manifest = Manifest(dataset="enronqa", sources=[s.source for s in shards], shards=shards)
+    chosen = select_logical_hosts(hosts, gpus, 15)
+    placement = plan_placement_balanced(manifest, chosen, 8100, seed=12, gpu_hosts=gpus)
+    assert [len(n.shard_ids) for n in placement.nodes] == [10] * 15
+    assert sorted(s for n in placement.nodes for s in n.shard_ids) == sorted(
+        s.shard_id for s in shards
+    )
+    delegates = list(placement.delegate_of.values())
+    assert len(placement.delegate_of) == 10
+    assert all(delegates.count(g) == 2 for g in set(delegates)) and len(set(delegates)) == 5

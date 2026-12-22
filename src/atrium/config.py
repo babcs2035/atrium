@@ -446,6 +446,9 @@ class ClusterConfig(_Strict):
     # true のノードは atrium-node-embed のイメージで動き（その場の埋め込みに CPU 版の torch を使う），質問者とノードの hf-cache に
     # 埋め込みモデルを配る．false（既定）は従来どおり（管理 API は experiment.churn のときの availability だけ）
     node_admin: bool = False
+    # d0010 D1：専門家のデバイスの数を logical_devices 台に絞る（EnronQA の配置だけ．atrium plan が experts から等間隔に選ぶ）．
+    # None（既定）は experts の全台．要約は summary_n{L}/ を読む．experts の数を超える値は今は plan が拒む
+    logical_devices: int | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def _check_directories_are_absolute(self) -> ClusterConfig:

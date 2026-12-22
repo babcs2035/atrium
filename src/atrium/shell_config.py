@@ -58,6 +58,12 @@ def shell_variables(raw: dict[str, Any]) -> dict[str, str]:
         "REQUESTER_LLM": cluster["requester_llm"]["host"] if cluster.get("requester_llm") else "",
         "EXPERTS": _hosts(cluster["experts"]),
         "GPU_WORKERS": _hosts(cluster.get("gpu_workers", [])),
+        # d0010 D1：質問者へ配る要約のディレクトリ名（routing.summary.summary_dirname と同じ規則．logical_devices が数なら summary_n<L>）
+        "SUMMARY_DIRNAME": (
+            "summary"
+            if cluster.get("logical_devices") is None
+            else f"summary_n{cluster['logical_devices']}"
+        ),
         # p0007 I5〜I7：true なら専門家を atrium-full で動かし，埋め込みモデルを配る（空なら従来どおり）
         "NODE_ADMIN": "1" if cluster.get("node_admin", False) else "",
         # d0010 A3 query_sampling：EnronQA のクエリ埋め込みを質問者の CPU でその場で計算する（質問者へ埋め込みモデルとメールの本文を配る）

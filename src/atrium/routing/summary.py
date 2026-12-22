@@ -38,6 +38,13 @@ from atrium.routing import RoutingQuery, SourceProfile
 from atrium.routing.advert import top_m
 
 SUMMARY_DIRNAME = "summary"
+
+
+def summary_dirname(logical_devices: int | None) -> str:
+    """要約の置き場所の名前．cluster.logical_devices が数なら配置が違うので別のディレクトリ（summary_n15 など）を読む．"""
+    return SUMMARY_DIRNAME if logical_devices is None else f"{SUMMARY_DIRNAME}_n{logical_devices}"
+
+
 META_FILE = "meta.json"
 VOCAB_FILE = "vocab.json"
 WEIGHTS_FILE = "weights.npz"

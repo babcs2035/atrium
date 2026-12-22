@@ -207,7 +207,7 @@ deploy_requester() {
   # 質問者が使うものだけを送る（シャードの本文と埋め込みは送らない）
   # labels は routing=oracle（p0004）が，summary は routing=term_probe・hybrid_probe（p0006 P4．atrium build-summary）が使う
   # ce_table は retrieval.ce_scores=table（d0009 A3）が引く cross-encoder の得点の表
-  for item in benchmark manifest.json queries router qrels labels summary ce_table; do
+  for item in benchmark manifest.json queries router qrels labels "$SUMMARY_DIRNAME" ce_table; do
     if [ -e "$DS_DIR/$item" ]; then
       nrsync -aL --delete "$DS_DIR/$item" "$(ssh_dest "$host"):$REMOTE_DIR/data/$DATASET/"
     fi
@@ -276,7 +276,7 @@ deploy_extra_requester() {
   local host=$1 used_pct
   ensure_tunnel "$host"
   nssh "$host" "mkdir -p $REMOTE_DIR/data/$DATASET $REMOTE_DIR/results $REMOTE_DIR/hf-cache"
-  for item in benchmark manifest.json queries router qrels labels summary ce_table; do
+  for item in benchmark manifest.json queries router qrels labels "$SUMMARY_DIRNAME" ce_table; do
     if [ -e "$DS_DIR/$item" ]; then
       nrsync -aL --delete "$DS_DIR/$item" "$(ssh_dest "$host"):$REMOTE_DIR/data/$DATASET/"
     fi

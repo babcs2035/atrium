@@ -1,0 +1,257 @@
+{
+ "dataset": "enronqa",
+ "nodes": [
+  {
+   "host": "192.168.13.100",
+   "url": "http://192.168.13.100:8100",
+   "shard_ids": [
+    "brawner-s",
+    "dasovich-j",
+    "linder-e",
+    "merriss-s",
+    "meyers-a",
+    "phanis-s",
+    "quenet-j",
+    "slinger-r",
+    "solberg-g",
+    "south-s"
+   ]
+  },
+  {
+   "host": "192.168.13.102",
+   "url": "http://192.168.13.102:8100",
+   "shard_ids": [
+    "dickson-s",
+    "dorland-c",
+    "griffith-j",
+    "harris-s",
+    "kaminski-v",
+    "maggi-m",
+    "reitmeyer-j",
+    "ring-a",
+    "rodrique-r",
+    "smith-m"
+   ]
+  },
+  {
+   "host": "192.168.13.104",
+   "url": "http://192.168.13.104:8100",
+   "shard_ids": [
+    "baughman-d",
+    "geaccone-t",
+    "panus-s",
+    "pereira-s",
+    "saibi-e",
+    "schwieger-j",
+    "shackleton-s",
+    "townsend-j",
+    "wolfe-j",
+    "ybarbo-p"
+   ]
+  },
+  {
+   "host": "192.168.13.106",
+   "url": "http://192.168.13.106:8100",
+   "shard_ids": [
+    "arnold-j",
+    "fischer-m",
+    "hayslett-r",
+    "lenhart-m",
+    "mckay-b",
+    "motley-m",
+    "pimenov-v",
+    "shively-h",
+    "taylor-m",
+    "zipper-a"
+   ]
+  },
+  {
+   "host": "192.168.13.108",
+   "url": "http://192.168.13.108:8100",
+   "shard_ids": [
+    "davis-d",
+    "delainey-d",
+    "derrick-j",
+    "gay-r",
+    "king-j",
+    "mann-k",
+    "mcconnell-m",
+    "mckay-j",
+    "ring-r",
+    "sanchez-m"
+   ]
+  },
+  {
+   "host": "192.168.14.100",
+   "url": "http://192.168.14.100:8100",
+   "shard_ids": [
+    "benson-r",
+    "ermis-f",
+    "fossum-d",
+    "guzman-m",
+    "hyatt-k",
+    "jones-t",
+    "keiser-k",
+    "rapp-b",
+    "scholtes-d",
+    "white-s"
+   ]
+  },
+  {
+   "host": "192.168.14.102",
+   "url": "http://192.168.14.102:8100",
+   "shard_ids": [
+    "corman-s",
+    "gang-l",
+    "hendrickson-s",
+    "hodge-j",
+    "holst-k",
+    "kean-s",
+    "lokay-m",
+    "lokey-t",
+    "love-p",
+    "mccarty-d"
+   ]
+  },
+  {
+   "host": "192.168.14.104",
+   "url": "http://192.168.14.104:8100",
+   "shard_ids": [
+    "beck-s",
+    "dean-c",
+    "donoho-l",
+    "hain-m",
+    "hyvl-d",
+    "parks-j",
+    "shankman-j",
+    "swerzbin-m",
+    "whitt-m",
+    "williams-j"
+   ]
+  },
+  {
+   "host": "192.168.14.106",
+   "url": "http://192.168.14.106:8100",
+   "shard_ids": [
+    "allen-p",
+    "arora-h",
+    "bass-e",
+    "cash-m",
+    "grigsby-m",
+    "lewis-a",
+    "quigley-d",
+    "sanders-r",
+    "staab-t",
+    "weldon-c"
+   ]
+  },
+  {
+   "host": "192.168.14.108",
+   "url": "http://192.168.14.108:8100",
+   "shard_ids": [
+    "crandell-s",
+    "hernandez-j",
+    "kuykendall-t",
+    "may-l",
+    "mclaughlin-e",
+    "nemec-g",
+    "sager-e",
+    "stclair-c",
+    "whalley-g",
+    "williams-w3"
+   ]
+  },
+  {
+   "host": "192.168.15.100",
+   "url": "http://192.168.15.100:8100",
+   "shard_ids": [
+    "carson-m",
+    "haedicke-m",
+    "kitchen-l",
+    "lavorato-j",
+    "martin-t",
+    "neal-s",
+    "platter-p",
+    "stepenovitch-j",
+    "stokley-c",
+    "whalley-l"
+   ]
+  },
+  {
+   "host": "192.168.15.102",
+   "url": "http://192.168.15.102:8100",
+   "shard_ids": [
+    "badeer-r",
+    "blair-l",
+    "forney-j",
+    "lay-k",
+    "perlingiere-d",
+    "presto-k",
+    "ruscitti-k",
+    "schoolcraft-d",
+    "skilling-j",
+    "storey-g"
+   ]
+  },
+  {
+   "host": "192.168.15.104",
+   "url": "http://192.168.15.104:8100",
+   "shard_ids": [
+    "campbell-l",
+    "causholli-m",
+    "cuilla-m",
+    "gilbertsmith-d",
+    "giron-d",
+    "horton-s",
+    "scott-s",
+    "sturm-f",
+    "symes-k",
+    "thomas-p"
+   ]
+  },
+  {
+   "host": "192.168.15.106",
+   "url": "http://192.168.15.106:8100",
+   "shard_ids": [
+    "buy-r",
+    "donohoe-t",
+    "germany-c",
+    "keavey-p",
+    "mims-thurston-p",
+    "richey-c",
+    "rogers-b",
+    "salisbury-h",
+    "semperger-c",
+    "steffes-j"
+   ]
+  },
+  {
+   "host": "192.168.15.108",
+   "url": "http://192.168.15.108:8100",
+   "shard_ids": [
+    "bailey-s",
+    "farmer-d",
+    "heard-m",
+    "lucci-p",
+    "shapiro-r",
+    "tholt-j",
+    "tycholiz-b",
+    "ward-k",
+    "watson-k",
+    "zufferli-j"
+   ]
+  }
+ ],
+ "delegate_of": {
+  "192.168.13.100": "192.168.15.100",
+  "192.168.13.102": "192.168.15.100",
+  "192.168.13.104": "192.168.15.102",
+  "192.168.13.106": "192.168.15.102",
+  "192.168.13.108": "192.168.15.104",
+  "192.168.14.100": "192.168.15.104",
+  "192.168.14.102": "192.168.15.106",
+  "192.168.14.104": "192.168.15.106",
+  "192.168.14.106": "192.168.15.108",
+  "192.168.14.108": "192.168.15.108"
+ }
+}

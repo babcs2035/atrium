@@ -50,3 +50,11 @@ def test_ssh_users_resolve_like_config(cfg: AtriumConfig) -> None:
 def test_shell_scripts_do_not_use_a_generated_env_file() -> None:
     scripts = [*REPO_ROOT.glob("scripts/*/*.sh"), REPO_ROOT / "mise.toml"]
     assert [p.name for p in scripts if "cluster.env" in p.read_text("utf-8")] == []
+
+
+def test_summary_dirname_follows_logical_devices(cfg: AtriumConfig) -> None:
+    from atrium.routing.summary import summary_dirname
+
+    assert _run_script()["SUMMARY_DIRNAME"] == summary_dirname(cfg.cluster.logical_devices)
+    assert summary_dirname(None) == "summary"
+    assert summary_dirname(15) == "summary_n15"

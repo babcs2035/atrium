@@ -213,7 +213,7 @@ def make_router(cfg: AtriumConfig, router_dir: Path, labels_path: Path | None = 
             cfg.routing.probe_d[dataset],
         )
     if name in ("term_probe", "hybrid_probe"):
-        from atrium.routing.summary import SUMMARY_DIRNAME, SummaryProbeRouter, load_summary
+        from atrium.routing.summary import SummaryProbeRouter, load_summary, summary_dirname
 
         depth = cfg.routing.term_probe_d if name == "term_probe" else cfg.routing.hybrid_probe_d
         if dataset != "enronqa" or dataset not in cfg.routing.top_m or dataset not in depth:
@@ -225,12 +225,12 @@ def make_router(cfg: AtriumConfig, router_dir: Path, labels_path: Path | None = 
             "term" if name == "term_probe" else "hybrid",
             cfg.answer.owner_m if owner else cfg.routing.top_m[dataset],
             depth[dataset],
-            load_summary(router_dir.parent / SUMMARY_DIRNAME),
+            load_summary(router_dir.parent / summary_dirname(cfg.cluster.logical_devices)),
             cfg.data.require_enronqa().encoder,
             cfg.routing.summary_weight,
         )
     if name == "bm25_probe":
-        from atrium.routing.summary import SUMMARY_DIRNAME, Bm25ProbeRouter, load_summary
+        from atrium.routing.summary import Bm25ProbeRouter, load_summary, summary_dirname
 
         if (
             dataset != "enronqa"
@@ -241,7 +241,7 @@ def make_router(cfg: AtriumConfig, router_dir: Path, labels_path: Path | None = 
                 f"routing={name} requires dataset=enronqa and routing.top_m.{dataset}, "
                 f"routing.bm25_probe_d.{dataset}"
             )
-        summary_dir = router_dir.parent / SUMMARY_DIRNAME
+        summary_dir = router_dir.parent / summary_dirname(cfg.cluster.logical_devices)
         ranker = None
         if cfg.routing.owner_score == "learned":
             from atrium.owner_score import load_ranker

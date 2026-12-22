@@ -76,6 +76,7 @@ from atrium.manifest import (
     plan_placement,
     plan_placement_balanced,
     read_manifest,
+    select_logical_hosts,
     write_json_model,
 )
 from atrium.paths import dataset_paths
@@ -135,9 +136,12 @@ def cmd_plan(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     manifest = read_manifest(Path(args.manifest))
     scheme = url_scheme(cfg)
     if manifest.dataset == "enronqa":
+        hosts = cfg.cluster.expert_hosts()
+        if cfg.cluster.logical_devices is not None:
+            hosts = select_logical_hosts(hosts, args.gpu_hosts, cfg.cluster.logical_devices)
         placement = plan_placement_balanced(
             manifest,
-            cfg.cluster.expert_hosts(),
+            hosts,
             cfg.cluster.node_port,
             cfg.experiment.seed,
             args.gpu_hosts,
