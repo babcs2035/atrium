@@ -1,0 +1,18 @@
+{
+ "seed": 63,
+ "method": "random.Random(63).choice of [AB,BA,AB] and [BA,AB,BA] (A=n30, B=n150). Within one N: r30, p30, p1",
+ "order": {
+  "r1": [
+   "n150",
+   "n30"
+  ],
+  "r2": [
+   "n30",
+   "n150"
+  ],
+  "r3": [
+   "n150",
+   "n30"
+  ]
+ }
+}

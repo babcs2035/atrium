@@ -218,6 +218,7 @@ def plan_placement_balanced(
     gpu_hosts: Sequence[str],
     scheme: str = "http",
     slots: int = 1,
+    slot_placement: Literal["slot_lpt", "host_split"] = "slot_lpt",
 ) -> Placement:
     """シャードを全ホストに同じ数ずつ，文書数がおおよそ均等になるよう配る（EnronQA の 150 受信箱．p0004 §8.1）．
 
@@ -227,11 +228,22 @@ def plan_placement_balanced(
     GPU の無いホストは，config.yaml の順に GPU のホストへ同じ数ずつ対応づける（B4 の委託先）．
     slots（d0010 D1 devices_60）：1 台のホストに置くノードのプロセスの数 k．スロットは「ホスト 1 の j ＝ 0, 1, …，ホスト 2 の
     j ＝ 0, 1, …」の順に並べ，j 番目の URL のポートは port + j．slots ＝ 1 なら従来と同じ配置になる．
+    slot_placement（d0010 D1 devices_150）：slot_lpt は上の規則（既定）．host_split は，まず slots ＝ 1 の配置でホストごとの
+    受信箱を決め（ホストごとの受信箱・文書数・委託の群が台数に依らない），各ホストの受信箱をそのホストの slots 個のスロットへ
+    文書数の多い順に LPT で配る（同点は j の小さい方）．slots ＝ 1 では slot_lpt と同じ配置になる．
     """
     if not hosts:
         raise ValueError("no expert hosts are configured")
     if slots < 1:
         raise ValueError(f"slots must be at least 1 (got {slots})")
+    if slot_placement == "host_split" and slots > 1:
+        return _split_hosts_into_slots(
+            plan_placement_balanced(manifest, hosts, port, seed, gpu_hosts, scheme, 1),
+            manifest,
+            port,
+            scheme,
+            slots,
+        )
     slot_list = [(h, j) for h in hosts for j in range(slots)]
     rng = np.random.default_rng(seed)
     shuffled = [manifest.shards[int(i)] for i in rng.permutation(len(manifest.shards))]
@@ -272,6 +284,29 @@ def plan_placement_balanced(
         if assigned[(h, j)]
     ]
     return Placement(dataset=manifest.dataset, nodes=nodes, delegate_of=delegate_of)
+
+
+def _split_hosts_into_slots(
+    per_host: Placement, manifest: Manifest, port: int, scheme: str, slots: int
+) -> Placement:
+    """slots ＝ 1 の配置の各ホストの受信箱を，そのホストの slots 個のスロットへ文書数の多い順に LPT で配る（host_split）．"""
+    n_docs = {s.shard_id: s.n_docs for s in manifest.shards}
+    nodes: list[NodeAssignment] = []
+    for node in per_host.nodes:
+        per_slot: list[list[str]] = [[] for _ in range(slots)]
+        load = [0] * slots
+        for shard_id in sorted(node.shard_ids, key=lambda sid: (-n_docs[sid], sid)):
+            j = min(range(slots), key=lambda i: (load[i], i))
+            per_slot[j].append(shard_id)
+            load[j] += n_docs[shard_id]
+        nodes.extend(
+            NodeAssignment(
+                host=node.host, url=f"{scheme}://{node.host}:{port + j}", shard_ids=sorted(ids)
+            )
+            for j, ids in enumerate(per_slot)
+            if ids
+        )
+    return Placement(dataset=per_host.dataset, nodes=nodes, delegate_of=per_host.delegate_of)
 
 
 def read_manifest(path: Path) -> Manifest:

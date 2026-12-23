@@ -10,10 +10,10 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
 STAGE=${1:?usage: d1_post.sh ce|judge|verify|abstain}
 HOSTS=scripts/d0009/b3ic_hosts.sh
-# D1_P_NS（既定 "30 15"．Iteration 62 は "30 60"）・D1_PREFIX（既定 d0010_d1．Iteration 62 は d0010_d1e）
+# D1_P_NS（既定 "30 15"．Iteration 62 は "30 60"，Iteration 63 は "30 150"）・D1_PREFIX（既定 d0010_d1．Iteration 62 は d0010_d1e）
 D1_P_NS=${D1_P_NS:-30 15}
 D1_PREFIX=${D1_PREFIX:-d0010_d1}
-D1_OUT=${D1_OUT:-results/d0010_d1_scale} # 棄権の判定の置き場所（Iteration 62 は results/d0010_d1_scale60）
+D1_OUT=${D1_OUT:-results/d0010_d1_scale} # 棄権の判定の置き場所（Iteration 62 は results/d0010_d1_scale60，Iteration 63 は results/d0010_d1_scale150）
 P_RUNS=()
 for k in ${D1_P_ROUNDS:-1}; do for n in $D1_P_NS; do P_RUNS+=("${D1_PREFIX}_n${n}_p30_r${k}"); done; done
 RETRY_WAIT_S=60

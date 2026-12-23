@@ -1,10 +1,11 @@
-"""d0010 D1（Iteration 61・62）：H4 の質問に，build-summary と同じ関数（summary_build の bm25_probe の選択）を N ∈ {30, 15, 60} の配置に当てたオフラインの選択を書く．
+"""d0010 D1（Iteration 61・62・63）：H4 の質問に，build-summary と同じ関数（summary_build の bm25_probe の選択）を N ∈ {30, 15, 60, 150} の配置に当てたオフラインの選択を書く．
 
 使い方（制御点のコンテナ．build_summary.sh と同じ mount．CPU のみ）:
     python /scripts/d0010/d1_offline_h4.py --data-dir /data --work-dir /frontier --out-dir /results/d0010_d1_offline \
         --placement n30=/results/d0010_d1_scale/placement_n30.json --placement n15=/results/d0010_d1_scale/placement_n15.json
 Iteration 62 は --placement n30=... --placement n60=... で流し，出力先は results/d0010_d1_offline60/．
-出力：selection_n{N}_D{D}.json（D ∈ {24, 12, 48, 60}．質問 ID → 選んだ受信箱 3 個．D = 24 は実機の設定で G-OFF が使う）と，
+Iteration 63 は n30=... と n150=... で流し，出力先は results/d0010_d1_offline150/（D は DEPTHS_BY_LABEL の n30・n150 の値）．
+出力：selection_n{N}_D{D}.json（D ∈ DEPTHS（Iteration 63 の n30・n150 は DEPTHS_BY_LABEL）．質問 ID → 選んだ受信箱 3 個．D = 24 は実機の設定で G-OFF が使う）と，
 offline_sensitivity.json（N × D の hit@3（持ち主が選んだ 3 受信箱に入る割合）・probe の宛先のデバイスの数 min(D, N)・probe の受信箱の数の平均）．
 選択の関数は summary_build.build と同じ（要約の重み・1 段目・bm25_fuse の重み）で，質問の分割だけ holdout4 にしている．
 """
@@ -45,6 +46,11 @@ DEPTHS = (
     48,
     60,
 )  # 先頭が実機の D（G-OFF が使う）．48・60 は Iteration 62（覆う受信箱を 30 台の D ＝ 24 に揃える値と全デバイス）
+# Iteration 63：30 台は D ＝ 12・24・30（全デバイス），150 台は D ＝ 12・24・48・120（覆う受信箱を 30 台の D ＝ 24 に揃える値）・150（全デバイス）
+DEPTHS_BY_LABEL: dict[str, tuple[int, ...]] = {
+    "n30": (24, 12, 30),
+    "n150": (24, 12, 48, 120, 150),
+}
 
 
 def main() -> None:
@@ -55,6 +61,11 @@ def main() -> None:
     parser.add_argument("--work-dir", required=True)
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--placement", action="append", required=True, help="n30=path の形")
+    parser.add_argument(
+        "--by-label",
+        action="store_true",
+        help="D を DEPTHS_BY_LABEL の値にする（Iteration 63．無ければ従来の DEPTHS）",
+    )
     args = parser.parse_args()
     cfg = load_config(Path(args.config))
     paths = dataset_paths(Path(args.data_dir), "enronqa")
@@ -77,7 +88,8 @@ def main() -> None:
         hybrid = zscore_rows(terms) + cfg.routing.summary_weight * zscore_rows(
             device_first_stage(data, SPLIT, "body")
         )
-        for depth in DEPTHS:
+        depths = DEPTHS_BY_LABEL.get(label, DEPTHS) if args.by_label else DEPTHS
+        for depth in depths:
             mask = top_devices(hybrid, depth, device_of_source)
             fused = zscore_masked(
                 data.second[SPLIT], mask
@@ -90,7 +102,7 @@ def main() -> None:
             (out_dir / f"selection_{label}_D{depth}.json").write_text(
                 json.dumps(selection, ensure_ascii=False), encoding="utf-8"
             )
-            if depth == DEPTHS[0]:
+            if depth == depths[0]:
                 np.savez_compressed(
                     out_dir / f"fused_{label}_D{depth}.npz",
                     qids=np.asarray(qset.qids),

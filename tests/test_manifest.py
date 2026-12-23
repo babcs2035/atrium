@@ -214,3 +214,51 @@ def test_slot_of_url_numbers_the_nodes_of_a_host_in_order() -> None:
     slots = placement.slot_of_url()
     assert slots[f"http://{hosts[3]}:8100"] == (hosts[3], 0)
     assert slots[f"http://{hosts[3]}:8101"] == (hosts[3], 1)
+
+
+def test_host_split_on_150_slots_gives_one_inbox_per_node_and_keeps_the_inboxes_of_each_host() -> (
+    None
+):
+    hosts, gpus = _thirty_hosts()
+    manifest = _enron_manifest()
+    per_host = plan_placement_balanced(manifest, hosts, 8100, seed=12, gpu_hosts=gpus)
+    split = plan_placement_balanced(
+        manifest, hosts, 8100, seed=12, gpu_hosts=gpus, slots=5, slot_placement="host_split"
+    )
+    assert len(split.nodes) == 150
+    assert [len(n.shard_ids) for n in split.nodes] == [1] * 150
+    assert len({n.url for n in split.nodes}) == 150
+    assert sorted(s for n in split.nodes for s in n.shard_ids) == sorted(
+        s.shard_id for s in manifest.shards
+    )
+    assert {n.url.rsplit(":", 1)[1] for n in split.nodes} == {
+        "8100",
+        "8101",
+        "8102",
+        "8103",
+        "8104",
+    }
+    for host_node in per_host.nodes:
+        split_ids = {s for n in split.nodes if n.host == host_node.host for s in n.shard_ids}
+        assert split_ids == set(host_node.shard_ids)
+    assert split.delegate_of == per_host.delegate_of
+
+
+def test_host_split_with_one_slot_equals_slot_lpt() -> None:
+    hosts, gpus = _thirty_hosts()
+    manifest = _enron_manifest()
+    lpt = plan_placement_balanced(manifest, hosts, 8100, seed=12, gpu_hosts=gpus, slots=1)
+    split = plan_placement_balanced(
+        manifest, hosts, 8100, seed=12, gpu_hosts=gpus, slots=1, slot_placement="host_split"
+    )
+    assert lpt == split
+
+
+def test_default_slot_placement_is_slot_lpt() -> None:
+    hosts, gpus = _thirty_hosts()
+    manifest = _enron_manifest()
+    default = plan_placement_balanced(manifest, hosts, 8100, seed=12, gpu_hosts=gpus, slots=2)
+    explicit = plan_placement_balanced(
+        manifest, hosts, 8100, seed=12, gpu_hosts=gpus, slots=2, slot_placement="slot_lpt"
+    )
+    assert default == explicit

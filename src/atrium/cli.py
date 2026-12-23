@@ -149,6 +149,7 @@ def cmd_plan(args: argparse.Namespace, cfg: AtriumConfig) -> int:
             args.gpu_hosts,
             scheme,
             slots,
+            cfg.cluster.slot_placement,
         )
     else:
         placement = plan_placement(

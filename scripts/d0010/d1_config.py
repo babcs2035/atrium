@@ -1,12 +1,14 @@
 """d0010 D1（Iteration 61）：config.yaml を，デバイスの数の測定の条件 R・P と台数 N にする（コメントを保つため文字列で書き換える）．
 
 使い方（リポジトリの直下で．実行の後は `git checkout -- config.yaml` で元へ戻し，commit しない）:
-    uv run python scripts/d0010/d1_config.py {r,p} --parallel N --devices {30,15,60} [--limit-per-inbox N] [--split holdout4]
+    uv run python scripts/d0010/d1_config.py {r,p} --parallel N --devices {30,15,60,150} [--limit-per-inbox N] [--split holdout4]
 - R：取得だけ（f2_config.py の R_ARM．bm25_probe D＝24・answer_mode: retrieval_only・routing.top_m.enronqa＝3）．H4 の全 2,586 問．
 - P：P2P の主構成 P-rrf（e3_config.py の p_rrf．owner_answer・aggregate: max_score・save_candidates: true）．
   `--limit-per-inbox 2` で受信箱ごとの先頭 2 問（P1 の 262 問）．指定しなければ全問．
 - `--devices 15`・`--devices 60`（Iteration 62．同じ 30 ホストに 2 つのノードのプロセス）は cluster.logical_devices を足す
   （30 は既定の挙動なのでキーを書かない）．
+- `--devices 150`（Iteration 63．同じ 30 ホストに 5 つのノードのプロセス．1 デバイス 1 受信箱）は cluster.logical_devices: 150 に加えて
+  cluster.slot_placement: host_split（ホストごとの受信箱を 30 台と同じにして，ホストの中で 5 スロットへ分ける）を足す．
   ノードが読むので（atrium plan・質問者の要約の置き場所），N を変えたら deploy し直す．`--parallel` はノードが読まない値．
 """
 
@@ -26,6 +28,7 @@ from f2_config import R_ARM, R_TOP_M_ENRONQA, set_top_m_enronqa  # noqa: E402
 REDUCED_DEVICES = 15
 FULL_DEVICES = 30
 MULTIPLEXED_DEVICES = 60
+SPLIT_DEVICES = 150  # Iteration 63：host_split の配置で 1 台 5 プロセス
 
 
 def main() -> None:
@@ -36,7 +39,7 @@ def main() -> None:
     parser.add_argument(
         "--devices",
         type=int,
-        choices=[FULL_DEVICES, REDUCED_DEVICES, MULTIPLEXED_DEVICES],
+        choices=[FULL_DEVICES, REDUCED_DEVICES, MULTIPLEXED_DEVICES, SPLIT_DEVICES],
         required=True,
     )
     parser.add_argument(
@@ -61,6 +64,8 @@ def main() -> None:
         text = set_top_m_enronqa(text, R_TOP_M_ENRONQA)
     if args.devices != FULL_DEVICES:
         text = set_key(text, "cluster", "logical_devices", str(args.devices))
+    if args.devices == SPLIT_DEVICES:
+        text = set_key(text, "cluster", "slot_placement", "host_split")
     CONFIG.write_text(text, encoding="utf-8")
 
 

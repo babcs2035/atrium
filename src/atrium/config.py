@@ -449,6 +449,9 @@ class ClusterConfig(_Strict):
     # d0010 D1：専門家のデバイスの数を logical_devices 台に絞る（EnronQA の配置だけ．atrium plan が experts から等間隔に選ぶ）．
     # None（既定）は experts の全台．要約は summary_n{L}/ を読む．experts の数を超える値は今は plan が拒む
     logical_devices: int | None = Field(default=None, ge=1)
+    # d0010 D1 devices_150：1 台に複数のノードを置くときのスロットへの配り方．slot_lpt（既定）は全スロットを通して文書数で釣り合わせる
+    # （同点はスロットの並びの先）．host_split は k ＝ 1 と同じ配置でホストごとの受信箱を決め，ホストの中で k 個のスロットへ分ける
+    slot_placement: Literal["slot_lpt", "host_split"] = "slot_lpt"
 
     @model_validator(mode="after")
     def _check_directories_are_absolute(self) -> ClusterConfig:

@@ -1,9 +1,10 @@
-"""d0010 D1（Iteration 61・62）：デバイスの数 N ∈ {30, 15}（Iteration 62 は {30, 60}．`--other 60`）の測定（R30・P30・P1 × 3 ラウンド）のゲート・数値・差・処理量の判定の言葉を出す（記述．構成の採否は無い）．
+"""d0010 D1（Iteration 61・62・63）：デバイスの数 N ∈ {30, 15}（Iteration 62 は {30, 60}．`--other 60`．Iteration 63 は {30, 150}．`--other 150`）の測定（R30・P30・P1 × 3 ラウンド）のゲート・数値・差・処理量の判定の言葉を出す（記述．構成の採否は無い）．
 
 使い方（リポジトリの直下．実機の後に）:
-    uv run python scripts/d0010/d1_verdict.py [--other {15,60}] [--out-dir results/d0010_d1_scale]
+    uv run python scripts/d0010/d1_verdict.py [--other {15,60,150}] [--out-dir results/d0010_d1_scale]
         --other 60（Iteration 62）は 30 と 60 の比較で，出力は results/d0010_d1_scale60/・実行名は d0010_d1e_n{30,60}_…・オフラインの選択は d0010_d1_offline60/．
-        60 台の追加のゲート：G-DELEG（CPU のデバイスの回答の委託先が同じスロットの番号の GPU のノード）・G-MEM（MemAvailable の最小）・G-PORT/G-DEPLOY（deploy_check.txt）．
+        --other 150（Iteration 63）は出力が results/d0010_d1_scale150/・実行名が d0010_d1f_n{30,150}_…・オフラインの選択が d0010_d1_offline150/・種 63．
+        60・150 台の追加のゲート：G-DELEG（CPU のデバイスの回答の委託先が同じスロットの番号の GPU のノード）・G-MEM（MemAvailable の最小）・G-PORT/G-DEPLOY（deploy_check.txt）．
         取得・要求数・処理量・待ち時間・負荷・ゲートを verdict.json・d1_summary.json・per_run.json・analysis_report.md に書く．
     uv run python scripts/d0010/d1_verdict.py derive
         P30 の r1（と，一致が下回るときの r2・r3）の V2・R3′ の派生の実行を results/d0010_d1_scale/acc/derived/ へ書く（ce・検証・採点の後．d1_post.sh）．
@@ -46,14 +47,12 @@ OTHER = 15  # 30 台と比べる台数（--other．60 は Iteration 62）
 NS = (30, OTHER)
 CELLS = {"r30": ("r", 30), "p30": ("p", 30), "p1": ("p", 1)}
 ROUNDS = (1, 2, 3)
-BOOTSTRAP_SEED = 61  # --other 60 は 62
+BOOTSTRAP_SEED = 61  # --other 60 は 62，150 は 63
 BOOTSTRAP_SAMPLES = 10_000
 Q_BAND = (0.95, 1.05)
 G_AGREE_MIN = 0.999
 G_OFF_MIN = 0.99
-F2_R_PREFIX = (
-    "d0010_f2_plain_r30_r"  # --other 60 は Iteration 61 の 30 台の R30（d0010_d1_n30_r30_r）
-)
+F2_R_PREFIX = "d0010_f2_plain_r30_r"  # --other 60 は Iteration 61 の 30 台の R30（d0010_d1_n30_r30_r），150 は Iteration 62 の（d0010_d1e_n30_r30_r）
 SCALE_DIR_N30 = RESULTS / "d0010_d1_scale"  # 30 台の配置は Iteration 61 の commit 済みのものを使う
 MEM_MIN_MIB = 512  # G-MEM：MemAvailable がこれを下回ったら無効
 OFFLINE_DIR = (
@@ -69,7 +68,7 @@ ALL_EXPERTS = [f"192.168.{s}.10{n}" for s in (13, 14, 15) for n in range(10)]
 
 
 def select_other(other: int) -> None:
-    """30 台と比べる台数を決め，台数・実行名・出力先・種を差し替える（既定は 15．60 は Iteration 62）．"""
+    """30 台と比べる台数を決め，台数・実行名・出力先・種を差し替える（既定は 15．60 は Iteration 62，150 は Iteration 63）．"""
     global OTHER, NS, OUT_DEFAULT, PREFIX, OFFLINE_DIR, BOOTSTRAP_SEED, F2_R_PREFIX
     OTHER = other
     NS = (30, other)
@@ -79,6 +78,12 @@ def select_other(other: int) -> None:
         OFFLINE_DIR = RESULTS / "d0010_d1_offline60"
         BOOTSTRAP_SEED = 62
         F2_R_PREFIX = "d0010_d1_n30_r30_r"
+    if other == 150:
+        OUT_DEFAULT = RESULTS / "d0010_d1_scale150"
+        PREFIX = "d0010_d1f_"
+        OFFLINE_DIR = RESULTS / "d0010_d1_offline150"
+        BOOTSTRAP_SEED = 63
+        F2_R_PREFIX = "d0010_d1e_n30_r30_r"
 
 
 def read_rows(run_dir: Path) -> list[dict[str, Any]]:
@@ -120,8 +125,8 @@ def pick_run(n: int, cell: str, rnd: int) -> Path | None:
 
 
 def active_hosts(n: int) -> list[str]:
-    """N のときに専門家のノードが動くホスト（質問者を先頭に足す）．60 台も同じ 30 ホスト．15 台は commit 済みの配置から読む．"""
-    if n in (30, 60):
+    """N のときに専門家のノードが動くホスト（質問者を先頭に足す）．60・150 台も同じ 30 ホスト．15 台は commit 済みの配置から読む．"""
+    if n in (30, 60, 150):
         return [REQUESTER, *ALL_EXPERTS]
     placement = json.loads((OUT_DEFAULT / f"placement_n{n}.json").read_text(encoding="utf-8"))
     return [REQUESTER, *sorted({node["host"] for node in placement["nodes"]})]
@@ -343,18 +348,18 @@ def delegation_check(run_dir: Path, placement_path: Path) -> dict[str, Any]:
     }
 
 
-def scale60_gates(
+def multiplexed_gates(
     runs: dict[str, dict[str, Any]],
     rr: Any,
 ) -> dict[str, Any]:
-    """60 台の追加のゲート：G-DELEG（P30 の r1）・G-MEM（60 台の全実行の MemAvailable の最小）・G-PORT/G-DEPLOY（deploy_check.txt）．"""
+    """60・150 台（1 台に複数のノードのプロセス）の追加のゲート：G-DELEG（P30 の r1）・G-MEM（60 台の全実行の MemAvailable の最小）・G-PORT/G-DEPLOY（deploy_check.txt）．"""
     out: dict[str, Any] = {}
-    d = pick_run(60, "p30", 1)
+    d = pick_run(OTHER, "p30", 1)
     if d is not None:
-        out["G-DELEG"] = delegation_check(d, OUT_DEFAULT / "placement_n60.json")
+        out["G-DELEG"] = delegation_check(d, OUT_DEFAULT / f"placement_n{OTHER}.json")
     mem: dict[str, Any] = {}
     for key, v in runs.items():
-        if not key.startswith("n60_"):
+        if not key.startswith(f"n{OTHER}_"):
             continue
         run_dir = RESULTS / v["dir"]
         mins = {h: min(series) for h in ALL_EXPERTS if (series := host_series_memory(run_dir, h))}
@@ -438,7 +443,7 @@ def build(out_dir: Path) -> dict[str, Any]:
     # G-PLACE：各実行の placement.json（deploy が作った配置）が commit 済みの配置と同じ（ノードの URL → 受信箱の集合．60 台は 1 ホストに 2 つ）
     place: dict[str, bool] = {}
     for key, v in runs.items():
-        n = int(key[1:3])
+        n = int(key[1:].split("_")[0])
         planned_dir = SCALE_DIR_N30 if n == 30 else OUT_DEFAULT
         planned = json.loads((planned_dir / f"placement_n{n}.json").read_text(encoding="utf-8"))
         actual = json.loads((RESULTS / v["dir"] / "placement.json").read_text(encoding="utf-8"))
@@ -451,7 +456,7 @@ def build(out_dir: Path) -> dict[str, Any]:
     gates["G3"] = {"runs": g3, "pass": all(v["ok"] for v in g3.values())}
     dup = {
         k: len(read_rows(RESULTS / v["dir"]))
-        - len(rows_of[(int(k[1:3]), k.split("_")[1], int(k.split("_r")[-1]))])
+        - len(rows_of[(int(k[1:].split("_")[0]), k.split("_")[1], int(k.split("_r")[-1]))])
         for k, v in runs.items()
     }
     gates["G-QID"] = {"duplicate_rows": dup, "pass": True}
@@ -468,8 +473,8 @@ def build(out_dir: Path) -> dict[str, Any]:
         gates["G-IDLE15"] = {
             k: v["idle_hosts_cpu_cores"] for k, v in runs.items() if "idle_hosts_cpu_cores" in v
         }
-    if OTHER == 60:
-        gates.update(scale60_gates(runs, rr))
+    if OTHER in (60, 150):
+        gates.update(multiplexed_gates(runs, rr))
 
     # 1. 持ち主の特定
     identification = {}
@@ -623,7 +628,7 @@ def main() -> int:
     parser.add_argument(
         "command", nargs="?", default="aggregate", choices=["aggregate", "derive", "accuracy"]
     )
-    parser.add_argument("--other", type=int, choices=[15, 60], default=15)
+    parser.add_argument("--other", type=int, choices=[15, 60, 150], default=15)
     parser.add_argument("--out-dir", default=None)
     parser.add_argument("--prefix", default=None)
     args = parser.parse_args()
