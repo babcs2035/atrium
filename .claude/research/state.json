@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 61,
-  "iteration_name": "デバイスを 15 台に減らしたときの持ち主の特定・正答率・待ち時間を測る",
+  "iteration": 62,
+  "iteration_name": "デバイスを 60 台に増やしたときの持ち主の特定・正答率・待ち時間を測る",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.D1_scale_emulation=devices_15",
-  "experiment_dir": "results/d0010_d1_scale",
-  "experiment_deadline": 1798001179,
-  "updated_at": 1797969336,
-  "last_slack_ts": "1797890096.053699",
-  "iteration_thread_ts": "1797912911.907999",
+  "current_lever": "d0010.D1_scale_emulation=devices_60",
+  "experiment_dir": "results/d0010_d1_scale60",
+  "experiment_deadline": 1798044226,
+  "updated_at": 1798020985,
+  "last_slack_ts": "1797969611.160139",
+  "iteration_thread_ts": "1797969932.669039",
   "notion_toggle_created": true,
-  "last_commit": "4138590"
+  "last_commit": "67c885a"
 }
