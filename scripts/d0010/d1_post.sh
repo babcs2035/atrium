@@ -3,15 +3,17 @@
 #   bash scripts/d0010/d1_post.sh ce        # P30 の全候補の ce_features（score-server．fp16・最大長 1,024．b3ic_hosts.sh scorers-up・tunnels-open scorer の後）
 #   bash scripts/d0010/d1_post.sh judge     # P30 の最終回答と全候補を qwen3:8b で採点（Ollama と SSH の転送は呼び出し側が先に開く）
 #   bash scripts/d0010/d1_post.sh verify    # P30 の検証の得点（gemma4-12b-it-qat．V2 の特徴量）
+#   bash scripts/d0010/d1_post.sh abstain   # P30 の全候補・最終回答の棄権の判定（qwen3:8b．CRAG 式の得点用．labels は $D1_OUT/acc/labels/．Iteration 62 から）
 # 環境変数: D1_P_NS・D1_PREFIX（下），B3IC_HOSTS（b3ic_hosts.sh の使う機．wafl500〜509 の 10 台を呼び出し側が渡す）．D1_P_ROUNDS（既定 "1"．r2・r3 の一致が 0.999 を下回るときは "1 2 3"）．
 # 後処理は最後に既定の構成（キー無し）で deploy した後に行う（古い scorer の image が新しい設定キーを読めないため．B175 (5) (ii)）．
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
-STAGE=${1:?usage: d1_post.sh ce|judge|verify}
+STAGE=${1:?usage: d1_post.sh ce|judge|verify|abstain}
 HOSTS=scripts/d0009/b3ic_hosts.sh
 # D1_P_NS（既定 "30 15"．Iteration 62 は "30 60"）・D1_PREFIX（既定 d0010_d1．Iteration 62 は d0010_d1e）
 D1_P_NS=${D1_P_NS:-30 15}
 D1_PREFIX=${D1_PREFIX:-d0010_d1}
+D1_OUT=${D1_OUT:-results/d0010_d1_scale} # 棄権の判定の置き場所（Iteration 62 は results/d0010_d1_scale60）
 P_RUNS=()
 for k in ${D1_P_ROUNDS:-1}; do for n in $D1_P_NS; do P_RUNS+=("${D1_PREFIX}_n${n}_p30_r${k}"); done; done
 RETRY_WAIT_S=60
@@ -58,6 +60,18 @@ case "$STAGE" in
         sleep "$RETRY_WAIT_S"
       done
       tail -1 "results/$r/verify.log"
+    done
+    ;;
+  abstain)
+    runs=()
+    # V2 の表（b1_truthfulness.v2_table）は元の実行の候補の分類を引くので，元の P30 の実行に流す（c1_dup_post.sh の abstain と同じ）
+    for r in "${P_RUNS[@]}"; do runs+=(--run-dir "results/$r"); done
+    # shellcheck disable=SC2086
+    until uv run atrium abstain-judge --data-dir artifacts $OLLAMA_URLS "${runs[@]}" --out-dir "$D1_OUT/acc/labels" --resume; do
+      rc=$?
+      echo "abstain-judge exit $rc; retry in ${RETRY_WAIT_S}s"
+      [ "$rc" -ne 3 ] && [ "$rc" -ne 143 ] && exit "$rc"
+      sleep "$RETRY_WAIT_S"
     done
     ;;
   *)

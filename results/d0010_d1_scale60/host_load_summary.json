@@ -1,0 +1,110 @@
+{
+ "n30_r30_r1": {
+  "cpu_experts_cpu_cores_sum": 1.3725244115414181,
+  "cpu_experts_cpu_skew_max_over_median": 1.1828625035400933,
+  "gpu_experts_cpu_skew_max_over_median": 3.7624193346535417,
+  "gpu_util_skew_max_over_median": null
+ },
+ "n30_r30_r2": {
+  "cpu_experts_cpu_cores_sum": 1.444055759284433,
+  "cpu_experts_cpu_skew_max_over_median": 1.178468416656793,
+  "gpu_experts_cpu_skew_max_over_median": 3.815955386531558,
+  "gpu_util_skew_max_over_median": null
+ },
+ "n30_r30_r3": {
+  "cpu_experts_cpu_cores_sum": 1.3863570626056276,
+  "cpu_experts_cpu_skew_max_over_median": 1.2426040152847335,
+  "gpu_experts_cpu_skew_max_over_median": 3.629145308810863,
+  "gpu_util_skew_max_over_median": null
+ },
+ "n30_p30_r1": {
+  "cpu_experts_cpu_cores_sum": 0.16603155230095606,
+  "cpu_experts_cpu_skew_max_over_median": 1.408479438774743,
+  "gpu_experts_cpu_skew_max_over_median": 1.1755162650623192,
+  "gpu_util_skew_max_over_median": 1.344964428892545
+ },
+ "n30_p30_r2": {
+  "cpu_experts_cpu_cores_sum": 0.14692487033550466,
+  "cpu_experts_cpu_skew_max_over_median": 1.0831850380187666,
+  "gpu_experts_cpu_skew_max_over_median": 1.1739121546297664,
+  "gpu_util_skew_max_over_median": 1.342450330933665
+ },
+ "n30_p30_r3": {
+  "cpu_experts_cpu_cores_sum": 0.1525347188625248,
+  "cpu_experts_cpu_skew_max_over_median": 1.5214973442968853,
+  "gpu_experts_cpu_skew_max_over_median": 1.1752450685290068,
+  "gpu_util_skew_max_over_median": 1.3393689722296886
+ },
+ "n30_p1_r1": {
+  "cpu_experts_cpu_cores_sum": 0.07493668026469494,
+  "cpu_experts_cpu_skew_max_over_median": 1.7440125264811717,
+  "gpu_experts_cpu_skew_max_over_median": 1.409873982705169,
+  "gpu_util_skew_max_over_median": 1.2516573508895232
+ },
+ "n30_p1_r2": {
+  "cpu_experts_cpu_cores_sum": 0.08114318936837418,
+  "cpu_experts_cpu_skew_max_over_median": 1.27495236886736,
+  "gpu_experts_cpu_skew_max_over_median": 1.4086662973239001,
+  "gpu_util_skew_max_over_median": 1.20335197615053
+ },
+ "n30_p1_r3": {
+  "cpu_experts_cpu_cores_sum": 0.06590397868881347,
+  "cpu_experts_cpu_skew_max_over_median": 1.4919633584150849,
+  "gpu_experts_cpu_skew_max_over_median": 1.402518488107262,
+  "gpu_util_skew_max_over_median": 1.1972456105998304
+ },
+ "n60_r30_r1": {
+  "cpu_experts_cpu_cores_sum": 1.1238275336416232,
+  "cpu_experts_cpu_skew_max_over_median": 1.6015000540033257,
+  "gpu_experts_cpu_skew_max_over_median": 3.99935212260065,
+  "gpu_util_skew_max_over_median": null
+ },
+ "n60_r30_r2": {
+  "cpu_experts_cpu_cores_sum": 0.9041381719100134,
+  "cpu_experts_cpu_skew_max_over_median": 1.5856193421328681,
+  "gpu_experts_cpu_skew_max_over_median": 3.867524662599739,
+  "gpu_util_skew_max_over_median": null
+ },
+ "n60_r30_r3": {
+  "cpu_experts_cpu_cores_sum": 1.0992730351599975,
+  "cpu_experts_cpu_skew_max_over_median": 1.6407723310694704,
+  "gpu_experts_cpu_skew_max_over_median": 3.95768449380245,
+  "gpu_util_skew_max_over_median": null
+ },
+ "n60_p30_r1": {
+  "cpu_experts_cpu_cores_sum": 0.22133986896894103,
+  "cpu_experts_cpu_skew_max_over_median": 1.9825162494037751,
+  "gpu_experts_cpu_skew_max_over_median": 1.4968719028703705,
+  "gpu_util_skew_max_over_median": 1.6421747269796432
+ },
+ "n60_p30_r2": {
+  "cpu_experts_cpu_cores_sum": 0.12940548918800887,
+  "cpu_experts_cpu_skew_max_over_median": 1.7906919644934889,
+  "gpu_experts_cpu_skew_max_over_median": 1.4916381561307221,
+  "gpu_util_skew_max_over_median": 1.6257027435274727
+ },
+ "n60_p30_r3": {
+  "cpu_experts_cpu_cores_sum": 0.13764076086316132,
+  "cpu_experts_cpu_skew_max_over_median": 1.4176920563383484,
+  "gpu_experts_cpu_skew_max_over_median": 1.4933161254698222,
+  "gpu_util_skew_max_over_median": 1.629239505756945
+ },
+ "n60_p1_r1": {
+  "cpu_experts_cpu_cores_sum": 0.5807579098567583,
+  "cpu_experts_cpu_skew_max_over_median": 1.9300435802084448,
+  "gpu_experts_cpu_skew_max_over_median": 1.814173233201995,
+  "gpu_util_skew_max_over_median": 1.8939757928151983
+ },
+ "n60_p1_r2": {
+  "cpu_experts_cpu_cores_sum": 0.5487169826924541,
+  "cpu_experts_cpu_skew_max_over_median": 1.4908234146855983,
+  "gpu_experts_cpu_skew_max_over_median": 1.8305708134439542,
+  "gpu_util_skew_max_over_median": 1.8787857930594618
+ },
+ "n60_p1_r3": {
+  "cpu_experts_cpu_cores_sum": 0.5525982001119778,
+  "cpu_experts_cpu_skew_max_over_median": 1.1756190988362465,
+  "gpu_experts_cpu_skew_max_over_median": 1.791478101177962,
+  "gpu_util_skew_max_over_median": 1.8876018183557983
+ }
+}

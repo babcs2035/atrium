@@ -13,6 +13,7 @@ from typing import Any
 
 import numpy as np
 
+import b1_truthfulness as b1
 import e3_verdict as e3
 from atrium import rerun_variance as rv
 from atrium.analysis import mcnemar_exact
@@ -47,6 +48,40 @@ def derive_main(out_dir: Path, other: int, prefix: str) -> int:
     return 0
 
 
+def crag_section(qids: list[str], other: int) -> dict[str, Any]:
+    """CRAG 式の得点（λ = 1）：V2 の N ごとの 3 分類・得点と，（OTHER − 30）の差（2 段のブートストラップ．記述）．
+
+    棄権の判定（d1_post.sh abstain）が無ければ None を返す．e3_verdict.score_section と同じ部品（b1）で，対象を D1 の P30 にしたもの．
+    """
+    runs = {n: e3.P_RUNS[f"n{n}"] for n in (30, other)}
+    if not all((e3.LABELS / d.name).exists() for ds in runs.values() for d in ds):
+        return {"available": False}
+    tables = {
+        n: [
+            b1.unjudged_as_incorrect(b1.v2_table(d, e3.derived_dir(d, "V2"), e3.LABELS, qids))
+            for d in ds
+        ]
+        for n, ds in runs.items()
+    }
+    y = {n: np.stack([b1.score_stat(t, 1.0).num for t in ts]) for n, ts in tables.items()}
+    low, high = rv.two_stage_bootstrap(y[other], y[30])
+    return {
+        "available": True,
+        "lambda": 1.0,
+        "n_runs": {f"n{n}": len(ts) for n, ts in tables.items()},
+        **{
+            f"composition_n{n}": b1.mean_composition([b1.composition(t) for t in ts])
+            for n, ts in tables.items()
+        },
+        f"score_n30": float(y[30].mean()),
+        f"score_n{other}": float(y[other].mean()),
+        f"score_diff_{other}_minus_30": {
+            "diff": float(y[other].mean() - y[30].mean()),
+            "bootstrap_two_stage_ci95": [low, high],
+        },
+    }
+
+
 def accuracy_main(out_dir: Path, other: int, prefix: str) -> int:
     """V2・R3′ の N ごとの正答率と対応のある差の 95% 区間（問の単位）・McNemar・露出を acc_summary.json へ書く．"""
     point_e3_at_d1(out_dir, other, prefix)
@@ -74,6 +109,7 @@ def accuracy_main(out_dir: Path, other: int, prefix: str) -> int:
             },
             "build_info": info,
         }
+    result["crag_score"] = crag_section(qids, other)
     result["exposure"] = {f"n{n}": e3.exposure(e3.P_RUNS[f"n{n}"]) for n in (30, other)}
     (out_dir / "acc_summary.json").write_text(
         json.dumps(result, indent=1, ensure_ascii=False, default=str), encoding="utf-8"
