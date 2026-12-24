@@ -57,6 +57,7 @@
     multi-requester-eval      質問者を 1 台と 3 台にした実行の精度・負荷・露出・障害の集計と判定（d0009 A1．オフライン）
     merge-requesters          複数の質問者の出力 req<i>/ を 1 つの実行にまとめる（d0009 A1）
     abstain-judge             不正解の回答が「わからない」かを判定モデルで判定する（d0009 A2．Ollama へ届く端末）
+    crag4-judge               最終回答を CRAG の 4 分類（perfect・acceptable・missing・incorrect）に判定モデルで採点し直す（d0010 B3）
     fabrication-eval          回答の 3 分類（正解・わからない・誤答）の集計と H-F1〜H-F3 の判定（d0009 A2．オフライン）
     e0 {faiss,medcpt,summarize}  E0 の実測と集約
 """
@@ -1558,6 +1559,29 @@ def cmd_abstain_judge(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     return 0
 
 
+def cmd_crag4_judge(args: argparse.Namespace, cfg: AtriumConfig) -> int:
+    """最終回答を CRAG の 4 分類に判定モデルで採点し直す（d0010 B3）．"""
+    from atrium import judge, partial_credit_eval
+
+    model = args.model or cfg.data.require_enronqa().judge_model
+    paths = dataset_paths(Path(args.data_dir), "enronqa")
+    for run_dir in args.run_dir:
+        summary = partial_credit_eval.crag4_judge_run(
+            cfg,
+            paths,
+            Path(run_dir),
+            Path(args.out_dir),
+            args.ollama_url,
+            model,
+            args.resume,
+            args.request_timeout_s,
+        )
+        print(run_dir, json.dumps(summary))
+        if summary.get("n_unjudged"):
+            return judge.INCOMPLETE_EXIT_CODE
+    return 0
+
+
 def cmd_fabrication_eval(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     """3 分類の集計（--stage report）と，人手での確かめの表・ゲートの計算（--stage table・gate）．Ollama は使わない．"""
     from atrium import fabrication_eval as fe
@@ -2811,6 +2835,21 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--table-out", default=None, help="--table の出力（id・abstain の jsonl）")
     p.set_defaults(func=cmd_abstain_judge)
+
+    p = sub.add_parser(
+        "crag4-judge",
+        help="最終回答を CRAG の 4 分類に判定モデルで採点し直し labels/<run>/crag4.jsonl に書く（d0010 B3）",
+    )
+    p.add_argument("--data-dir", default="artifacts", help="enronqa/ を含むデータの置き場所")
+    p.add_argument("--ollama-url", action="append", required=True, help="複数指定で並列に送る")
+    p.add_argument("--run-dir", action="append", default=[], help="採点する実行（複数指定できる）")
+    p.add_argument("--out-dir", default="results/d0010_b3_calibration/labels")
+    p.add_argument(
+        "--model", default=None, help="判定モデル（省略すると data.enronqa.judge_model）"
+    )
+    p.add_argument("--resume", action="store_true", help="採点済みを飛ばして再開する")
+    p.add_argument("--request-timeout-s", type=float, default=None)
+    p.set_defaults(func=cmd_crag4_judge)
 
     p = sub.add_parser(
         "fabrication-eval",
