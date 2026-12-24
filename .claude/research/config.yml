@@ -735,7 +735,19 @@ levers:
             config.yaml の既定は変えない（追加だけのキー・スクリプト）．運用ルール 11・13・14・15・17・18・19．
             着手：Iteration 67（事前登録は journal の Iteration 67．backlog B189）．型の候補は kw（語の拡張）・q2d（query2doc 式）・hyde（HyDE 式）で，dev の hit@3 で T* を選ぶ．
             dev のゲートは T* − 元の質問 ≥ ＋0.005 かつ対応ありの区間の下端 > 0．中央は C* の BM25 の語に同じ書き換えを入れた C*_rw を dev の実機の正答率で選ぶ．
-            採用は H3 の実機の hit@3 の差の下端 > 0 かつ P_rw V2 − P-rrf V2 の 2 段の区間の下端 > −0.01．scripts/p2p_rewrite/ → results/p2p_probe_query_rewrite/"}
+            採用は H3 の実機の hit@3 の差の下端 > 0 かつ P_rw V2 − P-rrf V2 の 2 段の区間の下端 > −0.01．scripts/p2p_rewrite/ → results/p2p_probe_query_rewrite/
+            棄却（dev）（dev_selected_h3）：Iteration 67（2026-12-24．journal の Iteration 67「実行済み」・results/p2p_probe_query_rewrite/analysis_report.md）．dev の hit@3 は元 0.9261・kw 0.9033・q2d 0.8562・hyde 0.8670．
+            T* ＝ kw で kw − 元 ＝ −0.0227 [−0.0295, −0.0156]（22 : 89）で G-D 不通過．H3・実機・中央 C*_rw は流していない．下がった 89 問のうち 74 問は 2 段目で落ち，入った受信箱は大きい（中央値 821 通 対 外れた 407 通）．
+            このレバーの値は全て閉じた．levers を使い切った．次は p2p.probe_size_debias（backlog B190）"}
+  # ---- Iteration 67 の評価で追加（2026-12-24．backlog B190 [auto-decided]）：levers を使い切ったため（research-cycle の手順 7-1）----
+  - {name: p2p.probe_size_debias, values: [dev_selected_h3],
+     note: "仮称．dev の bm25_probe の取りこぼし 218 問は，持ち主の 98.5% が 1 段目（D ＝ 24）に入るのに 2 段目で上位 3 から落ちる形が主で，持ち主のメール数の中央値 175 通に対し選ばれた受信箱は 647 通．
+            持ち主の大きさの 4 分位ごとの dev の hit@3 は Q1 0.886・Q2 0.916・Q3 0.942・Q4 0.958（H3 でも Iteration 59 で Q1 0.926 → Q4 0.958）．2 段目の得点は受信箱の中の最大（CombMAX：z(max dense) ＋ 2·z(max bm25)）で，
+            文書の多い受信箱ほど最大が高くなる偏りがある（推測．Iteration 67 の書き換えの損でも入った受信箱が大きかった）．Iteration 24 の 2 段目の学習（7 特徴量．H で ＋0.0028）は大きさを特徴量に入れていない．
+            値 dev_selected_h3：2 段目の受信箱の得点を受信箱の大きさで補正する（例：z(fused) − β·z(log n_docs)，最大の得点を大きさで回帰した残差，大きさの層ごとの標準化．候補・格子・大きさの情報の出どころ〔要約の統計に既にあるか，新しく公開するか〕は rc-researcher が事前登録で決める）．
+            選択とゲートは dev のオフラインの hit@3（Iteration 67 の G-D と同じ形：差 ≥ ＋0.005 かつ対応ありの区間の下端 > 0．格子を振るなら受信箱で束ねた交差検証）→ H3 のオフラインの hit@3 → 実機（P2P の H3 3 回．V2 の当てはめ）．
+            運用ルール 17：中央には受信箱の選択が無く対応する改良は無い（その旨を事前登録に書き，C* は E3 の 3 回を使う）．運用ルール 18：大きさを新しく公開するならその露出と d0010 A2（DP の要約）との関係を併記．
+            config.yaml の既定は変えない（追加だけのキー・スクリプト）．運用ルール 10・11・13・14・17・18・19．scripts/d0010/d1_offline_h4.py・scripts/p2p_rewrite/rewrite_eval.py の offline-hit の選択の関数を流用できる"}
 
 # 2026-10-16 凍結（human-decided）．再開は p0006 §9.3 の条件．研究サイクルは次のレバーを選ぶとき，
 # このリストと，RQ-C（参加・離脱）に属する p0004・d0006 の未着手の項目を選ばない．

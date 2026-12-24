@@ -1,0 +1,12 @@
+{
+ "dev_hit3_orig": 0.9260515603799185,
+ "dev_hit3_ok": true,
+ "n_rows_without_owner_answer_r2": 0,
+ "g_off_r2": 1.0,
+ "g_off_r2_n": 2684,
+ "n_rows_without_owner_answer_r3": 1,
+ "g_off_r3": 1.0,
+ "g_off_r3_n": 2684,
+ "g_off_ok": true,
+ "note": "Delta_Q (-0.0125, 2-stage [-0.0281, +0.0029]) is reproduced only if G-D passes (not computed here)"
+}

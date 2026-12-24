@@ -1,0 +1,39 @@
+{
+ "table": {
+  "orig": {
+   "n_questions": 2948.0,
+   "hit3": 0.9260515603799185,
+   "owner_in_first_stage": 0.9854138398914518
+  },
+  "kw": {
+   "n_questions": 2948.0,
+   "hit3": 0.9033242876526458,
+   "owner_in_first_stage": 0.9816824966078698,
+   "n_empty_rewrite": 0.0,
+   "mean_added_terms": 3.528154681139756,
+   "mean_query_terms": 24.670624151967434,
+   "fabrication_rate": 0.3456580732700136
+  },
+  "q2d": {
+   "n_questions": 2948.0,
+   "hit3": 0.8561736770691994,
+   "owner_in_first_stage": 0.9799864314789688,
+   "n_empty_rewrite": 0.0,
+   "mean_added_terms": 33.5719131614654,
+   "mean_query_terms": 54.71438263229308,
+   "fabrication_rate": 0.9497964721845319
+  },
+  "hyde": {
+   "n_questions": 2948.0,
+   "hit3": 0.8670284938941656,
+   "owner_in_first_stage": 0.9793080054274084,
+   "n_empty_rewrite": 0.0,
+   "mean_added_terms": 33.5719131614654,
+   "mean_query_terms": 54.71438263229308,
+   "fabrication_rate": 0.9497964721845319
+  }
+ },
+ "tstar": "kw",
+ "best_hit3": 0.9033242876526458,
+ "rule": "max hit3; ties within 0.002 -> kw<q2d<hyde"
+}

@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 66,
-  "iteration_name": "候補の受信箱の文脈をまとめて 1 回で答え，中央との差を測る",
+  "iteration": 67,
+  "iteration_name": "質問を書き換えて持ち主の受信箱を見つけやすくする",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "p2p.context_pooling",
-  "experiment_dir": "results/p2p_context_pooling",
-  "experiment_deadline": 1798123186,
+  "current_lever": "p2p.probe_query_rewrite=dev_selected_h3",
+  "experiment_dir": "results/p2p_probe_query_rewrite",
+  "experiment_deadline": null,
   "updated_at": 1798098786,
-  "last_slack_ts": "1798021311.305939",
-  "iteration_thread_ts": "1798092092.315889",
+  "last_slack_ts": "1798100670.997799",
+  "iteration_thread_ts": "1798099475.427599",
   "notion_toggle_created": true,
-  "last_commit": "0ef38bf"
+  "last_commit": "ccc4114"
 }
