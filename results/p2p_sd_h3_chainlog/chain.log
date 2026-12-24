@@ -1,0 +1,30 @@
+[2026-12-24_17:58:19] BEGIN p2p_sd_h3_p_r1
+[17:58:23] max GPU memory used on wafl500-509: 32 MiB
+[17:59:26] max GPU memory used on wafl500-509: 32 MiB
+[18:00:28] max GPU memory used on wafl500-509: 32 MiB
+[18:00:28] p2p_sd_h3_p_r1 confound=none
+[18:03:02] p2p_sd_h3_p_r1 deployed
+[18:03:05] p2p_sd_h3_p_r1 cool: max 52C after 0s
+[18:46:07] p2p_sd_h3_p_r1 start=2 inner=2
+[18:47:38] p2p_sd_h3_p_r1 resume start=0 inner=0
+[18:47:39] p2p_sd_h3_p_r1 analyze=0
+[2026-12-24_18:47:39] BEGIN p2p_sd_h3_p_r2
+[18:47:45] max GPU memory used on wafl500-509: 32 MiB
+[18:48:47] max GPU memory used on wafl500-509: 32 MiB
+[18:49:50] max GPU memory used on wafl500-509: 32 MiB
+[18:49:50] p2p_sd_h3_p_r2 confound=none
+[18:52:21] p2p_sd_h3_p_r2 deployed
+[18:52:24] p2p_sd_h3_p_r2 cool: max 54C after 0s
+[19:35:26] p2p_sd_h3_p_r2 start=0 inner=0
+[19:35:28] p2p_sd_h3_p_r2 analyze=0
+[2026-12-24_19:35:28] BEGIN p2p_sd_h3_p_r3
+[19:35:33] max GPU memory used on wafl500-509: 32 MiB
+[19:36:36] max GPU memory used on wafl500-509: 32 MiB
+[19:37:38] max GPU memory used on wafl500-509: 32 MiB
+[19:37:38] p2p_sd_h3_p_r3 confound=none
+[19:40:10] p2p_sd_h3_p_r3 deployed
+[19:40:13] p2p_sd_h3_p_r3 cool: max 51C after 0s
+[20:23:14] p2p_sd_h3_p_r3 start=2 inner=2
+[20:24:45] p2p_sd_h3_p_r3 resume start=0 inner=0
+[20:24:46] p2p_sd_h3_p_r3 analyze=0
+[2026-12-24_20:24:49] ALL DONE

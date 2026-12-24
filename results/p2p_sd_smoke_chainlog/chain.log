@@ -1,0 +1,10 @@
+[2026-12-24_17:45:59] BEGIN p2p_sd_smoke
+[17:46:04] max GPU memory used on wafl500-509: 32 MiB
+[17:47:06] max GPU memory used on wafl500-509: 32 MiB
+[17:48:09] max GPU memory used on wafl500-509: 32 MiB
+[17:48:09] p2p_sd_smoke confound=none
+[17:50:54] p2p_sd_smoke deployed
+[17:50:57] p2p_sd_smoke cool: max 60C after 0s
+[17:56:44] p2p_sd_smoke start=0 inner=0
+[17:56:45] p2p_sd_smoke analyze=0
+[2026-12-24_17:56:48] ALL DONE
