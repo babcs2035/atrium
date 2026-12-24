@@ -182,6 +182,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 作業：qwen3 と別の系統の判定モデル（生成の llama3.1:8b と V2 の検証の gemma4-12b-it-qat は避ける）で，H3 の P2P（P-rrf の V2）と中央 C* の最終回答を既存と同じプロンプトで採点し直し，判定モデルの間の一致と，各判定モデルでの P2P − C* の差（E3 の −0.0125）を出す．
 - 判定：なし（記述）．構成を選ばない．
 - 着手：Iteration 65（事前登録は journal の Iteration 65．backlog B185）．判定モデルは Ministral 3 8B Instruct 2512 の Q4_K_M（`mistralai/Ministral-3-8B-Instruct-2512-GGUF`．qwen3:8b と同じ 8B 級で系統だけが違う）．予備は Phi-4（動作の確かめを通らないときだけ）．入力は E3 の P-rrf の V2 の 3 回と C* の 3 回（一意の回答 4,601 件），プロンプト・取り出しの規則・温度は既存と同じ．主は判定モデルの間の差の差（2 段のブートストラップ）で，区間が ±0.02 の内なら「保たれる」と書く．出力は `results/d0010_b4_judge_robustness/`．
+- 完了：Iteration 65（2026-12-24．記述で採否は無い）．結果の置き場所は `results/d0010_b4_judge_robustness/`（`agreement.json`・`delta.json`・`gates.json`・`analysis_report.md`・`labels/`・`manual_check/`・`model/`），集計は `scripts/d0010/b4_judge_robustness.py`・`b4_judge.sh`．Ministral 3 8B は動作の確かめで回答から判定を取り出せない率が 4%（上限 2%）だったため，事前に決めた予備の Phi-4（14B・Q4_K・並列 1・文脈 16,384．約 88% だけが GPU に載る）で採点した．全件 4,601 件で取り出せない率 0.59%．判定モデルの間の一致は 0.908・κ 0.70（P2P 0.71・中央 0.69）．P2P − C* の差は qwen3:8b で −0.0125 [−0.0281, ＋0.0029]，Phi-4 で −0.0164 [−0.0317, −0.0014]，**差の差 −0.0039 [−0.0171, ＋0.0092] は ±0.02 の内で，判定モデルを替えても差は保たれる**．非劣性（δ ＝ 0.02）が言えないことは同じで，Phi-4 では区間の上端が 0 を下回る（劣性．0 の境目をまたいだ変化で，差の差は 0 を含む）．Phi-4 は正答率の水準が 0.017 高い．agent の確かめ（不一致の 4 層 × 25 件）では，どちらの向きの不一致でも約 9 割を agent は正解とし，不一致の大半は片方の判定モデルの取りこぼし（偽陰性）である．限界：第 2 の判定モデルは 14B で，系統と大きさの違いを分けられない．確かめは agent（人手ではない）で，2 件は判定を見た後に付けた．
 
 ---
 
@@ -385,7 +386,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | inbox_size は完了（Iteration 59．記述．`results/d0010_c1_inbox_size/`）．duplicated_evidence は完了（Iteration 60．記述．`results/d0010_c1_dup_evidence/`．hit@3_label は H3 より −0.135，P − C* +0.008 は 0 を含む） |
 | 14 | d0010 D1 | `d0010.D1_scale_emulation` | 実機 | devices_15 は完了（Iteration 61．記述．`results/d0010_d1_scale/`．hit@3 +0.010，取得だけの処理量 1.41 倍，P-rrf の p ＝ 30 の処理量 0.60 倍，正答率 +0.007）．devices_60 は完了（Iteration 62．記述．`results/d0010_d1_scale60/`．D ＝ 24 固定で hit@3 −0.0135，取得だけの処理量 差を出さない，P-rrf の p ＝ 30 の処理量 0.836〔委託の群の偏りによる〕，正答率 −0.011）．devices_150 は完了（Iteration 63．記述．`results/d0010_d1_scale150/`．D ＝ 24 固定で hit@3 −0.0321〔網の縮み −0.0425・粒度の得 ＋0.0104〕，取得だけの処理量 決まらない，P-rrf の p ＝ 30 の処理量 1.070〔台数の効果とは書かない〕，正答率 −0.027）．全ての値を閉じた |
 | 15 | d0010 B3 | `d0010.B3_calibration` | 再集計 | 完了（Iteration 64．記述．`results/d0010_b3_calibration/`．H4 の ECE_15 は V2 の確率 0.0475〔小さいずれ・過小〕・B2 の確率 0.1472〔過信〕，dev で当てた Platt は V2 の確率を直さない．部分点は qwen3:8b では出せない〔acceptable の agent の一致 0.10〕） |
-| 16 | d0010 B4 | `d0010.B4_judge_robustness` | 再採点 | 着手（Iteration 65．判定モデル Ministral 3 8B．backlog B184・B185） |
+| 16 | d0010 B4 | `d0010.B4_judge_robustness` | 再採点 | 完了（Iteration 65．記述．`results/d0010_b4_judge_robustness/`．判定モデルは予備の Phi-4．一致 0.908・κ 0.70，P − C* は −0.0125 → −0.0164，差の差 −0.0039 [−0.0171, ＋0.0092] で「保たれる」） |
 | − | d0010 C2・C3・D2 | levers に入れない | 人間の判断 U1・U2 | 保留 |
 
 ### G.2 levers に追記した内容（`config.yml` の登録と同じ．注記の細部は `config.yml` が正）

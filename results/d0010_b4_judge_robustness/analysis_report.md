@@ -79,4 +79,4 @@
 {"H-J1": true, "H-J2": false, "H-J3": true, "H-J4": true}
 
 ## agent の確かめ（H-J5）
-agent_labels.jsonl は未作成
+{"strata": {"P|old_wrong_new_correct": {"n": 25, "agent_agrees_with_J_M": 0.92, "agent_correct_rate": 0.92}, "P|old_correct_new_wrong": {"n": 25, "agent_agrees_with_J_M": 0.12, "agent_correct_rate": 0.88}, "C|old_wrong_new_correct": {"n": 25, "agent_agrees_with_J_M": 0.88, "agent_correct_rate": 0.88}, "C|old_correct_new_wrong": {"n": 25, "agent_agrees_with_J_M": 0.08, "agent_correct_rate": 0.92}}, "note": "agent は人手ではない．層化の標本"}

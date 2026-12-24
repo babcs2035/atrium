@@ -708,7 +708,10 @@ levers:
             H4 の B3 の 222 問の再採点を併記してよい．再採点だけで構成・config.yaml・既存の判定は変えない（追加だけ）．運用ルール 13・14・17・19．判定は記述（構成の採否は無い）．
             着手：Iteration 65（事前登録は journal の Iteration 65．backlog B185）．判定モデルは Ministral 3 8B Instruct 2512 の Q4_K_M（mistralai の GGUF．revision 0102285）．
             G-J1 を通らないときだけ予備の Phi-4（phi-4-Q4_K.gguf）．入力は P-rrf の V2 の 3 回（e3rj_p_rrf_r1_V2 を含む）と C* の 3 回．一意 4,601 件．
-            主は DiD ＝ Δ_M − Δ_Q の 2 段のブートストラップ（種 65）で，区間が ±0.02 の内なら「保たれる」．scripts/d0010/b4_judge.sh・b4_judge_robustness.py → results/d0010_b4_judge_robustness/"}
+            主は DiD ＝ Δ_M − Δ_Q の 2 段のブートストラップ（種 65）で，区間が ±0.02 の内なら「保たれる」．scripts/d0010/b4_judge.sh・b4_judge_robustness.py → results/d0010_b4_judge_robustness/
+            完了（second_judge_h3）：Iteration 65（2026-12-24．記述）．Ministral は smoke の取り出せない率 4% で G-J1 を通らず，予備の Phi-4（並列 1・16K．GPU に約 88% だけ載る）で採点．
+            全件の取り出せない率 0.59%．一致 0.908・κ 0.70．Δ_Q −0.0125 [−0.0281, ＋0.0029]，Δ_M −0.0164 [−0.0317, −0.0014]（劣性の段），DiD −0.0039 [−0.0171, ＋0.0092] で「保たれる」．
+            agent の確かめでは不一致の約 9 割がどちらの向きでも正解（片方の判定の取りこぼし）．このレバーの値は全て閉じた．levers を使い切った．次は調査・計画からの再探索（backlog B186）"}
 
 # 2026-10-16 凍結（human-decided）．再開は p0006 §9.3 の条件．研究サイクルは次のレバーを選ぶとき，
 # このリストと，RQ-C（参加・離脱）に属する p0004・d0006 の未着手の項目を選ばない．
