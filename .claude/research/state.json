@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 65,
-  "iteration_name": "判定モデルを替えても P2P と中央の差が保たれるかを確かめる",
+  "iteration": 66,
+  "iteration_name": "候補の受信箱の文脈をまとめて 1 回で答え，中央との差を測る",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "d0010.B4_judge_robustness=second_judge_h3 (judge qwen3:8b -> Ministral-3-8B-Instruct-2512 Q4_K_M)",
-  "experiment_dir": "results/d0010_b4_judge_robustness",
-  "experiment_deadline": 1798105587,
-  "updated_at": 1798091395,
+  "current_lever": "p2p.context_pooling",
+  "experiment_dir": "results/p2p_context_pooling",
+  "experiment_deadline": 1798123186,
+  "updated_at": 1798098786,
   "last_slack_ts": "1798021311.305939",
-  "iteration_thread_ts": "1798074712.642159",
+  "iteration_thread_ts": "1798092092.315889",
   "notion_toggle_created": true,
-  "last_commit": "63ae2db"
+  "last_commit": "0ef38bf"
 }
