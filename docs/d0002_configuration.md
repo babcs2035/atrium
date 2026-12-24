@@ -83,7 +83,9 @@ deploy は `atrium check-data` で今の `config.yaml` と照合し，違えば�
 | `summary_weight` | 0.5 | `hybrid_probe` で，本文の重心の得点（標準化後）に掛ける重み（frontier-eval の格子 0.5・1・2 で最良） |
 | `bm25_probe_d.enronqa` | 24 | `bm25_probe`（p0007 A4）が probe を送るデバイスの数 D．1 段目は `hybrid_probe` と同じ要約の上位 D 台．A3 の事前登録の規則（dev の hit@3 が最大で，要求数が `hybrid_probe` の 1.5 倍以下）で選んだ値．既定の config は 24 |
 | `bm25_weight` | 2.0 | `bm25_probe` の probe の得点 `z(密ベクトル) + w × z(BM25)` の BM25 側の重み w（A3 の格子 1・2 で dev が最良の 2）．標準化は probe に答えた受信箱の中（平均・母標準偏差）で行う．`owner_score: vote` でも BM25 側の重みに使う |
-| `owner_score` | `fused_max`（既定）/ `vote` / `learned` | `bm25_probe` の 2 段目で受信箱を並べる得点の作り方（d0009 B3．`routing: bm25_probe` のときだけ `fused_max` 以外を使える）．`fused_max`：受信箱ごとの最大（従来）．`vote`：ノードが返す受信箱の上位 `owner_score_k` 通の得点を，1 問の中で答えた全受信箱でまとめて標準化し，`owner_score_agg` で受信箱の得点にして `z(agg dense) + bm25_weight × z(agg bm25)`．`learned`：`owner_ranker_path` の重みによる 7 個の特徴量（上位 5 通の得点）の線形和．`vote`・`learned` では probe の要求に `topk` を付ける（応答の数値が 2 → 2 + 2k に増える） |
+| `owner_score` | `fused_max`（既定）/ `vote` / `learned` / `size_debiased` | `bm25_probe` の 2 段目で受信箱を並べる得点の作り方（d0009 B3．`routing: bm25_probe` のときだけ `fused_max` 以外を使える）．`fused_max`：受信箱ごとの最大（従来）．`vote`：ノードが返す受信箱の上位 `owner_score_k` 通の得点を，1 問の中で答えた全受信箱でまとめて標準化し，`owner_score_agg` で受信箱の得点にして `z(agg dense) + bm25_weight × z(agg bm25)`．`learned`：`owner_ranker_path` の重みによる 7 個の特徴量（上位 5 通の得点）の線形和．`vote`・`learned` では probe の要求に `topk` を付ける（応答の数値が 2 → 2 + 2k に増える） |
+| `owner_size_family` | `lin`（既定）/ `resid` | `owner_score: size_debiased` の補正の族．`lin`：`f − β·z(log n)`（z は答えた受信箱の中の標準化）．`resid`：問ごとに答えた受信箱の上で `f` を `log n` に回帰した傾きの分を γ 倍して引く．`owner_score: size_debiased` 以外で既定以外の値を書くと拒否する |
+| `owner_size_weight` | 0.0 | 補正の重み（lin の β，resid の γ．0 は `fused_max` と同じ選択） |
 | `owner_score_agg` | `sum`（既定）/ `expsum` | `vote` の受信箱の得点：標準化した得点の和 / `exp` の和（Macdonald & Ounis 2006 の CombSUM・expCombSUM に当たる） |
 | `owner_score_k` | 1 | `vote` で使う上位の通数 k（3 か 5．node は最大 5 まで返す．`learned` は 5 で固定） |
 | `owner_ranker_path` | なし | `learned` の重み（`atrium owner-score-eval` が dev から学習して書く JSON）のファイル名．`<data_dir>/enronqa/summary/` の下に置く（deploy が `summary/` ごと質問者へ配る）．`owner_score: learned` のときは必須 |

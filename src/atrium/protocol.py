@@ -70,6 +70,8 @@ class ProbeRequest(_Model):
     bm25: Bm25Query | None = None
     # routing.owner_score が vote・learned のときだけ付ける（d0009 B3）：シャードごとに密ベクトルの内積と BM25 の上位 topk 個の得点も返させる
     topk: int | None = Field(default=None, ge=1)
+    # routing.owner_score=size_debiased のときだけ true（Iteration 68．None は model_dump(exclude_none) で本文から消える）：シャードごとの文書の数 n_docs も返させる．省略なら従来と同じ要求
+    with_sizes: bool | None = None
     # d0010 F1（experiment.acl_filter=sender_recipient のときだけ付ける．省略なら従来と同じ要求）：質問者の受信箱と，その持ち主のアドレス．
     # ノードは自分のシャードのメールのうち，質問者の受信箱のものと，見出しのアドレスが viewer_addresses に当たるものだけを使う
     viewer_inbox: str | None = None
@@ -87,6 +89,8 @@ class ProbeResponse(_Model):
     # 要求に topk が無ければ応答の本文にこれらのキーを含めない（従来と同じ本文）
     dense_topk: dict[str, list[float]] | None = None
     bm25_topk: dict[str, list[float]] | None = None
+    # 要求に with_sizes があるときだけ返す（Iteration 68）：シャード ID → 検索の対象になる文書の数．無ければ応答の本文にこのキーを含めない
+    n_docs: dict[str, int] | None = None
 
 
 class AnswerRequest(_Model):

@@ -339,8 +339,12 @@ class RoutingConfig(_Strict):
     # bm25_probe の probe の 2 段目で受信箱を並べる得点の作り方（d0009 B3．Iteration 24）．fused_max：受信箱ごとの最大の
     # z(max dense) + bm25_weight × z(max bm25)（従来）／vote：node が返す受信箱の上位 owner_score_k 通の得点を，1 問の中で答えた全受信箱で
     # まとめて標準化し，owner_score_agg（sum・expsum）で受信箱の得点にして，z(agg dense) + bm25_weight × z(agg bm25)／
-    # learned：owner_ranker_path の重み（dev で学習したロジスティック回帰．7 個の特徴量．atrium.owner_score）
-    owner_score: Literal["fused_max", "vote", "learned"] = "fused_max"
+    # learned：owner_ranker_path の重み（dev で学習したロジスティック回帰．7 個の特徴量．atrium.owner_score）／
+    # size_debiased（Iteration 68）：fused_max から受信箱の大きさ log(通数) の項を引く（atrium.owner_size_debias．probe の応答に受信箱の通数を載せる）
+    owner_score: Literal["fused_max", "vote", "learned", "size_debiased"] = "fused_max"
+    # size_debiased の補正の族（lin：f − β·z(log n)，resid：問ごとの回帰の傾きの分を γ 倍して引く）と重み（β か γ．0 は fused_max と同じ）
+    owner_size_family: Literal["lin", "resid"] = "lin"
+    owner_size_weight: float = Field(default=0.0, ge=0)
     owner_score_agg: Literal["sum", "expsum"] = "sum"
     owner_score_k: int = Field(default=1, ge=1)
     # learned の重みの JSON．`<data_dir>/enronqa/summary/` の下のファイル名（deploy が summary ごと質問者へ配る）
@@ -670,6 +674,16 @@ class AtriumConfig(_Strict):
             )
         if r.owner_score == "learned" and r.owner_ranker_path is None:
             raise ValueError("routing.owner_score=learned requires routing.owner_ranker_path")
+        return self
+
+    @model_validator(mode="after")
+    def _check_owner_size(self) -> AtriumConfig:
+        """owner_size_family・owner_size_weight は owner_score=size_debiased のときだけ意味を持つので，既定以外の値は他の得点では拒否する（Iteration 68）．"""
+        r = self.routing
+        if r.owner_score != "size_debiased" and (
+            r.owner_size_weight != 0.0 or r.owner_size_family != "lin"
+        ):
+            raise ValueError("routing.owner_size_* requires routing.owner_score=size_debiased")
         return self
 
     @model_validator(mode="after")

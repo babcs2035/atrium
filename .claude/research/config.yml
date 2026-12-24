@@ -747,7 +747,10 @@ levers:
             値 dev_selected_h3：2 段目の受信箱の得点を受信箱の大きさで補正する（例：z(fused) − β·z(log n_docs)，最大の得点を大きさで回帰した残差，大きさの層ごとの標準化．候補・格子・大きさの情報の出どころ〔要約の統計に既にあるか，新しく公開するか〕は rc-researcher が事前登録で決める）．
             選択とゲートは dev のオフラインの hit@3（Iteration 67 の G-D と同じ形：差 ≥ ＋0.005 かつ対応ありの区間の下端 > 0．格子を振るなら受信箱で束ねた交差検証）→ H3 のオフラインの hit@3 → 実機（P2P の H3 3 回．V2 の当てはめ）．
             運用ルール 17：中央には受信箱の選択が無く対応する改良は無い（その旨を事前登録に書き，C* は E3 の 3 回を使う）．運用ルール 18：大きさを新しく公開するならその露出と d0010 A2（DP の要約）との関係を併記．
-            config.yaml の既定は変えない（追加だけのキー・スクリプト）．運用ルール 10・11・13・14・17・18・19．scripts/d0010/d1_offline_h4.py・scripts/p2p_rewrite/rewrite_eval.py の offline-hit の選択の関数を流用できる"}
+            config.yaml の既定は変えない（追加だけのキー・スクリプト）．運用ルール 10・11・13・14・17・18・19．scripts/d0010/d1_offline_h4.py・scripts/p2p_rewrite/rewrite_eval.py の offline-hit の選択の関数を流用できる
+            着手：Iteration 68（事前登録は journal の Iteration 68．backlog B191）．族は lin（f − β·z(log n)．β ∈ {0.25, 0.5, 0.75, 1.0, 1.5}）と resid（問ごとの回帰の残差．γ ∈ {0.5, 1.0}）．
+            大きさは probe の応答に受信箱ごとの通数を足して渡す（with_sizes．新しく渡す情報）．G-D は受信箱で束ねた 5 分割の CV-hit − 基準 ≥ ＋0.005 かつ問の単位・受信箱で束ねた区間の下端 > 0（種 68）．
+            G-H は H3 のオフラインで同じ形．採用は H3 の実機の hit@3 の差の下端 > 0 かつ P_sd V2 − P-rrf V2 の下端 > −0.01．scripts/p2p_size_debias/ → results/p2p_probe_size_debias/"}
 
 # 2026-10-16 凍結（human-decided）．再開は p0006 §9.3 の条件．研究サイクルは次のレバーを選ぶとき，
 # このリストと，RQ-C（参加・離脱）に属する p0004・d0006 の未着手の項目を選ばない．

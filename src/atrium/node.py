@@ -512,6 +512,7 @@ def create_app(
         bm25: dict[str, float] | None = None if req.bm25 is None else {}
         dense_topk: dict[str, list[float]] = {}
         bm25_topk: dict[str, list[float]] = {}
+        n_docs: dict[str, int] = {}
         if req.topk is not None and req.bm25 is None:
             raise NodeError(400, "Invalid probe request", "topk needs bm25")
         for shard_id in req.shard_ids:
@@ -523,6 +524,11 @@ def create_app(
             # topk（d0009 B3）の応答の先頭は従来の最高の内積と同じ値（検索の結果の先頭）
             docs = search(store, req.topk or 1, req.embedding, None, None, allowed)
             scores[shard_id] = docs[0].score if docs else float("-inf")
+            if req.with_sizes:
+                # Iteration 68：受信箱の大きさの補正に使う文書の数（外した行を除く）
+                if not isinstance(store, FaissShardStore):
+                    raise NodeError(400, "Invalid probe request", "with_sizes needs a faiss shard")
+                n_docs[shard_id] = store.n_visible
             if req.topk is not None:
                 dense_topk[shard_id] = [d.score for d in docs]
             if bm25 is not None and req.bm25 is not None:
@@ -548,6 +554,8 @@ def create_app(
             # 代入した欄は model_fields_set に入り，exclude_unset の応答に載る
             response.dense_topk = dense_topk
             response.bm25_topk = bm25_topk
+        if req.with_sizes:
+            response.n_docs = n_docs
         return response
 
     def fusion_maxima(

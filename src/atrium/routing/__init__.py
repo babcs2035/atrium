@@ -260,6 +260,8 @@ def make_router(cfg: AtriumConfig, router_dir: Path, labels_path: Path | None = 
             cfg.routing.owner_score_agg,
             cfg.routing.owner_score_k,
             ranker,
+            cfg.routing.owner_size_family,
+            cfg.routing.owner_size_weight,
         )
     if name in by_name:
         if dataset not in cfg.routing.top_m:

@@ -54,7 +54,7 @@ FLOAT32_BYTES = 4
 # 語の統計の 1 組（語の番号と文書頻度）を float32 の 2 個として数える（frontier_methods と同じ）
 TERM_ENTRY_BYTES = 8
 Mode = Literal["term", "hybrid"]
-OwnerScoreName = Literal["fused_max", "vote", "learned"]
+OwnerScoreName = Literal["fused_max", "vote", "learned", "size_debiased"]
 
 
 @dataclass(frozen=True)
@@ -285,6 +285,8 @@ class Bm25ProbeRouter(SummaryProbeRouter):
         owner_score_agg: AggName = "sum",
         owner_score_k: int = 1,
         ranker: LearnedRanker | None = None,
+        owner_size_family: Literal["lin", "resid"] = "lin",
+        owner_size_weight: float = 0.0,
     ) -> None:
         """hybrid_probe と同じ引数に，probe の得点の BM25 側の重みと 2 段目の得点の作り方を足す（要約に bm25_stats.npz が無ければ拒否する）．"""
         super().__init__("hybrid", m, probe_d, artifact, encoder, weight)
@@ -301,6 +303,13 @@ class Bm25ProbeRouter(SummaryProbeRouter):
         self._agg = owner_score_agg
         self._k = owner_score_k
         self._ranker = ranker
+        self._size_family = owner_size_family
+        self._size_weight = owner_size_weight
+
+    @property
+    def with_sizes(self) -> bool:
+        """probe の要求に with_sizes を付けるか（size_debiased のときだけ．応答に受信箱ごとの文書の数が載る）．"""
+        return self._owner_score == "size_debiased"
 
     @property
     def topk(self) -> int | None:
@@ -325,22 +334,26 @@ class Bm25ProbeRouter(SummaryProbeRouter):
         dense_topk: Mapping[str, Sequence[float]] | None = None,
         bm25_topk: Mapping[str, Sequence[float]] | None = None,
         first_stage: Mapping[str, float] | None = None,
+        n_docs: Mapping[str, int] | None = None,
     ) -> dict[str, float]:
         """probe に答えた候補 → 2 段目の得点．fused_max は `z(dense) + w × z(bm25)`（密ベクトルと BM25 の得点をそれぞれ標準化．平均・母標準偏差）．
 
         vote・learned は dense_topk・bm25_topk（候補 → 降順の上位の得点）から atrium.owner_score の得点を作る（learned は first_stage も要る）．
-        答えなかった候補（得点が無い・有限でない）は標準化に含めず，結果にも入れない．
+        size_debiased は fused_max の得点から，受信箱の文書の数 n_docs の log を使う補正（atrium.owner_size_debias）を引く
+        （n_docs を返さなかった候補は答えなかった扱い）．答えなかった候補（得点が無い・有限でない）は標準化に含めず，結果にも入れない．
         """
         from atrium.frontier_methods import Z_EPSILON
 
         answered = [
             c
             for c in candidates
-            if np.isfinite(probe_scores.get(c, float("-inf"))) and c in bm25_scores
+            if np.isfinite(probe_scores.get(c, float("-inf")))
+            and c in bm25_scores
+            and (self._owner_score != "size_debiased" or (n_docs is not None and c in n_docs))
         ]
         if not answered:
             return {}
-        if self._owner_score != "fused_max":
+        if self._owner_score not in ("fused_max", "size_debiased"):
             return self._topk_scores(answered, dense_topk, bm25_topk, first_stage)
         dense = np.asarray([probe_scores[c] for c in answered], dtype=np.float64)
         bm25 = np.asarray([bm25_scores[c] for c in answered], dtype=np.float64)
@@ -349,7 +362,22 @@ class Bm25ProbeRouter(SummaryProbeRouter):
             standardized: F64Array = (values - values.mean()) / (values.std() + Z_EPSILON)
             return standardized
 
-        return dict(zip(answered, (z(dense) + self._bm25_weight * z(bm25)).tolist(), strict=True))
+        fused = z(dense) + self._bm25_weight * z(bm25)
+        if self._owner_score == "size_debiased":
+            if n_docs is None:
+                raise ValueError("owner_score=size_debiased needs n_docs of the probe responses")
+            # オフラインの評価（scripts/p2p_size_debias）と同じ関数に，質問 1 つ分の (1, 答えた受信箱) の配列を渡す
+            from atrium.owner_size_debias import debias_lin, debias_resid
+
+            debias = debias_lin if self._size_family == "lin" else debias_resid
+            log_n = np.log(np.asarray([n_docs[c] for c in answered], dtype=np.float64))
+            fused = debias(
+                fused[None, :].astype(np.float32),
+                np.ones((1, len(answered)), dtype=bool),
+                log_n,
+                self._size_weight,
+            )[0].astype(np.float64)
+        return dict(zip(answered, fused.tolist(), strict=True))
 
     def _topk_scores(
         self,
@@ -392,12 +420,13 @@ class Bm25ProbeRouter(SummaryProbeRouter):
         dense_topk: Mapping[str, Sequence[float]] | None = None,
         bm25_topk: Mapping[str, Sequence[float]] | None = None,
         first_stage: Mapping[str, float] | None = None,
+        n_docs: Mapping[str, int] | None = None,
     ) -> list[str]:
         """`fused_scores` の上位 m 個を返す（probe に答えなかった候補は選ばれない）．"""
         if bm25_scores is None:
             raise ValueError("bm25_probe needs the BM25 scores of the probe responses")
         fused = self.fused_scores(
-            candidates, probe_scores, bm25_scores, dense_topk, bm25_topk, first_stage
+            candidates, probe_scores, bm25_scores, dense_topk, bm25_topk, first_stage, n_docs
         )
         scores = [fused.get(c, float("-inf")) for c in candidates]
         return top_m(candidates, scores, self.m)

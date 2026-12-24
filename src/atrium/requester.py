@@ -1203,6 +1203,7 @@ class Requester:
         dense_topk_out: dict[str, list[float]] | None = None,
         bm25_topk_out: dict[str, list[float]] | None = None,
         viewer: Viewer | None = None,
+        n_docs_out: dict[str, int] | None = None,
     ) -> dict[str, float]:
         """probe（/v1/probe）の 1 段目：クエリ埋め込みを送り，データ源ごとの最高の検索スコアを集める．
 
@@ -1213,6 +1214,7 @@ class Requester:
         topk（d0009 B3．owner_score が vote・learned のとき．bm25 が要る）を渡すと，要求に載せ，ノードが返した受信箱ごとの密ベクトルの内積・BM25 の
         上位 topk 個の得点を dense_topk_out・bm25_topk_out（データ源の名前 → 降順の得点）に集める．
         viewer（d0010 F1）があれば，質問者の権限を要求に載せる（ノードは見てよい文書が無い受信箱には答えない）．
+        n_docs_out（owner_score=size_debiased．Iteration 68）を渡すと，要求に with_sizes を載せ，ノードが返した受信箱ごとの文書の数を集める．
         """
         target_set = None if targets is None else set(targets)
         source_of_shard = {
@@ -1239,6 +1241,8 @@ class Requester:
             )
             if topk is not None:
                 bm25_part += b',"topk":' + str(topk).encode()
+            if n_docs_out is not None:
+                bm25_part += b',"with_sizes":true'
             if encoder in encoded_embeddings:
                 body = (
                     b'{"shard_ids":'
@@ -1254,6 +1258,7 @@ class Requester:
                     embedding=embeddings[encoder].tolist(),
                     bm25=bm25,
                     topk=topk,
+                    with_sizes=True if n_docs_out is not None else None,
                     viewer_inbox=None if viewer is None else viewer.inbox,
                     viewer_addresses=None if viewer is None else sorted(viewer.addresses),
                 )
@@ -1297,6 +1302,14 @@ class Requester:
                 for sid, score in resp.bm25.items():
                     name = source_of_shard[sid].source
                     bm25_out[name] = max(bm25_out.get(name, float("-inf")), score)
+            if n_docs_out is not None:
+                if resp.n_docs is None:
+                    raise ValueError(
+                        f"node {resp.node_id} returned no n_docs for a with_sizes probe"
+                    )
+                for sid, count in resp.n_docs.items():
+                    name = source_of_shard[sid].source
+                    n_docs_out[name] = n_docs_out.get(name, 0) + count
             if topk is not None and dense_topk_out is not None and bm25_topk_out is not None:
                 if resp.dense_topk is None or resp.bm25_topk is None:
                     raise ValueError(
@@ -1377,6 +1390,7 @@ class Requester:
             bm25_scores: dict[str, float] = {}
             dense_topk: dict[str, list[float]] = {}
             bm25_topk: dict[str, list[float]] = {}
+            n_docs: dict[str, int] = {}
             probe_scores = await self._probe(
                 embeddings,
                 record,
@@ -1388,10 +1402,11 @@ class Requester:
                 dense_topk_out=dense_topk,
                 bm25_topk_out=bm25_topk,
                 viewer=viewer,
+                n_docs_out=n_docs if router.with_sizes else None,
             )
             start = time.perf_counter()
             selected = router.select_among(
-                candidates, probe_scores, bm25_scores, dense_topk, bm25_topk, first_stage
+                candidates, probe_scores, bm25_scores, dense_topk, bm25_topk, first_stage, n_docs
             )
             if viewer is not None:
                 # 見てよい文書が無い受信箱は probe に答えない．答えた受信箱が m 個に満たなくても，答えなかった受信箱は候補にしない
@@ -1400,7 +1415,13 @@ class Requester:
                 # p0007 A5：選んだ受信箱の probe の得点（密ベクトル・BM25・融合得点）を，候補の選び方の特徴量として残す
                 # probe に答えた受信箱が m 個に満たないと，答えなかった受信箱も選ばれうる（その得点は None）
                 fused = router.fused_scores(
-                    candidates, probe_scores, bm25_scores, dense_topk, bm25_topk, first_stage
+                    candidates,
+                    probe_scores,
+                    bm25_scores,
+                    dense_topk,
+                    bm25_topk,
+                    first_stage,
+                    n_docs,
                 )
                 record["probe_selected_scores"] = {
                     s: {
