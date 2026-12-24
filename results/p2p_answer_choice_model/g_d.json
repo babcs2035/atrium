@@ -1,0 +1,19 @@
+{
+ "F_star": "CLg",
+ "dev_accuracy_F_star": 0.7327001356852103,
+ "dev_accuracy_V2": 0.730325644504749,
+ "diff": 0.0023744911804613297,
+ "bootstrap_ci95": [
+  -0.0010176390773405698,
+  0.005766621438263229
+ ],
+ "bootstrap": {
+  "samples": 10000,
+  "seed": 69
+ },
+ "min_diff": 0.004,
+ "gain": 17,
+ "loss": 10,
+ "n": 2948,
+ "passed": false
+}
