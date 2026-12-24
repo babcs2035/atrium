@@ -1,0 +1,60 @@
+## wafl500 2026-12-24T12:24:24
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:05:39.130166829Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl501 2026-12-24T12:24:24
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:06:12.776607639Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl502 2026-12-24T12:24:24
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:06:49.459902548Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl503 2026-12-24T12:24:25
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:07:23.136991617Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl504 2026-12-24T12:24:25
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:07:53.87942752Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl505 2026-12-24T12:24:25
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:08:23.894282751Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl506 2026-12-24T12:24:25
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:08:52.149390158Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl507 2026-12-24T12:24:26
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:09:22.751374129Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl508 2026-12-24T12:24:26
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:09:44.795117649Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl509 2026-12-24T12:24:26
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:10:09.483693587Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl500 2026-12-24T12:26:48
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2026-12-24T03:31:04.692951998Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl501 2026-12-24T12:26:48
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:13:49.002897526Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl502 2026-12-24T12:26:49
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:13:35.055036204Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl503 2026-12-24T12:26:49
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:13:55.317759458Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl504 2026-12-24T12:26:49
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:14:05.355042398Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl505 2026-12-24T12:26:49
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:13:46.184805039Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl506 2026-12-24T12:26:50
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:13:40.603218672Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl507 2026-12-24T12:26:50
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:13:52.641229916Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl508 2026-12-24T12:26:50
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:13:37.397856898Z","size_vram":11123860438,"context_length":16384}]}
+
+## wafl509 2026-12-24T12:26:50
+{"models":[{"name":"phi4-judge:14b-q4k","model":"phi4-judge:14b-q4k","size":12675637573,"digest":"df6a022155f8ace59f23c766a6130a1741fae52a777750af01c774b19aeb2a48","details":{"parent_model":"","format":"gguf","family":"phi3","families":["phi3"],"parameter_size":"14.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T03:13:31.827651927Z","size_vram":11123860438,"context_length":16384}]}
+

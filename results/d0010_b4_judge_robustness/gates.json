@@ -1,0 +1,27 @@
+{
+ "G0": {
+  "n_questions": 2683,
+  "delta_Q": -0.012548142626413128,
+  "ci_Q": [
+   -0.028078022114548396,
+   0.0028574978258168707
+  ],
+  "pass": true
+ },
+ "G_J1": {
+  "smoke": {
+   "model": "phi4-judge:14b-q4k",
+   "n": 50,
+   "unparsed": 0,
+   "unparsed_rate": 0.0,
+   "mean_output_chars": 1030.92,
+   "seconds_total": 107.72644398699049,
+   "seconds_per_item": 2.15452887973981,
+   "urls": 10
+  },
+  "smoke_pass_unparsed": true,
+  "full_unparsed_rate": 0.005868289502282112,
+  "full_pass_unparsed": true,
+  "gpu_residency_check": "see gpu_ps.log (ollama ps; size_vram == size)"
+ }
+}

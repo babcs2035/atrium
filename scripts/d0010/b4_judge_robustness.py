@@ -246,11 +246,13 @@ def run_judge(args: argparse.Namespace) -> int:
 # ── verdict ───────────────────────────────────────────────────────────────────
 
 
-def build_new_runs(labels: Mapping[str, bool | None]) -> dict[str, list[Path]]:
+def build_new_runs(labels: Mapping[str, bool | None], qids: Sequence[str]) -> dict[str, list[Path]]:
     """J_M の判定から，E3 と同じ形の実行 dir（results.jsonl・judgements.jsonl）を runs_m/ の下に作る（既存の dir は触らない）．
 
+    問の集合は E3 と同じ（J_Q の判定の付いた 2,683 問）に揃える（それ以外の問の行は judgements に書かず，除かれる）．
     未判定（None）は不正解として judgements に書く（既存の判定の扱いと同じ．数は agreement.json に別に出す）．
     """
+    keep = set(qids)
     new: dict[str, list[Path]] = {}
     for arm, dirs in arm_runs().items():
         new[arm] = []
@@ -269,6 +271,7 @@ def build_new_runs(labels: Mapping[str, bool | None]) -> dict[str, list[Path]]:
                         "answer_overlap_lcs": None,
                     }
                     for q, a in run_rows(d)
+                    if q in keep
                 ],
             )
             new[arm].append(out)
@@ -312,8 +315,8 @@ def verdict() -> int:
     inbox_of_qid = {q: g["inbox"] for q, g in gold.items()}
 
     old_runs = arm_runs()
-    new_runs = build_new_runs(labels)
     qids, y_old, _ = rv.build_matrices(old_runs)
+    new_runs = build_new_runs(labels, qids)
     qids_new, y_new, info_new = rv.build_matrices(new_runs)
     if qids != qids_new:
         raise RuntimeError("question sets differ between the two judges")

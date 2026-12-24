@@ -1,0 +1,60 @@
+## wafl500 2026-12-24T11:10:42
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:52:34.230462175Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl501 2026-12-24T11:10:42
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:53:02.665140115Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl502 2026-12-24T11:10:43
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:53:37.741291877Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl503 2026-12-24T11:10:43
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:54:10.213347228Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl504 2026-12-24T11:10:43
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:54:38.449718866Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl505 2026-12-24T11:10:43
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:55:06.202229889Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl506 2026-12-24T11:10:44
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:55:32.252734838Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl507 2026-12-24T11:10:44
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:55:59.466810344Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl508 2026-12-24T11:10:44
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:56:20.441906657Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl509 2026-12-24T11:10:44
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:56:41.347646248Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl500 2026-12-24T11:11:39
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2026-12-24T02:16:35.271217807Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl501 2026-12-24T11:11:40
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:58:56.572704059Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl502 2026-12-24T11:11:40
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:58:52.130359111Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl503 2026-12-24T11:11:40
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:58:56.648484288Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl504 2026-12-24T11:11:40
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:58:54.006658611Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl505 2026-12-24T11:11:41
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:58:50.989815772Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl506 2026-12-24T11:11:41
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:58:50.655425907Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl507 2026-12-24T11:11:41
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:58:51.68716521Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl508 2026-12-24T11:11:41
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:58:53.718719925Z","size_vram":9581950401,"context_length":16384}]}
+
+## wafl509 2026-12-24T11:11:42
+{"models":[{"name":"ministral3-judge:8b-q4km","model":"ministral3-judge:8b-q4km","size":9581950401,"digest":"abe4d1ce45eb2f12af1698bcee793120bb262f850c6ff5fe852c113045e3a793","details":{"parent_model":"","format":"gguf","family":"mistral3","families":["mistral3"],"parameter_size":"8.5B","quantization_level":"Q4_K_M"},"expires_at":"2319-04-05T01:58:51.136436358Z","size_vram":9581950401,"context_length":16384}]}
+
