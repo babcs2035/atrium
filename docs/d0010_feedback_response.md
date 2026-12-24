@@ -174,6 +174,13 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 作業：V2 の選択の得点（または B2 の確率）を確信度とし，正誤との較正（信頼性図・ECE）を H で記述する．部分点は CRAG の「acceptable」（0.5）を判定モデルの 4 分類で出せるかを試す（判定の追加が要る）．
 - 費用：半日〜1 日．
 - 着手：Iteration 64（事前登録は journal の Iteration 64）．質問集合は運用ルール 19 により H4（2,586 問）を主にし，dev は事後の較正の当てはめと記述，H3 は併記だけ（上の作業の「H で記述」は書いた時点の文面で，H は使わない）．確信度は V2 が選んだ候補の予測確率（固定の重み）と B2 の sigmoid(A(q))．主の指標は等幅 15 区間の ECE で，完全な較正の下の ECE の分布と並べて読む．部分点は H4 の V2 の最終回答だけを qwen3:8b で 4 分類し，agent の確かめ 100 件で出せるかを事前の規則で決める．
+- 完了：Iteration 64（2026-12-24．記述で採否は無い）．結果の置き場所は `results/d0010_b3_calibration/`（`calibration.json`・`reliability_*.csv`・`partial_credit.json`・`labels/`・`manual_check/`・`gates.json`・`analysis_report.md`），集計は `scripts/d0010/b3_calibration.py`・`b3_judge.sh`．H4（2,586 問）の ECE_15（等幅 15 区間．完全な較正の下の平均 約 0.020・95% 点 約 0.029）は，V2 の確率 0.0475（平均の確信度 − 正答率 −0.045．「小さいずれ」で過小の向き），B2 の確率 0.1472（＋0.076．過信）．dev の V2 の確率は 0.0192（ずれを検出できない）．V2 の確率の平均は dev・H4・H3 で約 0.73 と変わらず，正答率だけが 0.730・0.776・0.797 と違うため，H4・H3 では一様に低めになる．dev で当てた Platt・isotonic はこれを直さない（0.0495・0.0507）．B2 の確率は 0.055 前後に下がるが過小に転じる．流し直し 9 回の ECE の標準偏差は 0.0003．部分点は「qwen3:8b では出せない」：acceptable は 17.5%，判定モデルが acceptable とした件の agent との一致は 0.10（29 件のうち 25 件を agent は perfect とした）．4 分類を 2 値にまとめた既存の判定との一致は 0.911 で，不一致の大半は既存の判定で誤答とした回答の格上げ（222 問）．限界：正誤は qwen3:8b の 2 値の判定で，確かめは agent（人手ではない）．続きは d0010 B4（判定モデルを替えた頑健性）．
+
+### d0010 B4. 判定モデルを替えた P2P と中央の差の頑健性（再採点．Iteration 64 の評価で追加）
+
+- 由来：輪講のコメントではなく，B1 の限界（判定モデルは qwen3:8b の 1 つ）と B3 の結果（同じ qwen3:8b でも 4 分類のプロンプトでは既存の誤答の 222 問を acceptable 以上にした．agent の確かめでも既存の誤答の一部を正解側とした）から，研究サイクルが追加した（backlog B184）．
+- 作業：qwen3 と別の系統の判定モデル（生成の llama3.1:8b と V2 の検証の gemma4-12b-it-qat は避ける）で，H3 の P2P（P-rrf の V2）と中央 C* の最終回答を既存と同じプロンプトで採点し直し，判定モデルの間の一致と，各判定モデルでの P2P − C* の差（E3 の −0.0125）を出す．
+- 判定：なし（記述）．構成を選ばない．
 
 ---
 
@@ -376,7 +383,8 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 12 | d0010 F2 | `d0010.F2_tls_auth_cost` | 実機 | tls は完了（Iteration 57．`results/d0010_f2_tls/`．P・C* の処理量は差なし，取得だけの R は約 6% 低下，P の p ＝ 1 の待ち時間 +11 ms）．tls_token は完了（Iteration 58．`results/d0010_f2_tls_token/`．P・C* の処理量は差なし，R は 5% の段で決まらず 1.5% を超えて下がる〔約 4%〕，P の p ＝ 1 の待ち時間 +3.9 ms） |
 | 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | inbox_size は完了（Iteration 59．記述．`results/d0010_c1_inbox_size/`）．duplicated_evidence は完了（Iteration 60．記述．`results/d0010_c1_dup_evidence/`．hit@3_label は H3 より −0.135，P − C* +0.008 は 0 を含む） |
 | 14 | d0010 D1 | `d0010.D1_scale_emulation` | 実機 | devices_15 は完了（Iteration 61．記述．`results/d0010_d1_scale/`．hit@3 +0.010，取得だけの処理量 1.41 倍，P-rrf の p ＝ 30 の処理量 0.60 倍，正答率 +0.007）．devices_60 は完了（Iteration 62．記述．`results/d0010_d1_scale60/`．D ＝ 24 固定で hit@3 −0.0135，取得だけの処理量 差を出さない，P-rrf の p ＝ 30 の処理量 0.836〔委託の群の偏りによる〕，正答率 −0.011）．devices_150 は完了（Iteration 63．記述．`results/d0010_d1_scale150/`．D ＝ 24 固定で hit@3 −0.0321〔網の縮み −0.0425・粒度の得 ＋0.0104〕，取得だけの処理量 決まらない，P-rrf の p ＝ 30 の処理量 1.070〔台数の効果とは書かない〕，正答率 −0.027）．全ての値を閉じた |
-| 15 | d0010 B3 | `d0010.B3_calibration` | 再集計 | 未着手 |
+| 15 | d0010 B3 | `d0010.B3_calibration` | 再集計 | 完了（Iteration 64．記述．`results/d0010_b3_calibration/`．H4 の ECE_15 は V2 の確率 0.0475〔小さいずれ・過小〕・B2 の確率 0.1472〔過信〕，dev で当てた Platt は V2 の確率を直さない．部分点は qwen3:8b では出せない〔acceptable の agent の一致 0.10〕） |
+| 16 | d0010 B4 | `d0010.B4_judge_robustness` | 再採点 | 未着手（Iteration 64 の評価で追加．backlog B184） |
 | − | d0010 C2・C3・D2 | levers に入れない | 人間の判断 U1・U2 | 保留 |
 
 ### G.2 levers に追記した内容（`config.yml` の登録と同じ．注記の細部は `config.yml` が正）

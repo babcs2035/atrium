@@ -691,7 +691,21 @@ levers:
             着手：Iteration 64（値 reliability_diagram．事前登録は journal の Iteration 64．backlog B183）．確信度は c_V2（V2 が選んだ候補の予測確率．固定の重み）と c_A（sigmoid(A(q))）．
             主は H4（2,586 問）の ECE_15（等幅）で，帰無の分布（y ～ Bernoulli(c)・種 64）と並べる．感度は等数 15・等幅 10・ECE_sweep・debiased．dev で当てた Platt・isotonic を H4 に当てる．
             H4 の 30 台の P30 の 9 実行で揺れ，H3 は併記．部分点は H4 の V2 の最終回答だけを qwen3:8b（wafl500〜509）で CRAG の 4 分類にし，agent の 100 件で「出せるか」を決める．
-            src/atrium/calibration_eval.py・partial_credit_eval.py，scripts/d0010/b3_calibration.py・b3_judge.sh → results/d0010_b3_calibration/"}
+            src/atrium/calibration_eval.py・partial_credit_eval.py，scripts/d0010/b3_calibration.py・b3_judge.sh → results/d0010_b3_calibration/．
+            完了（reliability_diagram）：Iteration 64（journal の Iteration 64「実行済み（評価）」．記述で採否は無い）．H4 の ECE_15：c_V2 0.0475（gap −0.045．小さいずれ・過小），
+            c_A 0.1472（gap ＋0.076．過信）．dev の c_V2 0.0192（検出できない）．dev で当てた Platt は c_V2 を直せない（0.0495．dev と H4 の正答率の違いによる一様な下振れ），c_A は 0.055（過小に転じる）．
+            9 実行の揺れ 標準偏差 0.0003．部分点は qwen3:8b で「出せない」（acceptable 0.175・agent の一致 0.10）．2 値と 4 分類の不一致 9%（主に既存の誤答からの格上げ 222 問）．
+            このレバーの値は全て閉じた．これで levers を使い切った．次は Iteration 64 の評価で追加した d0010.B4_judge_robustness（backlog B184）"}
+  # ---- Iteration 64 の評価で追加（2026-12-24．backlog B184 [auto-decided]）：levers を使い切ったため（research-cycle の手順 7-1）----
+  - {name: d0010.B4_judge_robustness, values: [second_judge_h3],
+     note: "仮称．d0010 B1・B3 の続き（輪講のコメントそのものではなく，B1 の限界「判定モデルは qwen3:8b の 1 つ」と B3 の学びから）．
+            B3 で，同じ qwen3:8b を 4 分類のプロンプトにすると既存の 2 値の判定で誤答とした H4 の 529 問のうち 222 問を acceptable 以上にし，
+            agent の確かめでも既存の誤答 53 件のうち 20 件を正解側とした（層化の標本．agent は人手ではない）．既存の判定の偽陰性が P2P と中央で違う率で起きていれば，
+            P2P − 中央の差（E3 の H3 の P-rrf V2 − C* ＝ −0.0125）が判定モデルに依って動く．
+            値 second_judge_h3：qwen3 と別の系統の判定モデル（生成の llama3.1:8b と V2 の検証の gemma4-12b-it-qat は避ける．wafl500〜509 の 12 GB に載るもの．候補と選び方は rc-researcher が事前登録で決める）で，
+            H3 の P-rrf の V2（results/d0010_e3_fair_central/derived/d0010_e3_h3_p_rrf_r{2,3}_V2）と C*（d0010_e3_h3_cstar_r{1,2,3}）の最終回答を，既存の 2 値の判定と同じプロンプトで採点し直す．
+            出すもの：判定モデルの間の一致・κ（全体と P2P・中央の別），P2P − C* の差を各判定モデルで（2 段のブートストラップ．E3 の区間の作り方），差の差，偽陰性の候補（片方の判定だけ正解）の P2P と中央の率．
+            H4 の B3 の 222 問の再採点を併記してよい．再採点だけで構成・config.yaml・既存の判定は変えない（追加だけ）．運用ルール 13・14・17・19．判定は記述（構成の採否は無い）"}
 
 # 2026-10-16 凍結（human-decided）．再開は p0006 §9.3 の条件．研究サイクルは次のレバーを選ぶとき，
 # このリストと，RQ-C（参加・離脱）に属する p0004・d0006 の未着手の項目を選ばない．
