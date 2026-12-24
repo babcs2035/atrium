@@ -16,14 +16,17 @@ from atrium.answer_select_eval import (
     S4_FEATURES,
     V2_FEATURES,
     V2A_FEATURES,
+    LinearSelector,
     QuestionCandidates,
     agreement_scores,
     apply_to_runs,
     baseline_choices,
+    choice_target,
     choose_for,
     choose_index,
     cross_validated_choices,
     decide_improvement,
+    fit_choice_selector,
     fit_selector,
     load_questions,
     paired_report,
@@ -373,3 +376,106 @@ def test_dev_gate_boundary_is_2171_of_2948_given_v2_at_2153() -> None:
     spec.loader.exec_module(module)
     assert module.passes_dev_gate(2170, 2153, 2948) is False
     assert module.passes_dev_gate(2171, 2153, 2948) is True
+
+
+# ── Iteration 69：条件付きロジット（CLg・CLq）と全体の標準化（PWg） ──────────────────────────
+
+
+def choice_training_questions(n: int) -> list[QuestionCandidates]:
+    """ce_max・ce_top1・log_chars が正解を示す学習用の問（正解は 3 候補の先頭）．"""
+    rng = np.random.default_rng(0)
+    out = []
+    for i in range(n):
+        noise = rng.normal(size=(3, 3))
+        noise[0] += 1.0
+        out.append(
+            question(
+                f"q{i}",
+                f"b{i % 7}",
+                ["a", "b", "c"],
+                [True, False, False],
+                ce_max=list(noise[:, 0]),
+                ce_top1=list(noise[:, 1]),
+                log_chars=list(noise[:, 2]),
+            )
+        )
+    return out
+
+
+def candidate_triple(c_ce_max: float, c_ce_top1: float) -> QuestionCandidates:
+    """候補 A・B は固定で，3 番目の候補 C の特徴量だけを替えた 1 問（agree などは欠損 → 0）．"""
+    return question(
+        "q",
+        "b",
+        ["a", "b", "c"],
+        [True, False, False],
+        ce_max=[2.0, 0.0, c_ce_max],
+        ce_top1=[0.0, 1.5, c_ce_top1],
+    )
+
+
+def test_clg_preference_between_two_candidates_ignores_the_third_candidate() -> None:
+    selector = fit_choice_selector("CLg", choice_training_questions(60))
+    ratios = []
+    for c in [(0.0, 0.0), (10.0, 0.0), (0.0, 10.0), (-5.0, 3.0)]:
+        p = selector.probabilities(candidate_triple(*c))
+        ratios.append(np.log(p[0] / p[1]))
+    assert ratios == pytest.approx([ratios[0]] * len(ratios))
+
+
+def test_v2_form_flips_the_choice_between_two_candidates_when_the_third_changes() -> None:
+    # V2 の 1 問の中の標準化では，3 番目の候補で標準偏差が変わり A と B の順位が入れ替わる（IIA を満たさない）
+    selector = LinearSelector("V2", ("ce_max", "ce_top1"), (1.0, 1.0), 0.0)
+    p_a_heavy = selector.probabilities(candidate_triple(10.0, 0.0))
+    p_b_heavy = selector.probabilities(candidate_triple(0.0, 10.0))
+    assert p_a_heavy[0] < p_a_heavy[1]
+    assert p_b_heavy[0] > p_b_heavy[1]
+
+
+def test_choice_target_is_none_without_a_correct_candidate_and_dropped_from_training() -> None:
+    questions = choice_training_questions(30)
+    no_correct = question(
+        "none",
+        "b0",
+        ["a", "b", "c"],
+        [False, False, False],
+        ce_max=[9.0, -9.0, 0.0],
+        ce_top1=[5.0, 1.0, 3.0],
+        log_chars=[1.0, 2.0, 3.0],
+    )
+    assert choice_target(no_correct) is None
+    # CLq の標準化は 1 問の中で閉じるので，正解の無い問を足しても係数は変わらない
+    base = fit_choice_selector("CLq", questions)
+    with_extra = fit_choice_selector("CLq", [*questions, no_correct])
+    assert with_extra.coef == pytest.approx(base.coef)
+
+
+def test_choice_target_is_uniform_over_the_correct_candidates() -> None:
+    two_correct = question("q", "b", ["a", "b", "c"], [True, False, True])
+    target = choice_target(two_correct)
+    assert target is not None
+    assert list(target) == pytest.approx([0.5, 0.0, 0.5])
+
+
+def test_clg_picks_the_first_candidate_when_all_features_are_identical() -> None:
+    selector = fit_choice_selector("CLg", choice_training_questions(40))
+    same = question(
+        "q",
+        "b",
+        ["a", "b", "c"],
+        [False, True, False],
+        ce_max=[1.0, 1.0, 1.0],
+        ce_top1=[2.0, 2.0, 2.0],
+    )
+    assert choose_index(selector.probabilities(same)) == 0
+
+
+def test_choice_forms_record_form_and_global_statistics_in_json() -> None:
+    questions = choice_training_questions(40)
+    clg = fit_choice_selector("CLg", questions).to_json()
+    clq = fit_choice_selector("CLq", questions).to_json()
+    assert clg["form"] == "CLg"
+    assert len(clg["mean"]) == len(clg["std"]) == len(V2_FEATURES)
+    assert clq["form"] == "CLq"
+    assert "mean" not in clq
+    assert "form" not in fit_selector("V2", questions).to_json()

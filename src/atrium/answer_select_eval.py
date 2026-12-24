@@ -14,6 +14,7 @@
 | V1 | 検証の LLM の得点 `v`（`atrium verify-features`）の最大．差 ≤ 1e-6 は同点で `ce_max` の大きい方（Iteration 28） | なし |
 | V2 | S3 の 10 特徴量に 1 問の中で標準化した `v` を足した 11 個のロジスティック回帰（Iteration 28） | dev |
 | V2a | V2 の 11 特徴量に 1 問の中で標準化した答えの有無の得点 `a` を足した 12 個（Iteration 53．`load_questions` の `answerability_features`） | dev |
+| CLg・CLq・PWg | V2 の 11 特徴量で選択の形だけ替えた腕（Iteration 69．`fit_choice_selector`）．CLg ＝ 条件付きロジット・学習の集合の全体の標準化，CLq ＝ 条件付きロジット・1 問の中の標準化，PWg ＝ 2 値のロジスティック回帰・全体の標準化 | dev |
 
 特徴量は 1 問の 3 候補の中で標準化する（平均・母標準偏差．分母に 1e-9．特徴量の無い候補は 0）．「書かれていない」型の表現は
 標準化しない 0/1．一致は他の候補との語の集合の F1 の最大（正規化は `atrium.merge.normalize_answer`）．
@@ -117,6 +118,10 @@ V2_FEATURES = (*S3_FEATURES, V_FEATURE)
 A_FEATURE = "a"
 V2A_FEATURES = (*V2_FEATURES, A_FEATURE)
 V_RULES = ("V1", "V2")
+# Iteration 69（p2p.answer_selector_choice_model）の形：CLg ＝ 条件付きロジット・全体の標準化，CLq ＝ 条件付きロジット・1 問の中の標準化，
+# PWg ＝ V2 と同じ 2 値のロジスティック回帰・全体の標準化．特徴量は V2 と同じ 11 個
+CHOICE_FORMS = ("CLg", "CLq", "PWg")
+CONDITIONAL_LOGIT_FORMS = ("CLg", "CLq")
 # 標準化しない特徴量（0/1）
 UNSTANDARDIZED = frozenset({"not_written"})
 # 「書かれていない」型の表現（事前登録で固定．dev を見て変えない）
@@ -282,6 +287,39 @@ def standardize_question(raw: F64Array, names: Sequence[str]) -> F64Array:
     return x
 
 
+def fit_global_stats(
+    questions: Sequence[QuestionCandidates], names: Sequence[str]
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """候補のある問の全候補を通した，特徴量ごとの平均・母標準偏差（欠損は除く．標準化しない特徴量・全て欠損の列は平均 0・標準偏差 1）．"""
+    raw = np.concatenate([q.raw for q in questions if q.sources])
+    mean: list[float] = []
+    std: list[float] = []
+    for name in names:
+        col = raw[:, FEATURE_NAMES.index(name)]
+        present = col[np.isfinite(col)]
+        if name in UNSTANDARDIZED or present.size == 0:
+            mean.append(0.0)
+            std.append(1.0)
+        else:
+            mean.append(float(present.mean()))
+            std.append(float(present.std()))
+    return tuple(mean), tuple(std)
+
+
+def standardize_global(
+    raw: F64Array, names: Sequence[str], mean: Sequence[float], std: Sequence[float]
+) -> F64Array:
+    """選んだ列を固定した平均・標準偏差で標準化する（欠損は標準化後に 0．標準化しない特徴量は元の値のまま，欠損は 0）．"""
+    x = raw[:, [FEATURE_NAMES.index(n) for n in names]].copy()
+    for k, name in enumerate(names):
+        col = x[:, k]
+        present = np.isfinite(col)
+        if name not in UNSTANDARDIZED:
+            col[present] = (col[present] - mean[k]) / (std[k] + STD_EPS)
+        col[~present] = 0.0
+    return x
+
+
 def choose_index(scores: Sequence[float]) -> int:
     """得点が最高（最高との差 ≤ TIE_TOLERANCE を同点とする）の候補のうち先の番号．全て −inf なら先頭．"""
     finite = [s if math.isfinite(s) else float("-inf") for s in scores]
@@ -293,30 +331,52 @@ def choose_index(scores: Sequence[float]) -> int:
 
 @dataclass(frozen=True)
 class LinearSelector:
-    """候補の正しさのロジスティック回帰（重みと切片）．1 問の中で確率が最大の候補を選ぶ（確率の単調変換なので得点は線形の項で足りる）．"""
+    """候補の正しさのロジスティック回帰（重みと切片）．1 問の中で確率が最大の候補を選ぶ（確率の単調変換なので得点は線形の項で足りる）．
+
+    Iteration 69 の 3 つの形（`CHOICE_FORMS`）では，form が入り，CLg・CLq は 1 問の候補の得点の softmax を確率とする条件付きロジット
+    （切片なし），mean・std があれば学習の集合の全候補で求めた統計での全体の標準化（無ければ V2 と同じ 1 問の中の標準化）．
+    """
 
     rule: str
     features: tuple[str, ...]
     coef: tuple[float, ...]
     intercept: float
+    form: str = ""
+    mean: tuple[float, ...] | None = None
+    std: tuple[float, ...] | None = None
 
     def probabilities(self, q: QuestionCandidates) -> list[float]:
-        """1 問の候補ごとの正解の確率（シグモイド）．"""
-        z = standardize_question(q.raw, self.features) @ np.asarray(self.coef) + self.intercept
+        """1 問の候補ごとの正解の確率（シグモイド．CLg・CLq は 1 問の中の softmax）．"""
+        if self.mean is not None and self.std is not None:
+            x = standardize_global(q.raw, self.features, self.mean, self.std)
+        else:
+            x = standardize_question(q.raw, self.features)
+        z = x @ np.asarray(self.coef) + self.intercept
+        if self.form in CONDITIONAL_LOGIT_FORMS:
+            e = np.exp(z - z.max())
+            return [float(p) for p in e / e.sum()]
         return [float(p) for p in 1.0 / (1.0 + np.exp(-z))]
 
     def to_json(self) -> dict[str, Any]:
-        """答えの重みの JSON（answer_selector.json の rule 以下）．"""
-        return {
+        """答えの重みの JSON（answer_selector.json の rule 以下）．Iteration 69 の形だけ form・mean・std を足す（V2 などの出力は変えない）．"""
+        doc: dict[str, Any] = {
             "rule": self.rule,
             "features": list(self.features),
             "coef": list(self.coef),
             "intercept": self.intercept,
         }
+        if self.form:
+            doc["form"] = self.form
+        if self.mean is not None and self.std is not None:
+            doc["mean"] = list(self.mean)
+            doc["std"] = list(self.std)
+        return doc
 
 
 def fit_selector(rule: str, questions: Sequence[QuestionCandidates]) -> LinearSelector:
     """候補の行（正解か否か）にロジスティック回帰（L2．C = LR_C．種 LR_SEED．class_weight なし）を当てはめる．"""
+    if rule in CHOICE_FORMS:
+        return fit_choice_selector(rule, questions)
     from sklearn.linear_model import LogisticRegression
 
     names = {"S3": S3_FEATURES, "S4": S4_FEATURES, "V2": V2_FEATURES, "V2a": V2A_FEATURES}[rule]
@@ -328,6 +388,78 @@ def fit_selector(rule: str, questions: Sequence[QuestionCandidates]) -> LinearSe
     return LinearSelector(
         rule, names, tuple(float(c) for c in model.coef_[0]), float(model.intercept_[0])
     )
+
+
+def choice_target(q: QuestionCandidates) -> F64Array | None:
+    """条件付きロジットの 1 問の目標の分布（正解の候補に一様．正解が 0 個なら None＝学習に使わない）．"""
+    n_correct = sum(q.correct)
+    if not n_correct:
+        return None
+    return np.asarray([1.0 / n_correct if c else 0.0 for c in q.correct], dtype=np.float64)
+
+
+def fit_choice_selector(form: str, questions: Sequence[QuestionCandidates]) -> LinearSelector:
+    """Iteration 69 の形（CLg・CLq・PWg）を V2 の 11 特徴量で当てはめる（L2 の強さは C = LR_C 相当）．
+
+    CLg・CLq は 1 問の損失 −Σ_i 目標_i log softmax(u)_i（ListNet の top-1）＋ ‖w‖²/(2C) を L-BFGS-B で最小にする（切片なし）．
+    PWg は V2 と同じ LogisticRegression を全体の標準化の特徴量に当てる．
+    """
+    if form not in CHOICE_FORMS:
+        raise ValueError(f"unknown form: {form}")
+    from scipy.optimize import minimize
+    from sklearn.linear_model import LogisticRegression
+
+    names = V2_FEATURES
+    usable = [q for q in questions if q.sources]
+    use_global = form in ("CLg", "PWg")
+    mean, std = fit_global_stats(usable, names) if use_global else (None, None)
+
+    def standardized(q: QuestionCandidates) -> F64Array:
+        """学習の集合の統計（CLg・PWg）か 1 問の中（CLq）での標準化．"""
+        if mean is not None and std is not None:
+            return standardize_global(q.raw, names, mean, std)
+        return standardize_question(q.raw, names)
+
+    if form == "PWg":
+        x = np.concatenate([standardized(q) for q in usable])
+        y = np.asarray([float(c) for q in usable for c in q.correct])
+        model = LogisticRegression(C=LR_C, random_state=LR_SEED, max_iter=LR_MAX_ITER)
+        model.fit(x, y)
+        return LinearSelector(
+            form,
+            names,
+            tuple(float(c) for c in model.coef_[0]),
+            float(model.intercept_[0]),
+            form,
+            mean,
+            std,
+        )
+    # 正解の候補が無い問は学習に使わない
+    trained = [(q, t) for q in usable if (t := choice_target(q)) is not None]
+    x = np.concatenate([standardized(q) for q, _ in trained])
+    target = np.concatenate([t for _, t in trained])
+    sizes = np.asarray([len(q.sources) for q, _ in trained])
+    starts = np.concatenate([[0], np.cumsum(sizes)[:-1]])
+
+    def loss_and_grad(w: F64Array) -> tuple[float, F64Array]:
+        """全問の −Σ 目標·log softmax（u = x·w）＋ ‖w‖²/(2C) とその勾配．"""
+        u = x @ w
+        shifted = u - np.repeat(np.maximum.reduceat(u, starts), sizes)
+        e = np.exp(shifted)
+        log_z = np.log(np.add.reduceat(e, starts))
+        p = e / np.repeat(np.add.reduceat(e, starts), sizes)
+        value = -float((target * (shifted - np.repeat(log_z, sizes))).sum())
+        grad = x.T @ (p - target)
+        return value + float(w @ w) / (2 * LR_C), grad + w / LR_C
+
+    result = minimize(
+        loss_and_grad,
+        np.zeros(x.shape[1]),
+        jac=True,
+        method="L-BFGS-B",
+        options={"maxiter": LR_MAX_ITER, "maxfun": 10 * LR_MAX_ITER},
+    )
+    return LinearSelector(form, names, tuple(float(c) for c in result.x), 0.0, form, mean, std)
 
 
 def rule_scores(rule: str, q: QuestionCandidates, selector: LinearSelector | None) -> list[float]:
