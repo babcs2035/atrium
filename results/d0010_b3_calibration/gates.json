@@ -1,0 +1,29 @@
+{
+ "G0": {
+  "observed": {
+   "h4_n": 2586,
+   "h4_correct": 2007,
+   "h4_accuracy": 0.7761020881670534,
+   "h4_auroc_c_v2": 0.7638963110976866,
+   "h4_auroc_a": 0.7645279518231958,
+   "dev_n": 2948,
+   "dev_correct": 2153
+  },
+  "checks": {
+   "h4_n": true,
+   "h4_correct": true,
+   "h4_auroc_c_v2": true,
+   "h4_auroc_a": true,
+   "dev_n": true,
+   "dev_correct": true
+  },
+  "passed": true,
+  "h4_base_run_candidate_judgement_correct": 2006
+ },
+ "G-CAL": {
+  "synthetic_mean": 0.020267678208004767,
+  "null_mean": 0.02040892932954212,
+  "abs_diff": 0.0001412511215373516,
+  "passed": true
+ }
+}

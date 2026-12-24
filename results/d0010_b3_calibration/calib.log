@@ -1,0 +1,12 @@
+c_V2/dev/none: ECE15=0.0192 reading=no_detectable_deviation
+c_V2/dev/platt: ECE15=0.0210 reading=no_detectable_deviation
+c_V2/dev/isotonic: ECE15=0.0000 reading=no_detectable_deviation
+c_V2/h4/none: ECE15=0.0475 reading=small_deviation
+c_V2/h4/platt: ECE15=0.0495 reading=small_deviation
+c_V2/h4/isotonic: ECE15=0.0507 reading=deviation_underconfident
+c_A/dev/none: ECE15=0.1922 reading=deviation_overconfident
+c_A/dev/platt: ECE15=0.0272 reading=small_deviation
+c_A/dev/isotonic: ECE15=0.0000 reading=no_detectable_deviation
+c_A/h4/none: ECE15=0.1472 reading=deviation_overconfident
+c_A/h4/platt: ECE15=0.0551 reading=deviation_underconfident
+c_A/h4/isotonic: ECE15=0.0553 reading=deviation_underconfident

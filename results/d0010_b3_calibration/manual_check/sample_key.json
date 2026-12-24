@@ -1,0 +1,402 @@
+{
+ "m000": {
+  "qid": "enronqa/holdout4/11434-0",
+  "judge_label": "missing"
+ },
+ "m001": {
+  "qid": "enronqa/holdout4/1053-0",
+  "judge_label": "incorrect"
+ },
+ "m002": {
+  "qid": "enronqa/holdout4/17850-0",
+  "judge_label": "acceptable"
+ },
+ "m003": {
+  "qid": "enronqa/holdout4/7035-0",
+  "judge_label": "acceptable"
+ },
+ "m004": {
+  "qid": "enronqa/holdout4/5272-0",
+  "judge_label": "perfect"
+ },
+ "m005": {
+  "qid": "enronqa/holdout4/13692-0",
+  "judge_label": "acceptable"
+ },
+ "m006": {
+  "qid": "enronqa/holdout4/8181-0",
+  "judge_label": "missing"
+ },
+ "m007": {
+  "qid": "enronqa/holdout4/14113-0",
+  "judge_label": "missing"
+ },
+ "m008": {
+  "qid": "enronqa/holdout4/40452-0",
+  "judge_label": "incorrect"
+ },
+ "m009": {
+  "qid": "enronqa/holdout4/6385-0",
+  "judge_label": "missing"
+ },
+ "m010": {
+  "qid": "enronqa/holdout4/5453-0",
+  "judge_label": "perfect"
+ },
+ "m011": {
+  "qid": "enronqa/holdout4/33124-0",
+  "judge_label": "acceptable"
+ },
+ "m012": {
+  "qid": "enronqa/holdout4/2978-0",
+  "judge_label": "incorrect"
+ },
+ "m013": {
+  "qid": "enronqa/holdout4/6252-0",
+  "judge_label": "incorrect"
+ },
+ "m014": {
+  "qid": "enronqa/holdout4/4358-0",
+  "judge_label": "perfect"
+ },
+ "m015": {
+  "qid": "enronqa/holdout4/15757-0",
+  "judge_label": "acceptable"
+ },
+ "m016": {
+  "qid": "enronqa/holdout4/8346-0",
+  "judge_label": "perfect"
+ },
+ "m017": {
+  "qid": "enronqa/holdout4/4413-0",
+  "judge_label": "incorrect"
+ },
+ "m018": {
+  "qid": "enronqa/holdout4/10411-0",
+  "judge_label": "perfect"
+ },
+ "m019": {
+  "qid": "enronqa/holdout4/8865-0",
+  "judge_label": "incorrect"
+ },
+ "m020": {
+  "qid": "enronqa/holdout4/19816-1",
+  "judge_label": "incorrect"
+ },
+ "m021": {
+  "qid": "enronqa/holdout4/48389-0",
+  "judge_label": "incorrect"
+ },
+ "m022": {
+  "qid": "enronqa/holdout4/14656-0",
+  "judge_label": "acceptable"
+ },
+ "m023": {
+  "qid": "enronqa/holdout4/15356-0",
+  "judge_label": "incorrect"
+ },
+ "m024": {
+  "qid": "enronqa/holdout4/30730-0",
+  "judge_label": "acceptable"
+ },
+ "m025": {
+  "qid": "enronqa/holdout4/8846-0",
+  "judge_label": "incorrect"
+ },
+ "m026": {
+  "qid": "enronqa/holdout4/2724-0",
+  "judge_label": "acceptable"
+ },
+ "m027": {
+  "qid": "enronqa/holdout4/1164-0",
+  "judge_label": "incorrect"
+ },
+ "m028": {
+  "qid": "enronqa/holdout4/60518-0",
+  "judge_label": "incorrect"
+ },
+ "m029": {
+  "qid": "enronqa/holdout4/9970-0",
+  "judge_label": "perfect"
+ },
+ "m030": {
+  "qid": "enronqa/holdout4/11093-0",
+  "judge_label": "perfect"
+ },
+ "m031": {
+  "qid": "enronqa/holdout4/6367-0",
+  "judge_label": "perfect"
+ },
+ "m032": {
+  "qid": "enronqa/holdout4/6768-1",
+  "judge_label": "missing"
+ },
+ "m033": {
+  "qid": "enronqa/holdout4/5422-0",
+  "judge_label": "acceptable"
+ },
+ "m034": {
+  "qid": "enronqa/holdout4/2541-0",
+  "judge_label": "acceptable"
+ },
+ "m035": {
+  "qid": "enronqa/holdout4/24766-1",
+  "judge_label": "incorrect"
+ },
+ "m036": {
+  "qid": "enronqa/holdout4/6494-0",
+  "judge_label": "incorrect"
+ },
+ "m037": {
+  "qid": "enronqa/holdout4/28414-0",
+  "judge_label": "acceptable"
+ },
+ "m038": {
+  "qid": "enronqa/holdout4/13153-0",
+  "judge_label": "perfect"
+ },
+ "m039": {
+  "qid": "enronqa/holdout4/35484-0",
+  "judge_label": "perfect"
+ },
+ "m040": {
+  "qid": "enronqa/holdout4/1337-0",
+  "judge_label": "missing"
+ },
+ "m041": {
+  "qid": "enronqa/holdout4/41521-0",
+  "judge_label": "perfect"
+ },
+ "m042": {
+  "qid": "enronqa/holdout4/10901-0",
+  "judge_label": "perfect"
+ },
+ "m043": {
+  "qid": "enronqa/holdout4/7115-1",
+  "judge_label": "acceptable"
+ },
+ "m044": {
+  "qid": "enronqa/holdout4/2112-1",
+  "judge_label": "acceptable"
+ },
+ "m045": {
+  "qid": "enronqa/holdout4/22948-0",
+  "judge_label": "perfect"
+ },
+ "m046": {
+  "qid": "enronqa/holdout4/54423-0",
+  "judge_label": "perfect"
+ },
+ "m047": {
+  "qid": "enronqa/holdout4/3284-1",
+  "judge_label": "acceptable"
+ },
+ "m048": {
+  "qid": "enronqa/holdout4/49924-0",
+  "judge_label": "perfect"
+ },
+ "m049": {
+  "qid": "enronqa/holdout4/3602-0",
+  "judge_label": "acceptable"
+ },
+ "m050": {
+  "qid": "enronqa/holdout4/17926-0",
+  "judge_label": "incorrect"
+ },
+ "m051": {
+  "qid": "enronqa/holdout4/57989-0",
+  "judge_label": "acceptable"
+ },
+ "m052": {
+  "qid": "enronqa/holdout4/9331-1",
+  "judge_label": "perfect"
+ },
+ "m053": {
+  "qid": "enronqa/holdout4/16787-0",
+  "judge_label": "perfect"
+ },
+ "m054": {
+  "qid": "enronqa/holdout4/3605-0",
+  "judge_label": "acceptable"
+ },
+ "m055": {
+  "qid": "enronqa/holdout4/5979-0",
+  "judge_label": "missing"
+ },
+ "m056": {
+  "qid": "enronqa/holdout4/36966-0",
+  "judge_label": "missing"
+ },
+ "m057": {
+  "qid": "enronqa/holdout4/11564-0",
+  "judge_label": "incorrect"
+ },
+ "m058": {
+  "qid": "enronqa/holdout4/25805-0",
+  "judge_label": "perfect"
+ },
+ "m059": {
+  "qid": "enronqa/holdout4/22194-0",
+  "judge_label": "acceptable"
+ },
+ "m060": {
+  "qid": "enronqa/holdout4/31280-1",
+  "judge_label": "acceptable"
+ },
+ "m061": {
+  "qid": "enronqa/holdout4/28756-0",
+  "judge_label": "incorrect"
+ },
+ "m062": {
+  "qid": "enronqa/holdout4/12612-0",
+  "judge_label": "acceptable"
+ },
+ "m063": {
+  "qid": "enronqa/holdout4/27765-0",
+  "judge_label": "perfect"
+ },
+ "m064": {
+  "qid": "enronqa/holdout4/1261-0",
+  "judge_label": "missing"
+ },
+ "m065": {
+  "qid": "enronqa/holdout4/3018-0",
+  "judge_label": "incorrect"
+ },
+ "m066": {
+  "qid": "enronqa/holdout4/17521-0",
+  "judge_label": "acceptable"
+ },
+ "m067": {
+  "qid": "enronqa/holdout4/7150-0",
+  "judge_label": "incorrect"
+ },
+ "m068": {
+  "qid": "enronqa/holdout4/49876-0",
+  "judge_label": "acceptable"
+ },
+ "m069": {
+  "qid": "enronqa/holdout4/66718-0",
+  "judge_label": "incorrect"
+ },
+ "m070": {
+  "qid": "enronqa/holdout4/2726-0",
+  "judge_label": "missing"
+ },
+ "m071": {
+  "qid": "enronqa/holdout4/9892-0",
+  "judge_label": "perfect"
+ },
+ "m072": {
+  "qid": "enronqa/holdout4/2860-0",
+  "judge_label": "perfect"
+ },
+ "m073": {
+  "qid": "enronqa/holdout4/6044-0",
+  "judge_label": "perfect"
+ },
+ "m074": {
+  "qid": "enronqa/holdout4/67034-0",
+  "judge_label": "incorrect"
+ },
+ "m075": {
+  "qid": "enronqa/holdout4/15395-0",
+  "judge_label": "incorrect"
+ },
+ "m076": {
+  "qid": "enronqa/holdout4/16291-0",
+  "judge_label": "perfect"
+ },
+ "m077": {
+  "qid": "enronqa/holdout4/28167-0",
+  "judge_label": "incorrect"
+ },
+ "m078": {
+  "qid": "enronqa/holdout4/44492-0",
+  "judge_label": "acceptable"
+ },
+ "m079": {
+  "qid": "enronqa/holdout4/6489-0",
+  "judge_label": "perfect"
+ },
+ "m080": {
+  "qid": "enronqa/holdout4/28636-0",
+  "judge_label": "perfect"
+ },
+ "m081": {
+  "qid": "enronqa/holdout4/30541-0",
+  "judge_label": "incorrect"
+ },
+ "m082": {
+  "qid": "enronqa/holdout4/2514-0",
+  "judge_label": "perfect"
+ },
+ "m083": {
+  "qid": "enronqa/holdout4/1603-1",
+  "judge_label": "missing"
+ },
+ "m084": {
+  "qid": "enronqa/holdout4/18113-0",
+  "judge_label": "acceptable"
+ },
+ "m085": {
+  "qid": "enronqa/holdout4/64000-0",
+  "judge_label": "acceptable"
+ },
+ "m086": {
+  "qid": "enronqa/holdout4/40969-0",
+  "judge_label": "incorrect"
+ },
+ "m087": {
+  "qid": "enronqa/holdout4/20446-0",
+  "judge_label": "perfect"
+ },
+ "m088": {
+  "qid": "enronqa/holdout4/5151-1",
+  "judge_label": "missing"
+ },
+ "m089": {
+  "qid": "enronqa/holdout4/14879-0",
+  "judge_label": "missing"
+ },
+ "m090": {
+  "qid": "enronqa/holdout4/15933-0",
+  "judge_label": "acceptable"
+ },
+ "m091": {
+  "qid": "enronqa/holdout4/1892-1",
+  "judge_label": "incorrect"
+ },
+ "m092": {
+  "qid": "enronqa/holdout4/7232-0",
+  "judge_label": "acceptable"
+ },
+ "m093": {
+  "qid": "enronqa/holdout4/11903-0",
+  "judge_label": "incorrect"
+ },
+ "m094": {
+  "qid": "enronqa/holdout4/35019-0",
+  "judge_label": "incorrect"
+ },
+ "m095": {
+  "qid": "enronqa/holdout4/14013-0",
+  "judge_label": "acceptable"
+ },
+ "m096": {
+  "qid": "enronqa/holdout4/52842-0",
+  "judge_label": "incorrect"
+ },
+ "m097": {
+  "qid": "enronqa/holdout4/30652-0",
+  "judge_label": "perfect"
+ },
+ "m098": {
+  "qid": "enronqa/holdout4/31073-0",
+  "judge_label": "acceptable"
+ },
+ "m099": {
+  "qid": "enronqa/holdout4/3809-0",
+  "judge_label": "perfect"
+ }
+}

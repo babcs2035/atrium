@@ -1,0 +1,103 @@
+{
+ "preregistration": "journal Iteration 64 / backlog B183",
+ "prompt_sha256": "02832e6bec70bfbe6d9f005927460fec06b5982fe8fd21d533a9bca5b3fdc2a1",
+ "n": 2586,
+ "label_counts": {
+  "perfect": 1774,
+  "incorrect": 345,
+  "acceptable": 453,
+  "missing": 13,
+  "None": 1
+ },
+ "label_rates": {
+  "perfect": 0.6860015467904099,
+  "incorrect": 0.1334106728538283,
+  "acceptable": 0.1751740139211137,
+  "missing": 0.005027068832173241,
+  "None": 0.0003866976024748647
+ },
+ "status_counts": {
+  "model": 2585,
+  "unparsed": 1
+ },
+ "unjudged_rate": 0.0003866976024748647,
+ "contingency_existing_vs_crag4": {
+  "correct|None": 1,
+  "correct|acceptable": 272,
+  "correct|incorrect": 4,
+  "correct|missing": 1,
+  "correct|perfect": 1729,
+  "dont_know|acceptable": 3,
+  "dont_know|incorrect": 43,
+  "dont_know|missing": 3,
+  "dont_know|perfect": 1,
+  "fabricated|acceptable": 178,
+  "fabricated|incorrect": 298,
+  "fabricated|missing": 9,
+  "fabricated|perfect": 44
+ },
+ "binary_agreement_with_existing_correct": 0.9106382978723404,
+ "n_binary_compared": 2585,
+ "truthfulness_h": 0.6404255319148936,
+ "crag_3value_same_questions": 0.5713733075435203,
+ "n_paired": 2585,
+ "truthfulness_h_minus_crag_3value": {
+  "delta": 0.0690522243713733,
+  "bootstrap_ci95": [
+   0.04951644100580271,
+   0.08936170212765958
+  ]
+ },
+ "existing_crag_h4": 0.57153905645785,
+ "manual_check": {
+  "n": 100,
+  "agreement": 0.61,
+  "kappa_4class": 0.460431654676259,
+  "binary_agreement": 0.89,
+  "per_judge_class": {
+   "perfect": {
+    "n_judge": 29,
+    "agree": 1.0
+   },
+   "acceptable": {
+    "n_judge": 29,
+    "agree": 0.10344827586206896
+   },
+   "missing": {
+    "n_judge": 13,
+    "agree": 0.46153846153846156
+   },
+   "incorrect": {
+    "n_judge": 29,
+    "agree": 0.7931034482758621
+   }
+  },
+  "confusion": {
+   "acceptable->acceptable": 3,
+   "acceptable->incorrect": 1,
+   "acceptable->perfect": 25,
+   "incorrect->acceptable": 3,
+   "incorrect->incorrect": 23,
+   "incorrect->missing": 2,
+   "incorrect->perfect": 1,
+   "missing->acceptable": 4,
+   "missing->incorrect": 1,
+   "missing->missing": 6,
+   "missing->perfect": 2,
+   "perfect->perfect": 29
+  },
+  "agent_distribution": {
+   "missing": 8,
+   "incorrect": 25,
+   "perfect": 57,
+   "acceptable": 10
+  }
+ },
+ "can_produce_partial_credit_rule": {
+  "unjudged_rate_le_0.02": true,
+  "binary_agreement_ge_0.90": true,
+  "acceptable_agent_agreement_ge_0.70": false,
+  "n_acceptable_checked": 29
+ },
+ "can_produce_partial_credit": false
+}
