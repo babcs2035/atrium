@@ -780,7 +780,22 @@ levers:
             新しい dev の実行は，次のレバー（一覧の検証・特徴量の追加）の dev の学習の集合にもなる．config.yaml・answer_verifier_selector.json は変えない（新しい重みは別のファイル）
             着手：Iteration 70（事前登録は journal の Iteration 70．backlog B195）．実機の dev の実行は results/p2p_rt_dev_p_rrf（e3_config.py p_rrf --split dev）．
             G-C は run_meta.json の config が d0010_e3_h3_p_rrf_r2 と question_split だけ違うこと．G-D は新しい dev で V2c の受信箱で束ねた 5 分割の外側 − 固定の V2 の当てはめ ≥ ＋0.004 かつ問の対応ありの区間の下端 > 0（種 70）．
-            採否は H3 のオフラインの V2c − V2 の 2 段の区間（下端 > 0 で採用・上端 ≤ 0 で棄却）．scripts/p2p_selector_retrain/ → results/p2p_selector_retrain/"}
+            採否は H3 のオフラインの V2c − V2 の 2 段の区間（下端 > 0 で採用・上端 ≤ 0 で棄却）．scripts/p2p_selector_retrain/ → results/p2p_selector_retrain/
+            完了：Iteration 70（2026-12-25．棄却（dev））．新しい dev の候補の天井 0.7704・固定の V2 0.7486・実機の max_score 0.6455．V2c の外側 − 固定の V2 ＝ −0.0007 [−0.0017, 0.0000]（0 : 2．選択が替わった問 13）で G-D 不通過．H3 は計算していない．
+            11 特徴量の分布・AUC は古い dev とほぼ同じで，V2c と V2 の係数の余弦は 0.9999（B188 の仮説は支持されない）．sanitize が候補の回答の文字列を変えるので，特徴量は sanitize の後に読む．
+            このレバーの値は全て閉じた．levers を使い切った．次は p2p.answer_selector_listwise_feature（backlog B196）"}
+  # ---- Iteration 70 の評価で追加（2026-12-25．backlog B196 [auto-decided]）：levers を使い切ったため（research-cycle の手順 7-1）----
+  - {name: p2p.answer_selector_listwise_feature, values: [dev_gemma4_list],
+     note: "仮称．11 特徴量の線形の選択器 V2 は，形の変更（Iteration 69：dev ＋0.0024）と学習の集合の変更（Iteration 70：dev −0.0007）のどちらでも選択が 0.4〜4.9% しか替わらず，
+            新しい dev で天井まで 2.2 ポイント（64 問）を残して飽和している．いまの特徴量は全て候補ごとに独立に作る値（agree を除く）で，候補の回答を並べて比べる情報が無い．
+            値 dev_gemma4_list：gemma4-12b-it-qat（既存の検証モデル．運用ルール 15）に 1 問の 3 候補の回答（と各候補の根拠の文脈の要約か ce の上位の断片）を並べて渡し，正しい候補を 1 つ選ばせ，
+            その選好（例：各候補を選ぶ確率，または選ばれたかの 0/1）を V2 の 12 番目の特徴量として足す（V2L）．形・C ＝ 1・受信箱で束ねた 5 分割は V2 と同じ．置き換えではなく足すので，効かなければ重みが 0 に近づく．
+            学習・ゲートは新しい dev（results/p2p_rt_dev_p_rrf．Iteration 70 で作った，いまの主構成の候補）．ゲートの例：新しい dev で V2L の外側 − V2c の外側 ≥ ＋0.004 かつ問の対応ありの区間の下端 > 0
+            （同じ学習の集合で特徴量だけを比べる．V2c ≈ V2 は Iteration 70 で確かめた）．主は H3 のオフライン（P-rrf の 3 回の候補）の V2L − 固定の V2（2 段のブートストラップ）．
+            費用：gemma4-12b の呼び出しが dev 2,948 回 ＋ H3 3 × 2,684 回（wafl500〜509．既存の verify-features は 1 問あたり 3 回で同じ集合を処理できた）．プロンプト・出力の取り方・位置の偏りの対策（候補の順の入れ替え）は rc-researcher が事前登録で決める．
+            参考：質問者の 8B が回答だけから選ぶ llm_select は max_score より 0.16〜0.19 低かった（p0007 A1）ので，単独の選択器にはしない．
+            運用ルール 17：中央に候補の間の選択は無く対応する改良は無い（C* は E3 の 3 回）．運用ルール 10・19：学習は dev だけ，H3 は判定だけ，H4 は使わない．運用ルール 8・14：GPU は wafl500〜509 だけ．
+            config.yaml・実機の経路・answer_verifier_selector.json は変えない（追加だけ）"}
 
 # 2026-10-16 凍結（human-decided）．再開は p0006 §9.3 の条件．研究サイクルは次のレバーを選ぶとき，
 # このリストと，RQ-C（参加・離脱）に属する p0004・d0006 の未着手の項目を選ばない．

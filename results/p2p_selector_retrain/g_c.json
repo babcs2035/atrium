@@ -1,0 +1,31 @@
+{
+ "run_id": "p2p_rt_dev_p_rrf",
+ "differing_config_keys": {
+  "experiment.question_split": [
+   "holdout3",
+   "dev"
+  ]
+ },
+ "keys_only_in_new": {
+  "experiment.acl_filter": "none",
+  "routing.owner_size_family": "lin",
+  "experiment.question_ids_path": null,
+  "experiment.acl_roles_path": null,
+  "experiment.transport": "plain",
+  "routing.owner_size_weight": 0.0,
+  "cluster.logical_devices": null,
+  "cluster.slot_placement": "slot_lpt"
+ },
+ "keys_only_in_new_not_at_default": {},
+ "keys_only_in_reference": {},
+ "n_rows": 2948,
+ "n_unique_qids": 2948,
+ "same_questions_as_old_dev": true,
+ "n_rows_without_candidates_or_with_error": 0,
+ "qids_without_answer": [],
+ "failures": 0,
+ "question_split": "dev",
+ "started_at": 1798117509.1768632,
+ "finished_at": 1798120789.1487956,
+ "passed": true
+}

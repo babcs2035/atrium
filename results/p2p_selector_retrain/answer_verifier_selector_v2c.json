@@ -1,0 +1,39 @@
+{
+ "chosen": "V2",
+ "trained_on": "new dev (2948 questions; results/p2p_rt_dev_p_rrf; verify results/p2p_rt_dev_p_rrf/verify_features.jsonl)",
+ "model": "LogisticRegression(C=1.0, random_state=12, penalty=l2)",
+ "not_written_pattern": "\\b(not (mentioned|provided|specified|stated|included|available)|does not (mention|say|specify|provide|include|state)|no (information|mention)|cannot be determined|unable to (determine|find)|there is no)\\b",
+ "weights": {
+  "V2": {
+   "rule": "V2",
+   "features": [
+    "ce_max",
+    "ce_top1",
+    "probe_fused",
+    "top_score",
+    "bm25_max",
+    "rrf_max",
+    "avg_logprob",
+    "log_chars",
+    "agree",
+    "not_written",
+    "v"
+   ],
+   "coef": [
+    0.43852902795667614,
+    0.1430995437499002,
+    0.37269896793792767,
+    0.060779257606105676,
+    0.15102984686773951,
+    0.1008797562762842,
+    0.29131535183979507,
+    0.03357064829777314,
+    -0.04511791080377842,
+    -3.388004130549332,
+    0.6133613483263197
+   ],
+   "intercept": -0.6331920672329037
+  }
+ },
+ "chosen_sha256": "3e7153bc863414be9f186e3cf44c7b048106535d934ac45a62009d7cfd8088ea"
+}
