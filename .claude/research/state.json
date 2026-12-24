@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 69,
-  "iteration_name": "回答の選択器を候補の入れ替わりに強い選択の模型へ替える",
-  "phase": "evaluate",
+  "iteration": 70,
+  "iteration_name": "回答の選択器をいまのプロンプトの dev の候補で学び直す",
+  "phase": "execute",
   "status": "running",
-  "current_lever": "p2p.answer_selector_choice_model",
-  "experiment_dir": "results/p2p_answer_choice_model",
+  "current_lever": "p2p.answer_selector_retrain_current_prompt=dev_p_rrf_live",
+  "experiment_dir": null,
   "experiment_deadline": null,
-  "updated_at": 1798111534,
-  "last_slack_ts": "1798100948.425299",
-  "iteration_thread_ts": "1798116142.767059",
+  "updated_at": 1798117022,
+  "last_slack_ts": "1798117058.077079",
+  "iteration_thread_ts": "1798117054.788639",
   "notion_toggle_created": true,
-  "last_commit": "51ec287"
+  "last_commit": "621c42e"
 }

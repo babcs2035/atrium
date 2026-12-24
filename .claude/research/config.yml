@@ -777,7 +777,10 @@ levers:
             既存の後処理（ce → qwen3:8b の候補ごとの判定 → gemma4-12b-it-qat の検証 → 棄権の判定．wafl500〜509）で特徴量を作り，V2 と同じ形・11 特徴量・C ＝ 1・受信箱で束ねた 5 分割で学び直した V2c を作る．
             比べるのは H3 のオフライン（P-rrf の 3 回の候補）の V2c − V2（2 段のブートストラップ）．dev のゲート（例：新しい dev の候補での V2c の交差検証の外側 − 固定の V2 の当てはめ）と閾値は rc-researcher が事前登録で決める．
             単一レバーは学習の集合だけ（形・特徴量は V2 のまま）．運用ルール 17：中央に候補の間の選択は無く対応する改良は無い（C* は E3 の 3 回）．運用ルール 10・19：学習は dev だけ，H3 は判定だけ，H4 は使わない．
-            新しい dev の実行は，次のレバー（一覧の検証・特徴量の追加）の dev の学習の集合にもなる．config.yaml・answer_verifier_selector.json は変えない（新しい重みは別のファイル）"}
+            新しい dev の実行は，次のレバー（一覧の検証・特徴量の追加）の dev の学習の集合にもなる．config.yaml・answer_verifier_selector.json は変えない（新しい重みは別のファイル）
+            着手：Iteration 70（事前登録は journal の Iteration 70．backlog B195）．実機の dev の実行は results/p2p_rt_dev_p_rrf（e3_config.py p_rrf --split dev）．
+            G-C は run_meta.json の config が d0010_e3_h3_p_rrf_r2 と question_split だけ違うこと．G-D は新しい dev で V2c の受信箱で束ねた 5 分割の外側 − 固定の V2 の当てはめ ≥ ＋0.004 かつ問の対応ありの区間の下端 > 0（種 70）．
+            採否は H3 のオフラインの V2c − V2 の 2 段の区間（下端 > 0 で採用・上端 ≤ 0 で棄却）．scripts/p2p_selector_retrain/ → results/p2p_selector_retrain/"}
 
 # 2026-10-16 凍結（human-decided）．再開は p0006 §9.3 の条件．研究サイクルは次のレバーを選ぶとき，
 # このリストと，RQ-C（参加・離脱）に属する p0004・d0006 の未着手の項目を選ばない．

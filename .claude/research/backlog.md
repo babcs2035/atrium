@@ -17,6 +17,12 @@
 
 ---
 
+## B195 [auto-decided 2026-12-24] Iteration 70（p2p.answer_selector_retrain_current_prompt・値 dev_p_rrf_live）の事前登録で，dev の実行の条件・ゲートの形と閾値を決めた
+- 状況: B194 (3) で rc-researcher に任された設計の項目（dev のゲートの形と閾値）．
+- 自動選択: (1) 新しい dev の実機は `e3_config.py p_rrf --split dev` の 1 回（run_id `p2p_rt_dev_p_rrf`）．G-C で run_meta.json の config が `d0010_e3_h3_p_rrf_r2` と `question_split` だけ違うことを確かめる．(2) G-D は新しい dev で「V2c の受信箱で束ねた 5 分割の外側 − 固定の V2 の当てはめ」≥ ＋0.004 かつ問の対応ありの区間（10,000 回・種 70）の下端 > 0（Iteration 69 と同じ閾値）．(3) 採否は H3 のオフラインの V2c − V2 の 2 段の区間（下端 > 0 で採用，上端 ≤ 0 で棄却，他は決まらない）．(4) 古い dev と新しい dev を合わせた学習は行わない（単一レバー）．
+- 根拠: (a) 固定の V2 は新しい dev を学習に使っていないので，V2c の外側との比較は両方とも見ていない問での比較になる．(b) 閾値を Iteration 69 と揃えると，形の変更（＋0.0024）と学習の集合の変更の効きを同じ物差しで比べられる．(c) G-C は B188 の学び（ゲートの相手の構成の差を先に確かめる）による．
+- 要レビュー（可逆）: (a) 実機（質問者と専門家 30 台）を約 1 時間，wafl500〜509 を 1〜3 時間使う（推測）．(b) G-D は dev の 2,948 問の 1 回の実行だけで，dev の流し直しの揺れは測らない．(c) 採用でも主構成の選択器は替えない（人間の判断）．
+
 ## B194 [auto-decided 2026-12-24] Iteration 69（p2p.answer_selector_choice_model・値 dev_selected_h3）は「棄却（dev）」．levers を使い切ったので，新しいレバー `p2p.answer_selector_retrain_current_prompt`（値 `dev_p_rrf_live`）を levers の末尾へ追記した（research-cycle の手順 7-1）
 - 状況: Iteration 69 の phase 3．G0・G-T 通過，F\* ＝ CLg で dev の F\* − V2 ＝ ＋0.0024 [−0.0010, ＋0.0058]（17 : 10）．G-D 不通過で，事前登録の規則により H3 は計算していない．このレバーを閉じると levers を全て使い切る．Iteration 69 は手順 7-2 の再探索の結果だが，結果から実行できるレバーを考案できたので 7-3（収束）にはしない．
 - 自動選択:
