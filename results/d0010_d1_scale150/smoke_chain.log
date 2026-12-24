@@ -1,0 +1,21 @@
+[2026-12-23_19:38:31] ROUND smoke BEGIN
+[2026-12-23_19:38:35] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-23_19:39:37] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-23_19:40:40] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-23_19:40:40] round smoke confound=none
+[2026-12-23_19:40:43] BEGIN d0010_d1f_smoke_n150_r30
+[2026-12-23_19:40:44] d0010_d1f_smoke_n150_r30 runner check: 0 killed of 20
+[2026-12-23_19:43:43] d0010_d1f_smoke_n150_r30 deployed (150:r; deploy check ok)
+[2026-12-23_19:46:28] d0010_d1f_smoke_n150_r30 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_19:46:42] BEGIN d0010_d1f_smoke_n150_p1
+[2026-12-23_19:46:43] d0010_d1f_smoke_n150_p1 runner check: 0 killed of 20
+[2026-12-23_19:49:50] d0010_d1f_smoke_n150_p1 deployed (150:p; deploy check ok)
+[2026-12-23_19:59:39] d0010_d1f_smoke_n150_p1 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_19:59:52] ROUND smoke END
+[2026-12-23_19:59:55] ALL DONE

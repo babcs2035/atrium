@@ -1,0 +1,139 @@
+[2026-12-23_20:01:33] ROUND r1 BEGIN
+[2026-12-23_20:01:37] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-23_20:02:39] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-23_20:03:42] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-23_20:03:42] round r1 confound=none
+[2026-12-23_20:03:46] BEGIN d0010_d1f_n150_r30_r1
+[2026-12-23_20:03:46] d0010_d1f_n150_r30_r1 runner check: 0 killed of 20
+[2026-12-23_20:06:39] d0010_d1f_n150_r30_r1 deployed (150:r; deploy check ok)
+[2026-12-23_20:12:26] d0010_d1f_n150_r30_r1 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_20:12:39] BEGIN d0010_d1f_n150_p30_r1
+[2026-12-23_20:12:40] d0010_d1f_n150_p30_r1 runner check: 0 killed of 20
+[2026-12-23_20:15:39] d0010_d1f_n150_p30_r1 deployed (150:p; deploy check ok)
+[2026-12-23_20:59:42] d0010_d1f_n150_p30_r1 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_21:00:03] BEGIN d0010_d1f_n150_p1_r1
+[2026-12-23_21:00:03] d0010_d1f_n150_p1_r1 runner check: 0 killed of 20
+[2026-12-23_21:16:54] d0010_d1f_n150_p1_r1 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_21:17:09] BEGIN d0010_d1f_n30_r30_r1
+[2026-12-23_21:17:09] d0010_d1f_n30_r30_r1 runner check: 0 killed of 20
+[2026-12-23_21:19:51] d0010_d1f_n30_r30_r1 deployed (30:r; deploy check ok)
+[2026-12-23_21:25:37] d0010_d1f_n30_r30_r1 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_21:25:50] BEGIN d0010_d1f_n30_p30_r1
+[2026-12-23_21:25:51] d0010_d1f_n30_p30_r1 runner check: 0 killed of 20
+[2026-12-23_21:28:18] d0010_d1f_n30_p30_r1 deployed (30:p; deploy check ok)
+[2026-12-23_22:15:21] d0010_d1f_n30_p30_r1 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_22:15:39] BEGIN d0010_d1f_n30_p1_r1
+[2026-12-23_22:15:40] d0010_d1f_n30_p1_r1 runner check: 0 killed of 20
+[2026-12-23_22:33:29] d0010_d1f_n30_p1_r1 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_22:33:44] ROUND r1 END
+[2026-12-23_22:33:44] ROUND r2 BEGIN
+[2026-12-23_22:33:50] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-23_22:34:52] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-23_22:35:55] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-23_22:35:55] round r2 confound=none
+[2026-12-23_22:35:58] BEGIN d0010_d1f_n30_r30_r2
+[2026-12-23_22:35:59] d0010_d1f_n30_r30_r2 runner check: 0 killed of 20
+[2026-12-23_22:38:30] d0010_d1f_n30_r30_r2 deployed (30:r; deploy check ok)
+[2026-12-23_22:44:16] d0010_d1f_n30_r30_r2 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_22:44:30] BEGIN d0010_d1f_n30_p30_r2
+[2026-12-23_22:44:30] d0010_d1f_n30_p30_r2 runner check: 0 killed of 20
+[2026-12-23_22:47:03] d0010_d1f_n30_p30_r2 deployed (30:p; deploy check ok)
+[2026-12-23_23:34:07] d0010_d1f_n30_p30_r2 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_23:34:24] BEGIN d0010_d1f_n30_p1_r2
+[2026-12-23_23:34:25] d0010_d1f_n30_p1_r2 runner check: 0 killed of 20
+[2026-12-23_23:52:13] d0010_d1f_n30_p1_r2 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-23_23:52:27] BEGIN d0010_d1f_n150_r30_r2
+[2026-12-23_23:52:28] d0010_d1f_n150_r30_r2 runner check: 0 killed of 20
+[2026-12-23_23:55:00] d0010_d1f_n150_r30_r2 deployed (150:r; deploy check ok)
+[2026-12-24_00:00:45] d0010_d1f_n150_r30_r2 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-24_00:00:59] BEGIN d0010_d1f_n150_p30_r2
+[2026-12-24_00:01:00] d0010_d1f_n150_p30_r2 runner check: 0 killed of 20
+[2026-12-24_00:03:35] d0010_d1f_n150_p30_r2 deployed (150:p; deploy check ok)
+[2026-12-24_00:47:38] d0010_d1f_n150_p30_r2 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-24_00:48:00] BEGIN d0010_d1f_n150_p1_r2
+[2026-12-24_00:48:01] d0010_d1f_n150_p1_r2 runner check: 0 killed of 20
+[2026-12-24_01:04:51] d0010_d1f_n150_p1_r2 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-24_01:05:06] ROUND r2 END
+[2026-12-24_01:05:06] ROUND r3 BEGIN
+[2026-12-24_01:05:11] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-24_01:06:14] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-24_01:07:16] max GPU memory used on wafl500-509: 32 MiB
+[2026-12-24_01:07:16] round r3 confound=none
+[2026-12-24_01:07:20] BEGIN d0010_d1f_n150_r30_r3
+[2026-12-24_01:07:20] d0010_d1f_n150_r30_r3 runner check: 0 killed of 20
+[2026-12-24_01:09:52] d0010_d1f_n150_r30_r3 deployed (150:r; deploy check ok)
+[2026-12-24_01:15:38] d0010_d1f_n150_r30_r3 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-24_01:15:51] BEGIN d0010_d1f_n150_p30_r3
+[2026-12-24_01:15:51] d0010_d1f_n150_p30_r3 runner check: 0 killed of 20
+[2026-12-24_01:18:27] d0010_d1f_n150_p30_r3 deployed (150:p; deploy check ok)
+[2026-12-24_02:02:29] d0010_d1f_n150_p30_r3 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-24_02:02:54] BEGIN d0010_d1f_n150_p1_r3
+[2026-12-24_02:02:55] d0010_d1f_n150_p1_r3 runner check: 0 killed of 20
+[2026-12-24_02:19:44] d0010_d1f_n150_p1_r3 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-24_02:19:59] BEGIN d0010_d1f_n30_r30_r3
+[2026-12-24_02:20:00] d0010_d1f_n30_r30_r3 runner check: 0 killed of 20
+[2026-12-24_02:22:36] d0010_d1f_n30_r30_r3 deployed (30:r; deploy check ok)
+[2026-12-24_02:28:22] d0010_d1f_n30_r30_r3 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-24_02:28:36] BEGIN d0010_d1f_n30_p30_r3
+[2026-12-24_02:28:37] d0010_d1f_n30_p30_r3 runner check: 0 killed of 20
+[2026-12-24_02:31:15] d0010_d1f_n30_p30_r3 deployed (30:p; deploy check ok)
+[2026-12-24_03:18:17] d0010_d1f_n30_p30_r3 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-24_03:18:32] BEGIN d0010_d1f_n30_p1_r3
+[2026-12-24_03:18:33] d0010_d1f_n30_p1_r3 runner check: 0 killed of 20
+[2026-12-24_03:36:22] d0010_d1f_n30_p1_r3 start=0 inner=0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[2026-12-24_03:36:36] ROUND r3 END
+[2026-12-24_03:36:39] ALL DONE

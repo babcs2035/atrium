@@ -164,8 +164,10 @@ access_host() {
   mkdir -p "$LOCAL_ACCESS_DIR"
   {
     nssh "$host" "docker logs -t --since $SINCE --until $UNTIL atrium-node-1 2>&1"
-    # 1 台に 2 つ目のノード（node1 のサービス．d0010 D1 devices_60）があれば，その記録も同じ host の記録へ足す
-    nssh "$host" "docker ps -aq -f name=^atrium-node1-1\$ | grep -q . && docker logs -t --since $SINCE --until $UNTIL atrium-node1-1 2>&1" || true
+    # 1 台に 2 つ目以降のノード（サービス node1〜node4．d0010 D1 devices_60・devices_150）があれば，その記録も同じ host の記録へ足す
+    for extra in node1 node2 node3 node4; do
+      nssh "$host" "docker ps -aq -f name=^atrium-$extra-1\$ | grep -q . && docker logs -t --since $SINCE --until $UNTIL atrium-$extra-1 2>&1" || true
+    done
     nssh "$host" "docker logs -t --since $SINCE --until $UNTIL atrium-ollama-1 2>&1" || true
   } | awk "$ACCESS_AWK" | sed 's/"//g' > "$LOCAL_ACCESS_DIR/$host.tsv"
 }
