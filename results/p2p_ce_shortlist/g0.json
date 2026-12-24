@@ -1,0 +1,31 @@
+{
+ "dev": {
+  "n_questions": 2948,
+  "hit3": 0.9260515603799185,
+  "n_stored_ce": 8844,
+  "n_stored_ce_missing": 0,
+  "ce_max_abs_diff_max": 0.0,
+  "ce_max_abs_diff_mean": 0.0,
+  "ce_ok": true,
+  "n_context_compared": 8844,
+  "n_context_identical": 8843,
+  "n_selection_compared": 2948,
+  "n_selection_identical": 2948,
+  "hit3_ok": true
+ },
+ "holdout3": {
+  "n_questions": 2684,
+  "hit3": 0.9407600596125186,
+  "n_stored_ce": 8052,
+  "n_stored_ce_missing": 0,
+  "ce_max_abs_diff_max": 0.0,
+  "ce_max_abs_diff_mean": 0.0,
+  "ce_ok": true,
+  "n_context_compared": 8052,
+  "n_context_identical": 8047,
+  "n_selection_compared": 2684,
+  "n_selection_identical": 2684,
+  "hit3_ok": true
+ },
+ "g0_passed": true
+}

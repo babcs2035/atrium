@@ -1,0 +1,135 @@
+{
+ "table": {
+  "base": {
+   "hit3": 0.9260515603799185,
+   "gain": 0,
+   "loss": 0
+  },
+  "N5_w0.5": {
+   "hit3": 0.9352103120759837,
+   "gain": 30,
+   "loss": 3
+  },
+  "N5_w1.0": {
+   "hit3": 0.9379240162822252,
+   "gain": 39,
+   "loss": 4
+  },
+  "N5_w2.0": {
+   "hit3": 0.9355495251017639,
+   "gain": 43,
+   "loss": 15
+  },
+  "N5_winf": {
+   "hit3": 0.9331750339213026,
+   "gain": 50,
+   "loss": 29
+  },
+  "N6_w0.5": {
+   "hit3": 0.9355495251017639,
+   "gain": 30,
+   "loss": 2
+  },
+  "N6_w1.0": {
+   "hit3": 0.9386024423337856,
+   "gain": 42,
+   "loss": 5
+  },
+  "N6_w2.0": {
+   "hit3": 0.9382632293080054,
+   "gain": 50,
+   "loss": 14
+  },
+  "N6_winf": {
+   "hit3": 0.9358887381275441,
+   "gain": 64,
+   "loss": 35
+  },
+  "N8_w0.5": {
+   "hit3": 0.937584803256445,
+   "gain": 35,
+   "loss": 1
+  },
+  "N8_w1.0": {
+   "hit3": 0.9406377204884667,
+   "gain": 48,
+   "loss": 5
+  },
+  "N8_w2.0": {
+   "hit3": 0.9419945725915875,
+   "gain": 62,
+   "loss": 15
+  },
+  "N8_winf": {
+   "hit3": 0.9386024423337856,
+   "gain": 78,
+   "loss": 41
+  }
+ },
+ "theta_star": [
+  8,
+  1.0
+ ],
+ "theta_star_label": "N8_w1.0",
+ "theta_star_rule": "max dev hit3 among the 12 non-base thetas; within 0.002 of the max -> smaller N, then smaller w",
+ "cv": {
+  "seed": 72,
+  "n_folds": 5,
+  "folds": [
+   {
+    "fold": 0,
+    "n_test": 589,
+    "chosen": "N8_w1.0"
+   },
+   {
+    "fold": 1,
+    "n_test": 600,
+    "chosen": "N8_w2.0"
+   },
+   {
+    "fold": 2,
+    "n_test": 586,
+    "chosen": "N8_w2.0"
+   },
+   {
+    "fold": 3,
+    "n_test": 600,
+    "chosen": "N8_w1.0"
+   },
+   {
+    "fold": 4,
+    "n_test": 573,
+    "chosen": "N8_w1.0"
+   }
+  ],
+  "cv_hit3": 0.9396200814111262,
+  "base_hit3": 0.9260515603799185,
+  "diff": 0.013568521031207648,
+  "selection_set": "12 thetas incl. base (base first in tie order)"
+ },
+ "descriptive_theta_star": {
+  "owner_fused_rank_among_hits_theta_star": {
+   "1": 2461,
+   "2": 201,
+   "3": 63,
+   "4": 25,
+   "5": 8,
+   "6": 6,
+   "7": 6,
+   "8": 3
+  },
+  "owner_fused_rank_distribution": {
+   "0": 114,
+   "1": 2462,
+   "2": 201,
+   "3": 67,
+   "4": 41,
+   "5": 24,
+   "6": 17,
+   "7": 14,
+   "8": 8
+  },
+  "median_n_docs_of_swapped_in_non_owner": 696.0,
+  "n_questions_candidate_set_changed": 1323
+ }
+}

@@ -1,0 +1,67 @@
+[02:56:18] start
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+{"n_jobs": 23584, "n_already": 0, "n_failed": 0, "n_nonfinite": 0, "n_pairs_now": 117920, "gpu_time_s_sum": 9748.06500018225, "wall_s": 334.66351541195763, "counts_by_server": {"http://127.0.0.1:18200": {"sent": 2414, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18201": {"sent": 2322, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18202": {"sent": 2381, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18203": {"sent": 2336, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18204": {"sent": 2345, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18205": {"sent": 2328, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18206": {"sent": 2338, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18207": {"sent": 2334, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18208": {"sent": 2377, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18209": {"sent": 2409, "failed": 0, "in_flight": 0}}, "split": "dev", "n": 8}
+{"n_jobs": 8052, "n_already": 0, "n_failed": 0, "n_nonfinite": 0, "n_pairs_now": 40260, "gpu_time_s_sum": 3307.902589925856, "wall_s": 113.76907068799483, "counts_by_server": {"http://127.0.0.1:18200": {"sent": 835, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18201": {"sent": 797, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18202": {"sent": 812, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18203": {"sent": 812, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18204": {"sent": 796, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18205": {"sent": 789, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18206": {"sent": 798, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18207": {"sent": 782, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18208": {"sent": 804, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18209": {"sent": 827, "failed": 0, "in_flight": 0}}, "split": "holdout3", "n": 3}
+[03:08:08] ALL DONE
+[03:08:21] start
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+{"n_jobs": 21472, "n_already": 8052, "n_failed": 0, "n_nonfinite": 0, "n_pairs_now": 67100, "gpu_time_s_sum": 5590.104905462998, "wall_s": 192.0469010650413, "counts_by_server": {"http://127.0.0.1:18200": {"sent": 1372, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18201": {"sent": 1354, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18202": {"sent": 1343, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18203": {"sent": 1330, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18204": {"sent": 1332, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18205": {"sent": 1320, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18206": {"sent": 1328, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18207": {"sent": 1317, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18208": {"sent": 1356, "failed": 0, "in_flight": 0}, "http://127.0.0.1:18209": {"sent": 1368, "failed": 0, "in_flight": 0}}, "split": "holdout3", "n": 8}
+[03:15:34] ALL DONE
