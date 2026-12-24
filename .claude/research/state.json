@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 70,
-  "iteration_name": "回答の選択器をいまのプロンプトの dev の候補で学び直す",
+  "iteration": 71,
+  "iteration_name": "回答の選択器に候補を並べて比べる検証の選好を足す",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "p2p.answer_selector_retrain_current_prompt=dev_p_rrf_live",
-  "experiment_dir": "results/p2p_rt_dev_p_rrf",
-  "experiment_deadline": 1798160355,
-  "updated_at": 1798126508,
+  "current_lever": "p2p.answer_selector_listwise_feature=dev_gemma4_list",
+  "experiment_dir": "results/p2p_selector_listwise",
+  "experiment_deadline": 1798235352,
+  "updated_at": 1798134155,
   "last_slack_ts": "1798117058.077079",
-  "iteration_thread_ts": "1798117054.788639",
+  "iteration_thread_ts": "1798126951.805319",
   "notion_toggle_created": true,
-  "last_commit": "621c42e"
+  "last_commit": "2e05ff6"
 }

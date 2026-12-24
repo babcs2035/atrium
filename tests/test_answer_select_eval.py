@@ -16,6 +16,7 @@ from atrium.answer_select_eval import (
     S4_FEATURES,
     V2_FEATURES,
     V2A_FEATURES,
+    V2L_FEATURES,
     LinearSelector,
     QuestionCandidates,
     agreement_scores,
@@ -320,7 +321,7 @@ def test_paired_report_counts_discordant_pairs_and_uses_the_extended_interval() 
 def test_v2a_features_are_v2_plus_a_at_the_end_and_feature_names_keep_old_indices() -> None:
     assert (*V2_FEATURES, "a") == V2A_FEATURES
     assert len(V2A_FEATURES) == 12
-    assert FEATURE_NAMES[-1] == "a"
+    assert FEATURE_NAMES[-2] == "a"
     assert FEATURE_NAMES.index("v") == len(S4_FEATURES)
 
 
@@ -364,6 +365,98 @@ def test_load_questions_reads_a_only_when_the_file_is_given(tmp_path: Path) -> N
     assert np.isnan(without[0].raw[:, col]).all()
     assert with_a[0].raw[0, col] == 1.5
     assert np.isnan(with_a[0].raw[1, col])
+
+
+# ── V2L（Iteration 71：一覧の検証の選好 lw を V2 に足す） ─────────────────────────────
+
+
+def with_lw(qs: list[QuestionCandidates], values: list[float]) -> list[QuestionCandidates]:
+    """全問の lw の列を同じ値にした写し．"""
+    out = [
+        QuestionCandidates(q.qid, q.bank, q.sources, q.raw.copy(), q.correct, q.unparsed)
+        for q in qs
+    ]
+    for q in out:
+        q.raw[:, FEATURE_NAMES.index("lw")] = values
+    return out
+
+
+def test_v2l_features_are_v2_plus_lw_at_the_end_and_old_indices_are_kept() -> None:
+    assert (*V2_FEATURES, "lw") == V2L_FEATURES
+    assert len(V2L_FEATURES) == 12
+    assert FEATURE_NAMES[-1] == "lw" and FEATURE_NAMES[-2] == "a"
+    assert FEATURE_NAMES.index("v") == len(S4_FEATURES)
+    assert FEATURE_NAMES.index("a") == len(S4_FEATURES) + 1
+
+
+def test_missing_lw_is_zero_after_standardisation_and_lw_is_standardised_within_the_question() -> (
+    None
+):
+    q = question("q", "a", ["a", "b", "c"], [True, False, False])
+    assert standardize_question(q.raw, V2L_FEATURES)[:, -1].tolist() == [0.0, 0.0, 0.0]
+    q = question("q", "a", ["a", "b", "c"], [True, False, False], lw=[-0.1, -2.3, -3.0])
+    x = standardize_question(q.raw, V2L_FEATURES)[:, -1]
+    lw = np.array([-0.1, -2.3, -3.0])
+    np.testing.assert_allclose(x, (lw - lw.mean()) / (lw.std() + 1e-9), rtol=1e-6)
+
+
+def test_without_lw_the_v2_choices_are_unchanged_whatever_the_lw_column_holds() -> None:
+    # (vi) 回帰：lw の列が無い（欠損）か，どんな値でも，V2 の学習・選択は従来と全問同じ
+    qs = separable_questions(40)
+    filled = with_lw(qs, [3.0, -1.0, 7.0])
+    before, after = fit_selector("V2", qs), fit_selector("V2", filled)
+    assert before.coef == after.coef and before.intercept == after.intercept
+    assert choose_for("V2", qs, before) == choose_for("V2", filled, after)
+    assert cross_validated_choices("V2", qs) == cross_validated_choices("V2", filled)
+
+
+def test_v2l_with_all_lw_missing_selects_the_same_as_v2_with_zero_weight_on_lw() -> None:
+    qs = separable_questions(40)
+    v2, v2l = fit_selector("V2", qs), fit_selector("V2L", qs)
+    assert v2l.features == V2L_FEATURES
+    assert v2l.coef[-1] == 0.0
+    assert choose_for("V2L", qs, v2l) == choose_for("V2", qs, v2)
+    assert cross_validated_choices("V2L", qs) == cross_validated_choices("V2", qs)
+
+
+def test_v2l_learns_lw_when_it_separates_the_correct_candidate() -> None:
+    qs = []
+    for i in range(40):
+        top = i % 3
+        lw = [-3.0, -3.0, -3.0]
+        lw[top] = -0.1
+        qs.append(
+            question(f"q{i}", f"inbox{i % 5}", ["x", "y", "z"], [j == top for j in range(3)], lw=lw)
+        )
+    selector = fit_selector("V2L", qs)
+    assert selector.coef[-1] > 0.5
+    assert choose_for("V2L", qs, selector) == [i % 3 for i in range(40)]
+
+
+def test_load_questions_reads_lw_only_when_the_file_is_given(tmp_path: Path) -> None:
+    run = tmp_path / "run"
+    make_run(run)
+    lw_file = tmp_path / "listwise_features.jsonl"
+    rows = [
+        {
+            "qid": "q0",
+            "rotation": r,
+            "order": list(order),
+            "logprobs": {"A": -0.1, "B": -3.0, "C": -3.0},
+            "floor": -3.0,
+            "error": None,
+        }
+        for r, order in enumerate(((0, 1, 2), (1, 2, 0), (2, 0, 1)))
+    ]
+    lw_file.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    col = FEATURE_NAMES.index("lw")
+    without = load_questions(run, need_answer_features=False)
+    with_lw_file = load_questions(run, need_answer_features=False, listwise_features=lw_file)
+    assert np.isnan(without[0].raw[:, col]).all()
+    # 各候補が各記号に 1 回ずつ置かれるので，A だけが高い入力では 3 候補の lw は等しい
+    assert np.isfinite(with_lw_file[0].raw[:, col]).all()
+    assert np.ptp(with_lw_file[0].raw[:, col]) < 1e-9
+    assert np.isnan(with_lw_file[1].raw[:, col]).all()
 
 
 def test_dev_gate_boundary_is_2171_of_2948_given_v2_at_2153() -> None:

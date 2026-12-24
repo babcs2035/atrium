@@ -117,6 +117,9 @@ V2_FEATURES = (*S3_FEATURES, V_FEATURE)
 # 答えの有無の得点（Iteration 53．`atrium.answerability` の a．欠損は標準化後に 0．V2 に足した V2a で使う）
 A_FEATURE = "a"
 V2A_FEATURES = (*V2_FEATURES, A_FEATURE)
+# 3 候補を並べた一覧の検証の選好（Iteration 71．`atrium.answer_listwise` の lw．欠損は標準化後に 0．V2 に足した V2L で使う）
+L_FEATURE = "lw"
+V2L_FEATURES = (*V2_FEATURES, L_FEATURE)
 V_RULES = ("V1", "V2")
 # Iteration 69（p2p.answer_selector_choice_model）の形：CLg ＝ 条件付きロジット・全体の標準化，CLq ＝ 条件付きロジット・1 問の中の標準化，
 # PWg ＝ V2 と同じ 2 値のロジスティック回帰・全体の標準化．特徴量は V2 と同じ 11 個
@@ -146,7 +149,7 @@ class QuestionCandidates:
     unparsed: int
 
 
-FEATURE_NAMES = (*S4_FEATURES, V_FEATURE, A_FEATURE)
+FEATURE_NAMES = (*S4_FEATURES, V_FEATURE, A_FEATURE, L_FEATURE)
 
 
 def word_f1(a: str, b: str) -> float:
@@ -201,18 +204,27 @@ def read_answerability_scores(path: Path) -> dict[tuple[str, int], float | None]
     return {k: row.get("a") for k, row in read_verify_rows(path).items()}
 
 
+def read_listwise_scores(path: Path) -> dict[tuple[str, int], float | None]:
+    """（質問 ID，候補の番号）→ lw（listwise_features.jsonl．得点の無い候補は None）．"""
+    from atrium.answer_listwise import read_listwise_scores as read_scores
+
+    return read_scores(path)
+
+
 def load_questions(
     run_dir: Path,
     need_labels: bool = True,
     need_answer_features: bool = True,
     verify_features: Path | None = None,
     answerability_features: Path | None = None,
+    listwise_features: Path | None = None,
 ) -> list[QuestionCandidates]:
     """実行の全問の候補の特徴量（と，need_labels なら候補の正誤）を読む．失敗した問は候補なしにする．
 
     need_answer_features が False なら ce_answer_features.jsonl を読まず，ce_qa_max・ce_ans は欠損にする（R3′ だけを使う G-R 用）．
     verify_features があれば検証の得点 v を読む（無ければ v は欠損）．
     answerability_features（Iteration 53．answerability_features.jsonl）があれば答えの有無の得点 a を読む（無ければ a は欠損）．
+    listwise_features（Iteration 71．listwise_features.jsonl）があれば一覧の検証の選好 lw を読む（無ければ lw は欠損）．
     """
     rows = read_results(run_dir / "results.jsonl")
     ce_max = read_ce_features(run_dir / CE_FEATURES)
@@ -225,6 +237,7 @@ def load_questions(
         if answerability_features is not None
         else {}
     )
+    listwise = read_listwise_scores(listwise_features) if listwise_features is not None else {}
     out = []
     for row in rows:
         cands = (
@@ -249,6 +262,7 @@ def load_questions(
                 **answer.get(key, {"ce_qa_max": None, "ce_ans": None}),
                 V_FEATURE: verify.get(key),
                 A_FEATURE: answerability.get(key),
+                L_FEATURE: listwise.get(key),
             }
             for j, name in enumerate(FEATURE_NAMES):
                 v = values[name]
@@ -379,7 +393,13 @@ def fit_selector(rule: str, questions: Sequence[QuestionCandidates]) -> LinearSe
         return fit_choice_selector(rule, questions)
     from sklearn.linear_model import LogisticRegression
 
-    names = {"S3": S3_FEATURES, "S4": S4_FEATURES, "V2": V2_FEATURES, "V2a": V2A_FEATURES}[rule]
+    names = {
+        "S3": S3_FEATURES,
+        "S4": S4_FEATURES,
+        "V2": V2_FEATURES,
+        "V2a": V2A_FEATURES,
+        "V2L": V2L_FEATURES,
+    }[rule]
     usable = [q for q in questions if q.sources]
     x = np.concatenate([standardize_question(q.raw, names) for q in usable])
     y = np.asarray([float(c) for q in usable for c in q.correct])

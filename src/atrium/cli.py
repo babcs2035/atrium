@@ -50,6 +50,7 @@
     select-features           owner_answer の候補ごとの cross-encoder の得点を後から求める（EnronQA．p0007 A5．GPU のある操作端末）
     answer-select-eval        保存した 3 候補から回答を選ぶ規則 S1〜S4・V1・V2 の dev の選択と Q への当てはめ（d0009 B3．操作端末）
     verify-features           保存した候補の回答を検証の LLM に確かめさせた得点 v を求める（d0009 B3 Iteration 28．gpu4）
+    listwise-features         3 候補を並べて検証の LLM に選ばせた選好の素 lw を求める（Iteration 71）
     answerability-features    質問者へ渡る文脈に答えが書かれているかを回答を見せずに問う得点 a を求める（d0010 B2 Iteration 52．wafl500〜509）
     select-eval               owner_answer の候補の選び方の規則をオフラインに適用・評価する（EnronQA．p0007 A5．操作端末）
     ce-table                  中央の再ランクの cross-encoder の得点を事前に計算して表にする（EnronQA．d0009 A3．GPU のある端末）
@@ -1436,6 +1437,26 @@ def cmd_verify_features(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     return 0
 
 
+def cmd_listwise_features(args: argparse.Namespace, cfg: AtriumConfig) -> int:
+    """保存した 3 候補を並べた一覧の検証の得点の素 <out-dir>/listwise_features.jsonl を書く（Iteration 71）．"""
+    from atrium import answer_listwise
+
+    paths = dataset_paths(Path(args.data_dir), "enronqa")
+    summary = answer_listwise.listwise_run(
+        cfg,
+        paths,
+        Path(args.run_dir),
+        Path(args.out_dir),
+        args.model,
+        args.url or [DEFAULT_VERIFY_URL],
+        args.resume,
+        args.limit,
+        args.max_chars,
+    )
+    print(json.dumps(summary))
+    return 0
+
+
 def cmd_answerability_features(args: argparse.Namespace, cfg: AtriumConfig) -> int:
     """文脈に答えがあるかの得点 a を <out-dir>/answerability_features.jsonl に書く（d0010 B2 Iteration 52）．"""
     from atrium import answerability
@@ -2744,6 +2765,30 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--resume", action="store_true", help="得点のある候補を飛ばして続ける")
     p.add_argument("--limit", type=int, default=None, help="先頭の N 問の候補だけ（smoke 用）")
     p.set_defaults(func=cmd_verify_features)
+
+    p = sub.add_parser(
+        "listwise-features",
+        help="保存した 3 候補の回答と根拠を並べて検証の LLM（Ollama）に選ばせた選好の素を listwise_features.jsonl に書く（Iteration 71）",
+    )
+    p.add_argument("--run-dir", required=True, help="answer.save_candidates の実行（3 候補の問）")
+    p.add_argument("--out-dir", required=True, help="listwise_features.jsonl の出力先")
+    p.add_argument("--data-dir", default="artifacts", help="enronqa/ を含むデータの置き場所")
+    p.add_argument("--model", default="gemma4-12b-it-qat", help="検証の LLM の Ollama でのモデル名")
+    p.add_argument(
+        "--url",
+        action="append",
+        default=None,
+        help="Ollama の URL（既定 http://127.0.0.1:11436．複数指定で回を順に振り分ける）",
+    )
+    p.add_argument(
+        "--max-chars",
+        type=int,
+        default=2000,
+        help="各メールの本文を切る長さ（事前登録は 2000．試運転で文脈長の超過が 1% 超のときだけ 1000）",
+    )
+    p.add_argument("--resume", action="store_true", help="得点のある回を飛ばして続ける")
+    p.add_argument("--limit", type=int, default=None, help="先頭の N 問だけ（smoke 用）")
+    p.set_defaults(func=cmd_listwise_features)
 
     p = sub.add_parser(
         "answerability-features",

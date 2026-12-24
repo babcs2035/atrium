@@ -1,0 +1,30 @@
+{
+ "n_questions": 100,
+ "n_calls": 300,
+ "errors": {},
+ "no_letter_rate": 0.0,
+ "overflow_rate": 0.0,
+ "n_http_failures_after_retry": 0,
+ "n_scored": 300,
+ "total_duration_s": {
+  "median": 12.895362693500001,
+  "p90": 14.573790910100005,
+  "mean": 12.831459885916667
+ },
+ "prompt_eval_count": {
+  "median": 7599.5,
+  "p90": 8493.700000000003,
+  "p99": 11200.449999999995,
+  "max": 11641
+ },
+ "thresholds": {
+  "max_no_letter_rate": 0.02,
+  "max_overflow_rate": 0.01,
+  "http_failures": 0
+ },
+ "note": "試運転．lw と正誤の関係は見ない（判定に使わない）",
+ "passed_i": true,
+ "passed_ii": true,
+ "passed_iii": true,
+ "passed": true
+}

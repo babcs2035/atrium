@@ -1,0 +1,30 @@
+{
+ "dev_n": 2948,
+ "dev_v2c_oof_correct": 2205,
+ "dev_expected": [
+  2205,
+  2948
+ ],
+ "h3_runs_vs_existing_V2_derived": {
+  "e3rj_p_rrf_r1": {
+   "n": 2684,
+   "n_mismatched": 0,
+   "mismatched_qids": []
+  },
+  "d0010_e3_h3_p_rrf_r2": {
+   "n": 2684,
+   "n_mismatched": 0,
+   "mismatched_qids": []
+  },
+  "d0010_e3_h3_p_rrf_r3": {
+   "n": 2684,
+   "n_mismatched": 0,
+   "mismatched_qids": []
+  }
+ },
+ "lw_column_check": {
+  "v2c_oof_same_with_lw_column": true,
+  "v2_fixed_same_with_lw_column": true
+ },
+ "passed": true
+}
