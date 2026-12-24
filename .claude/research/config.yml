@@ -681,7 +681,11 @@ levers:
             着手：Iteration 63（値 devices_150．事前登録は journal の Iteration 63．backlog B181）．cluster.logical_devices: 150（30 ホスト × 5 プロセス．1 デバイス 1 受信箱）に，
             追加だけのキー cluster.slot_placement: host_split（既定 slot_lpt ＝ Iteration 62 の規則）を足す．今の規則のままでは 1 スロット 1 受信箱の同点の破り方で先頭のホストに大きい受信箱が集まり，
             委託の群の生成時間の見込みの最大 ÷ 平均が 2.72（30 台 1.36）になるため，ホストごとの受信箱を 30 台と同じにしてホストの中で 5 スロットへ分ける．D ＝ 24 固定（D ＝ 120・150 はオフラインの感度）．
-            順は [BA, AB, BA]（random.Random(63)．A ＝ n30）．H4 で R30・P30・P1 × 3 ラウンド．P30 は全ラウンドを判定し CRAG 式も出す．results/d0010_d1_scale150/"}
+            順は [BA, AB, BA]（random.Random(63)．A ＝ n30）．H4 で R30・P30・P1 × 3 ラウンド．P30 は全ラウンドを判定し CRAG 式も出す．results/d0010_d1_scale150/．
+            完了（値 devices_150）：Iteration 63（journal の Iteration 63「実行済み（評価）」．記述で採否は無い）．150 台 − 30 台：hit@3 −0.0321 [−0.0406, −0.0236]（0.9397 → 0.9076），
+            要求 27 で同じ，処理量の比 R30 1.024〜1.058（決まらない）・P30 1.070（上がる．群の最大の比 1.145 と食い違うので台数の効果とは書かない）・P1 1.02（差を出さない），V2 −0.0267 [−0.0342, −0.0195]，CRAG 式 0.5879 → 0.5467．
+            hit@3 の差は網の縮み（120 → 24 受信箱）−0.0425 と粒度の得（N150 D120 − N30 D24）＋0.0104 の和．150 台の node 側の要求の合計は access の記録の欠けで無い（G-REQ）．
+            このレバーの値は全て閉じた．次は d0010.B3_calibration（backlog B182）"}
   - {name: d0010.B3_calibration, values: [reliability_diagram],
      note: "d0010 B3（低．再集計）．V2 の得点（と B2 の確率）の確信度の較正（ECE）と，判定モデルの 4 分類による部分点を試す"}
 

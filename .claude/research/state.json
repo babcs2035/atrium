@@ -2,7 +2,7 @@
   "repo": "atrium",
   "iteration": 63,
   "iteration_name": "デバイスを 150 台に増やしたときの持ち主の特定・正答率・待ち時間を測る",
-  "phase": "execute",
+  "phase": "evaluate",
   "status": "running",
   "current_lever": "d0010.D1_scale_emulation=devices_150",
   "experiment_dir": "results/d0010_d1_scale150",
