@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 72,
-  "iteration_name": "持ち主の候補を cross-encoder で絞り直して取りこぼしを減らす",
-  "phase": "evaluate",
+  "iteration": 73,
+  "iteration_name": null,
+  "phase": "research",
   "status": "converged",
-  "current_lever": "p2p.probe_ce_shortlist=dev_selected_h3",
-  "experiment_dir": "results/p2p_ce_shortlist",
-  "experiment_deadline": 1798149380,
+  "current_lever": null,
+  "experiment_dir": null,
+  "experiment_deadline": null,
   "updated_at": 1798134771,
-  "last_slack_ts": "1798117058.077079",
-  "iteration_thread_ts": "1798134802.817819",
-  "notion_toggle_created": true,
-  "last_commit": "56b4575"
+  "last_slack_ts": "1798136361.000849",
+  "iteration_thread_ts": null,
+  "notion_toggle_created": false,
+  "last_commit": "f75f3f6"
 }
