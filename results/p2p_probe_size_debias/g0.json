@@ -1,0 +1,20 @@
+{
+ "dev": {
+  "n_questions": 2948,
+  "n_selection_equal": 2948,
+  "n_selection_tie_equivalent": 0,
+  "all_match": true,
+  "hit3": 0.9260515603799185,
+  "hit3_ok": true
+ },
+ "holdout3": {
+  "n_questions": 2684,
+  "n_selection_equal": 2684,
+  "n_selection_tie_equivalent": 0,
+  "all_match": true,
+  "hit3": 0.9407600596125186
+ },
+ "n_docs_total": 73772,
+ "n_docs_total_ok": true,
+ "g0_passed": true
+}
