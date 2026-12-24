@@ -69,8 +69,13 @@ case "$cmd" in
     ollama_args=$(bash $HOSTS urls ollama)
     if [ "$split" = dev ]; then runs=("$OUT/dev_pool"); else runs=("$OUT"/h3_pool_r1 "$OUT"/h3_pool_r2 "$OUT"/h3_pool_r3); fi
     for d in "${runs[@]}"; do
+      # 同じ（質問，回答）は，この段の先の実行の進捗から使い回す（P2P の 3 回の候補が同じなら，まとめた 5 通も回答も同じなので 1 回だけ採点する．E3 の e3_post.sh と同じ）
+      share=()
+      for f in artifacts/enronqa/judge_raw/h3_pool_r*.qwen3_8b.progress.jsonl; do
+        [ -e "$f" ] && [ "$f" != "artifacts/enronqa/judge_raw/$(basename "$d").qwen3_8b.progress.jsonl" ] && share+=(--share-progress "$f")
+      done
       # shellcheck disable=SC2086
-      retry uv run atrium judge --data-dir artifacts $ollama_args --resume --run-dir "$d" || exit 1
+      retry uv run atrium judge --data-dir artifacts $ollama_args --resume --run-dir "$d" "${share[@]}" || exit 1
     done
     snap
     bash $HOSTS tunnels-close

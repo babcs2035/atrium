@@ -339,7 +339,7 @@ def generation_items(inputs_of: Mapping[str, Inputs]) -> list[GenItem]:
     """pool_plan.jsonl の重複のない入力を生成の入力（腕は "pool"．候補の番号は質問内の入力の通し番号）にする."""
     items: dict[str, GenItem] = {}
     for r in read_jsonl(POOL_PLAN):
-        if r["index"] is None:
+        if r["index"] is None or r["split"] not in inputs_of:
             continue
         inputs = inputs_of[r["split"]]
         item = GenItem(
@@ -507,7 +507,8 @@ def vector(outcomes: Mapping[str, bool], qids: Sequence[str]) -> F64Array:
 def stage_verdict_dev() -> int:
     """G-D：dev の，まとめた回答 − V2（交差検証の外側）の対応ありの差．点推定 ≥ −0.010 なら H3 へ進む．"""
     pooled = outcome_map(OUT / DEV_RUN_NAME)
-    v2 = outcome_map(DEV_V2)
+    # V2oof の judgements.jsonl は answer_overlap_lcs を持たず merge_judgements が読めないので，正誤（null は不正解）を直接読む
+    v2 = {j["qid"]: bool(j["correct"]) for j in read_jsonl(DEV_V2 / "judgements.jsonl")}
     cstar = outcome_map(DEV_CSTAR)
     qids = sorted(set(pooled) & set(v2))
     diff = vector(pooled, qids) - vector(v2, qids)
