@@ -3,6 +3,90 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 64: V2 の得点の確信度の較正と部分点を再集計で調べる
+
+**位置づけ**：Iteration 63 の評価（backlog B182 [auto-decided]）が，config の levers の最後のレバー `d0010.B3_calibration` の値 `reliability_diagram` を決めた．**既存の results の再集計と再採点の記述**（運用ルール 13 のオフライン評価．実機は使わない）で，構成の採否は無い．設計の自動の決定は backlog B183 [auto-decided]．**この節が事前登録である**．rc-executor は，集計を流す前に，この節・config の note・d0010 B3 節の着手を，実装・試験と同じ commit（または前の commit）に入れて push する．B3 を閉じると config の levers を全て使い切る（評価は research-cycle の手順 7 に従う．B182 (5) (v)）．
+
+### 調査で分かったこと
+
+**(0) 外部の検索**：tavily-search skill の `tvly search`・`tvly extract` が使えた．
+
+**(1) repo のコードと記録の確認（事実．手元のファイルで確かめた．集計は流していない）**
+- **V2 の確率は既に計算できる形にある**：`scripts/d0010/b2_verdict.py` の `h4_confidence_scores` が，H4 の基準の実行 `results/d0010_a2_h4_base`（`verify_features.jsonl` あり）に固定の重み `results/d0009_b3_verify/answer_verifier_selector.json` を当て，V2 が選んだ候補の予測確率を返す．dev は `v2_oof`（受信箱で束ねた 5 分割の外側の予測．2,948 問）が同じ確率を返す．V2 は L2 のロジスティック回帰で `class_weight` なし（`answer_select_eval.fit_selector`）．候補の単位の正誤で学習し，最終回答の確信度としては「選んだ候補の確率（最大値）」を使う．
+- **B2 の確率**：答えの有無の得点 a ＝ logP(yes) − logP(no)（gemma4-12b-it-qat．回答を見せない），問の得点 A(q) ＝ 3 候補の最大．得点は `results/d0010_b2_scores/<run>/answerability_features.jsonl`（dev `d0009_b3s_dev`，H4 `d0010_a2_h4_base`，H3 P2P `d0009_b3icl_h3_rrf`，H3 中央 C* `d0010_e3_h3_cstar_r1` ほか）．sigmoid(A) ＝ P(yes) ÷ (P(yes) ＋ P(no)) は 2 値に正規化した確率として読める．
+- **既に出ている値（Iteration 52・53．較正は測っていない）**：H4（2,586 問）の V2 の正答率 0.7761（CRAG 式 0.5715．正解 0.7761・わからない 0.0193・誤答 0.2046），V2 の確率の最終回答の正誤への AUROC 0.7639，A(q) の AUROC 0.7645（dev 0.7055）．dev の V2（交差検証の外側）の正解 2,153／2,948（0.7303）．V2 の確率だけで棄権する対照（dev の τ ＝ 0.4296）は H4 で CRAG 式 +0.0186・正答率 −0.0174．**ECE・信頼性図・Brier は未計算**．
+- **流し直しの揺れを測れる実行がある**：H4 の P-rrf の P30（30 台）の 9 実行（`d0010_d1_n30_p30_r{1,2,3}`・`d0010_d1e_n30_p30_r{1,2,3}`・`d0010_d1f_n30_p30_r{1,2,3}`．各 2,586 行．`verify_features`・`candidate_judgements`・`judgements` あり）．H3 は `d0010_e3_h3_p_rrf_r2`・`r3`（2,684・2,685 行．`r1` の dir は results の直下に無い）．
+- **判定の基盤**：`judge.judge_items` は `prompt_template` と `parse`（`Callable[[str], bool | None]`）を差し替えられ，戻り値に判定モデルの出力の全文が付く．4 分類は「4 つのどれかが取り出せたら True・取り出せなければ None（1 回送り直す）」の parse で送り，分類は出力の全文から取り出せば，`judge.py` を変えずに使える（`fabrication_eval._judge_with_one_retry` と同じ形）．判定モデル qwen3:8b を wafl500〜509 の Ollama で動かす駆動は `scripts/d0010/b1_judge.sh` にある（運用ルール 14）．
+- **ノイズ**：H4 の V2 の正答率の対応のある差の半幅は約 0.006（Iteration 62），B1 の agent の確かめは一致率 0.92・κ 0.84（2 値＋わからない）．
+
+**(2) 外部の情報（出典付き）**
+- **CRAG の部分点は人手の評価だけで使われた**：CRAG は回答を perfect（1）・acceptable（0.5．役に立つが有用性を損なわない小さな誤りを含む）・missing（0）・incorrect（−1）で採点するが，**自動評価（LLM の判定）では perfect と acceptable を accurate にまとめ，1・0・−1 の 3 値だけを使う**．自動評価は 2 段（完全一致なら accurate，それ以外を LLM が accurate／incorrect／missing に分ける）で，判定モデルは gpt-3.5-turbo と Llama 3 70B の 2 つの平均（X. Yang ほか，"CRAG — Comprehensive RAG Benchmark"，NeurIPS 2024 Datasets and Benchmarks，arXiv:2406.04744 の §4.2・付録 A.2．https://arxiv.org/html/2406.04744v2 ．tvly extract で本文を確かめた．KDD Cup 2024 の説明 https://kddcup24.github.io も同じ 4 段）．→ 8B の判定モデルで acceptable を分けられるかは CRAG でも示されていない．人手（agent）との一致で「出せるか」を決める必要がある．
+- **ECE の推定は区間の作り方で偏る**：区間の数が少ないとずれを小さく，多いと分散で大きく見積もる．等数（equal-mass）の区間は等幅より偏りが小さく，偏りを補正した推定量（Bröcker 2012・Ferro と Fricker 2012）と，単調性を保つ最大の区間の数を選ぶ等数の ECE_sweep が信頼できる（R. Roelofs・N. Cain・J. Shlens・M. C. Mozer，"Mitigating Bias in Calibration Error Estimation"，AISTATS 2022，PMLR 151．https://proceedings.mlr.press/v151/roelofs22a/roelofs22a.pdf ）．ECE・信頼性図の基本形と 1 変数の事後の較正（temperature scaling）は C. Guo ほか，"On Calibration of Modern Neural Networks"，ICML 2017（等幅 15 区間が慣例．二次的な解説で確かめた）．→ 2,586 問・15 区間では 1 区間あたり約 170 問で，**完全に較正された確信度でも ECE は 0 にならない**（推測：0.02 前後）．観測の ECE は「完全な較正の下での ECE の分布」（帰無の分布）と並べて読む．
+- LLM の判定は人手との一致を測って較正してから使うべきという指摘は多い（二次的な解説．例：MT-Bench の論文 L. Zheng ほか 2023 の要約）．→ 部分点にも agent の確かめを入れる．
+
+### 仮説（記述．向きと範囲の予測だけを記録する．採否は無い）
+
+確信度は 2 つ：**c_V2**（V2 が選んだ候補の予測確率）と **c_A**（sigmoid(A(q))．B2 の確率）．正誤は V2 の最終回答の判定（`judgements.jsonl` の `correct is True`．判定不能・無しは不正解．`b2_verdict.correct_of` と同じ）．
+
+- H-C1（dev の c_V2．交差検証の外側）：ほぼ較正されている．ECE_15（等幅）は帰無の分布の 95% 点 ＋ 0.02 以下，平均の確信度 − 正答率 は ±0.03 の内（L2 のロジスティック回帰を候補の単位で当てたので，候補の単位ではほぼ較正される．最大値を取ることの上振れは小さいと見込む）．
+- H-C2（H4 の c_V2．固定の重み）：ECE_15 は 0.02〜0.06．平均の確信度 − 正答率 は −0.05〜＋0.01（H4 の正答率 0.776 は dev 0.730 より高く，確信度は下振れと見込む）．
+- H-C3（H4 の c_A）：大きくずれ，過信の向き．ECE_15 ≥ 0.10，平均の確信度 − 正答率 > ＋0.05（A は「答えが文脈にあるか」で正誤そのものではなく，A(q) の分布は 10% 点 −1.58 で大半が正に寄る）．
+- H-C4（事後の較正）：dev で当てた Platt（logit(c) の 1 次）を H4 に当てると，c_V2・c_A とも ECE_15 は帰無の 95% 点 ＋ 0.02 以下になり，AUROC は変わらない（単調な変換）．
+- H-C5（流し直しの揺れ）：9 実行の c_V2 の ECE_15 の標準偏差 ≤ 0.01．
+- H-P1（部分点の分布）：H4 の V2 の最終回答の 4 分類で acceptable は 2〜10%．4 分類を 2 値（perfect ＋ acceptable 対 それ以外）にまとめると既存の正誤の判定と 0.90 以上一致する．部分点の得点（truthfulness_h）− 3 値の CRAG 式 は ±0.03 の内．
+- H-P2（部分点を出せるか）：agent の確かめで，判定モデルが acceptable とした件の agent との一致は 0.70 に届かず，「判定モデル qwen3:8b では部分点を出せない」になると見込む（CRAG も自動評価では acceptable を分けていないため）．
+
+ノイズの見積り：ECE の問の単位のブートストラップの半幅は 0.01 前後（推測．1 区間 約 170 問で正答率の標準誤差 約 0.03 を 15 区間で重み付けて平均する）．流し直しの揺れは H-C5 で実測する．
+
+### 単一レバー
+
+**`d0010.B3_calibration` の値 `reliability_diagram`**：既存の results の確信度（c_V2・c_A）と V2 の最終回答の正誤から，信頼性図・ECE・Brier を出し，加えて H4 の V2 の最終回答を判定モデルで 4 分類（CRAG の perfect・acceptable・missing・incorrect）して部分点を出せるかを試す．**config.yaml・データ・シャード・既存の results・既存の判定は変えない（追加だけ）**．実機・専門家・質問者は使わない．GPU は 4 分類の再採点だけ（wafl500〜509）．
+
+**固定する構成**：V2 の重みは `answer_verifier_selector.json`（固定．学び直さない），dev の V2 は `v2_oof` の分割と学習のまま，A(q) は Iteration 52 の得点のまま，3 分類（正解・わからない・誤答）は既存のラベル（H4 は `results/d0010_a2_dp_adverts/labels`，dev は `results/d0010_b2_answerability/labels`），正誤の判定は既存の `judgements.jsonl`・`candidate_judgements.jsonl`．
+
+**実装（rc-executor が行う．変更するファイル）**
+- 新しいモジュール `src/atrium/calibration_eval.py`：等幅・等数の区間の ECE（L1．区間の問の数で重み付け），ECE_sweep（等数で単調性を保つ最大の区間の数．Roelofs ほか 2022），偏りを補正した ECE（Kumar ほか 2019 の debiased．区間は等数 15），帰無の分布（同じ確信度で y ～ Bernoulli(c) を 1,000 回．種 64）の平均と 95% 点，Brier と Murphy の分解（信頼性・分解能・不確かさ．等幅 15 区間），平均の確信度 − 正答率，信頼性図の表（区間ごとの問の数・平均の確信度・正答率）．Platt（dev で当てて H4 に当てる．sklearn の `LogisticRegression`，入力は logit(c)．c_A は A をそのまま）と isotonic（感度）．
+- 試験 `tests/test_calibration_eval.py`：手で計算できる小さな例の ECE（等幅・等数），全問が同じ確信度のときの ECE ＝ |c − 正答率|，完全に較正された合成の確信度で帰無の 95% 点を超えない割合が 0.95 前後，区間の端（c ＝ 0・1）の扱い，確信度の欠け（None）を除いて数を返すこと．
+- 新しい 4 分類の判定 `src/atrium/partial_credit_eval.py`：プロンプト（Email・Question・Correct Answer・Student Answer を渡し，CRAG の 4 段の定義を書いて最後の `Answer:` の行で perfect／acceptable／missing／incorrect の 1 語を出させる），出力からの取り出し（取り出せなければ 1 回送り直す），`labels/<run>/crag4.jsonl` の書き出し．`judge.judge_items` を `prompt_template`・`parse` の差し替えで使い，`judge.py` は変えない．CLI は `atrium crag4-judge`（`abstain-judge` と同じ引数の形）を `cli.py` に足す．試験は取り出しの規則（大文字小文字・前後の記号・`not acceptable` のような否定を取り違えないこと・4 語以外は None）．
+- 新しいスクリプト `scripts/d0010/b3_calibration.py`（`calib`〔GPU なし〕・`manual-sample`・`report`）と駆動 `scripts/d0010/b3_judge.sh`（`b1_judge.sh` の形．wafl500〜509 の空きを nvidia-smi で確かめ，使用状況を `gpu_usage.log` に記録）．出力は `results/d0010_b3_calibration/`（`calibration.json`・`reliability_*.csv`・`partial_credit.json`・`labels/`・`manual_check/`・`gates.json`・`analysis_report.md`）．図（信頼性図の PNG）は表からの描画で足してよい．
+
+### 比べる条件と集計
+
+- **質問集合**：主は **H4（2,586 問．運用ルール 19）**．dev（2,948 問．交差検証の外側）は事後の較正の当てはめ先と，較正の基準の記述にだけ使う（判定ではなく記述．dev は設計に使った集合である）．H3 は記述の併記だけ（下）．H・H2・Q は使わない．
+- **(A) 較正（GPU なし）**：
+  1. 確信度 × 集合：c_V2・c_A × dev・H4．c_V2 は `d0010_a2_h4_base` に固定の重み（`h4_confidence_scores` と同じ），dev は `v2_oof`．確信度の無い問（候補が無い等）は除き，数を記録する．
+  2. **主の指標は ECE_15（等幅 15 区間）**．感度：等数 15 区間，等幅 10 区間，ECE_sweep，debiased ECE．併記：Brier と分解，平均の確信度 − 正答率，AUROC，帰無の分布の平均と 95% 点．
+  3. 区間：問の単位の対応なしのブートストラップ（10,000 回・種 64）の 95% 区間．等幅の区間の端は固定し，等数の区間はブートストラップの標本ごとに作り直す．受信箱で束ねたブートストラップ（受信箱 → 問の 2 段．d0010 §2 の作り方）を併記する．
+  4. 事後の較正：Platt（主）・isotonic（感度）を dev で当て，H4 に当てた後の同じ指標．
+  5. 流し直しの揺れ：H4 の 9 実行（上）に同じ固定の重みを当てた c_V2 の ECE_15 の平均・標準偏差・範囲（正誤は各実行の選んだ候補の `candidate_judgements`）．
+  6. H3 の併記（記述だけ．運用ルール 17 の扱い：中央 C* は候補が 1 つで V2 の選択が無いので，c_V2 に対応する中央の確信度は無い．代わりに c_A に対応する中央の A_C(q)〔5 通の a〕を並べる）：P2P は `d0010_e3_h3_p_rrf_r2`・`r3` の c_V2 と `d0009_b3icl_h3_rrf` の c_A，中央は `d0010_e3_h3_cstar_r1` の c_A．入力が揃わないものは「未出力」と書く．
+- **(B) 部分点（GPU．wafl500〜509 の qwen3:8b．Iteration 47・52 の判定と同じ設定・温度 0）**：
+  1. 対象は **H4 の V2 の最終回答（`d0010_a2_h4_base_V2`．2,586 問）だけ**．UNKNOWN で始まる回答は送らず missing とする（`fabrication_eval` の字句の規則と同じ）．同じ（質問，回答の文字列）は 1 回だけ送る．
+  2. 部分点の得点 truthfulness_h ＝（perfect ＋ 0.5 × acceptable − incorrect）÷ 判定できた問．既存の 3 値の CRAG 式（0.5715）と同じ問で，問の単位の対応ありのブートストラップ（10,000 回・種 64）で差を出す．4 分類と既存の 3 分類の分割表を出す．
+  3. **agent の確かめ**：4 分類の各段から 25 件（種 64．足りない段は全件にして残りを他の段から等しく埋める）の 100 件を，agent が判定モデルの分類を見ずに 4 分類する（メール・質問・正解・回答を見る）．一致率・κ（4 分類）・段ごとの一致を出す．
+  4. dev・H3・中央には流さない（費用と，部分点を「出せるか」を先に決めるため）．
+- **順**：(A) を先に流して出し切り，その後に (B)．(A) は (B) の結果に依らない．
+
+### 成功条件（事前登録．記述の項目で採否は無い）
+
+1. **G0（既存の値の再現）**：H4 の V2 の最終回答の問が 2,586・正解 2,007（0.7761）で，c_V2 の AUROC が 0.7639，A(q) の AUROC が 0.7645（各 ±0.0005）．dev の V2 の正解 2,153／2,948．外れたら (A) の集計を止めて原因を記録する．
+2. **G-CAL（実装の確かめ）**：`tests/test_calibration_eval.py`・`partial_credit_eval` の試験が通り，ruff・mypy（既存の設定）が通る．合成の完全な較正（H4 の c_V2 と同じ確信度で y を引く）での ECE_15 の平均が帰無の分布の平均と一致する（同じ関数なので自明だが，区間の端の扱いの退行の確かめ）．
+3. **(A) の出すもの**：c_V2・c_A × dev・H4 × 較正なし・Platt・isotonic の ECE_15（区間付き）・感度の 4 種・Brier と分解・平均の確信度 − 正答率・AUROC・帰無の平均と 95% 点・信頼性図の表，9 実行の揺れ，H3 の併記．
+4. **較正の読み方（事前に決めた規則）**：H4 の ECE_15 が帰無の 95% 点以下なら「較正のずれは検出できない」，帰無の 95% 点を超え，かつ（ECE_15 − 帰無の平均）のブートストラップの区間の下端が 0.02 を超えるなら「ずれがある（向きは平均の確信度 − 正答率 の符号）」，それ以外は「小さいずれ（0.02 未満）」と書く．9 実行の標準偏差が 0.01 を超えたら，H4 の 1 実行の ECE の区間に揺れを併記し，揺れより小さい差を書かない．
+5. **(B) の出すもの**：4 分類の分布，未判定（送り直しの後も取り出せない・送れない）の割合，既存の 3 分類との分割表，truthfulness_h と 3 値の CRAG 式の差（区間付き），agent の確かめの一致．
+6. **部分点を「出せる」の規則（事前に決めた規則）**：(i) 未判定 ≤ 2%，(ii) 2 値にまとめた一致（perfect ＋ acceptable ⇔ 既存の正解）≥ 0.90，(iii) agent の確かめで判定モデルが acceptable とした件の agent の一致 ≥ 0.70，の全てを満たせば「判定モデル qwen3:8b で部分点を出せる」，1 つでも満たさなければ「出せない（満たさない条件を書く）」．どちらでも完了とする．
+7. **完了の条件**：1〜3・5 の出すものが揃えば「完了（記述）」．wafl500〜509 が実験・他の研究者の使用で 24 時間を超えて空かないときは，(B) を「未実施」として (A) だけで「完了（部分）」とし，backlog に記録する（回数や集合を結果を見て増やさない）．
+
+### 期待効果
+
+d0010 B3 のコメント（「確信度や部分点など 0/1 を超える評価」）に，V2 の確率と B2 の確率が正誤の確率としてどれだけ使えるか（ずれの大きさと向き，事後の較正で直るか）と，8B の判定モデルで CRAG の部分点を付けられるかを数値で答える．構成は変えない．
+
+### 運用ルールとの関係
+
+- 運用ルール 16：d0010 B3 節に「着手：Iteration 64」を書き足した（この phase）．完了と §G.1 の表は rc-evaluator が直す．
+- 運用ルール 13・14：再集計と再採点のみ．GPU は wafl500〜509（使う前に nvidia-smi で空きを確かめ，使用状況を記録）．gpu4 の GPU は使わない．
+- 運用ルール 18：構成の変更を採用しないので対象外．運用ルール 19：判定と記述の主は H4．
+
 ## Iteration 63: デバイスを 150 台に増やしたときの持ち主の特定・正答率・待ち時間を測る
 
 **位置づけ**：Iteration 62 の評価（backlog B180 [auto-decided]）が，同じレバー `d0010.D1_scale_emulation` の最後の値 `devices_150` を決めた（levers は使い切っていない．この値の後は d0010 B3 が残る）．**実機の測定の記述**（運用ルール 13）で，構成の採否は無い．設計の自動の決定は backlog B181 [auto-decided]．**この節が事前登録である**．rc-executor は，実機を流す前に，この節・config の note・d0010 D1 節の着手・`results/d0010_d1_scale150/placement_n150.json`・`order.json`・`group_projection.json`・`build_summary_n150.json`（数だけ）を，実装・試験と同じ commit（または前の commit）に入れて push し，その後に実機を流す（B180 (5) (vi)）．

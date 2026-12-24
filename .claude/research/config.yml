@@ -687,7 +687,11 @@ levers:
             hit@3 の差は網の縮み（120 → 24 受信箱）−0.0425 と粒度の得（N150 D120 − N30 D24）＋0.0104 の和．150 台の node 側の要求の合計は access の記録の欠けで無い（G-REQ）．
             このレバーの値は全て閉じた．次は d0010.B3_calibration（backlog B182）"}
   - {name: d0010.B3_calibration, values: [reliability_diagram],
-     note: "d0010 B3（低．再集計）．V2 の得点（と B2 の確率）の確信度の較正（ECE）と，判定モデルの 4 分類による部分点を試す"}
+     note: "d0010 B3（低．再集計）．V2 の得点（と B2 の確率）の確信度の較正（ECE）と，判定モデルの 4 分類による部分点を試す．
+            着手：Iteration 64（値 reliability_diagram．事前登録は journal の Iteration 64．backlog B183）．確信度は c_V2（V2 が選んだ候補の予測確率．固定の重み）と c_A（sigmoid(A(q))）．
+            主は H4（2,586 問）の ECE_15（等幅）で，帰無の分布（y ～ Bernoulli(c)・種 64）と並べる．感度は等数 15・等幅 10・ECE_sweep・debiased．dev で当てた Platt・isotonic を H4 に当てる．
+            H4 の 30 台の P30 の 9 実行で揺れ，H3 は併記．部分点は H4 の V2 の最終回答だけを qwen3:8b（wafl500〜509）で CRAG の 4 分類にし，agent の 100 件で「出せるか」を決める．
+            src/atrium/calibration_eval.py・partial_credit_eval.py，scripts/d0010/b3_calibration.py・b3_judge.sh → results/d0010_b3_calibration/"}
 
 # 2026-10-16 凍結（human-decided）．再開は p0006 §9.3 の条件．研究サイクルは次のレバーを選ぶとき，
 # このリストと，RQ-C（参加・離脱）に属する p0004・d0006 の未着手の項目を選ばない．

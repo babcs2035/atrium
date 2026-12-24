@@ -17,6 +17,18 @@
 
 ---
 
+## B183 [auto-decided 2026-12-24] Iteration 64（d0010 B3・値 reliability_diagram）の事前登録で，確信度・質問集合・ECE の推定の作り方・部分点の再採点の範囲と規則を自動で決めた
+- 状況: Iteration 64 の phase 1．B182 (5) (i)〜(v) を受けて，d0010 B3 の 2 つの作業（較正の記述と部分点）の形を決める必要があった．部分点には判定モデルの追加の呼び出し（GPU）が要る．
+- 自動選択:
+  (1) **確信度**：c_V2（V2 が選んだ候補の予測確率．固定の重み `answer_verifier_selector.json`．dev は `v2_oof` の交差検証の外側）と c_A（B2 の sigmoid(A(q))）．正誤は V2 の最終回答の既存の判定．
+  (2) **質問集合**：主は H4（2,586 問．運用ルール 19）．dev は事後の較正の当てはめと記述だけ．H3 は記述の併記（中央 C* は V2 の選択が無いので c_A に対応する A_C(q) だけを並べる．運用ルール 17）．流し直しの揺れは H4 の 30 台の P30 の 9 実行（Iteration 61〜63）で測る．
+  (3) **ECE**：主は等幅 15 区間．感度は等数 15・等幅 10・ECE_sweep・debiased．帰無の分布（y ～ Bernoulli(c) を 1,000 回）と並べて読む（2,586 問では完全な較正でも ECE が 0 にならないため．Roelofs ほか AISTATS 2022）．ブートストラップは問の単位 10,000 回・種 64，受信箱で束ねた 2 段を併記．読み方の規則（検出できない／小さいずれ／ずれがある）を事前に決めた．
+  (4) **部分点**：判定モデル qwen3:8b（wafl500〜509．既存の判定と同じ設定）で H4 の V2 の最終回答だけを CRAG の 4 分類にする．dev・H3・中央には流さない．agent の確かめ 100 件（段ごとに 25 件・種 64）で，未判定 ≤ 2%・2 値の一致 ≥ 0.90・acceptable の agent の一致 ≥ 0.70 の全てを満たせば「出せる」．CRAG 自身が自動評価では acceptable を accurate にまとめた（arXiv:2406.04744 §4.2）ので，8B での分離は確かめが要ると判断した．
+  (5) **実装**：新しいモジュール `src/atrium/calibration_eval.py`・`src/atrium/partial_credit_eval.py`（`judge.judge_items` を prompt と parse の差し替えで使い `judge.py` は変えない），CLI `atrium crag4-judge` の追加，`scripts/d0010/b3_calibration.py`・`b3_judge.sh`．出力は `results/d0010_b3_calibration/`．config.yaml・既存の results は変えない．
+  (6) **GPU が空かないとき**：wafl500〜509 が 24 時間を超えて空かなければ (B) を未実施にして「完了（部分）」とする．
+- 根拠: 単一レバー原則（構成は変えず，値 reliability_diagram の作業の範囲だけ），運用ルール 13・14・16・17・19，B182 (5)．
+- 要レビュー（可逆）: (a) c_A は「答えが文脈にあるか」の得点で正誤の確率ではないが，d0010 B3 の文面（B2 の確率）に従い同じ規則で較正を測る．(b) 部分点を H4 の V2 だけに限った判断（出せると決まった後で他の集合へ広げるかは次の判断）．(c) 「出せる」の閾値 0.90・0.70 は外部の基準ではなく，B1 の agent の一致 0.92 を目安に置いた値．(d) agent の確かめは人手ではない（B1 と同じ限界）．(e) B3 を閉じると config の levers を使い切る．
+
 ## B182 [auto-decided 2026-12-24] Iteration 63（d0010 D1・値 devices_150）は「完了（記述）」．D1 の全ての値を閉じ，次は `d0010.B3_calibration` の値 `reliability_diagram` とし，Iteration 64 とする
 - 状況: Iteration 63 の phase 3．全 18 実行が有効で，事前登録の成功条件 1 に列挙したゲートは全て通過．`d1_verdict.py` の G-REQ（node 側の access の記録との照合）だけが 150 台の 9 実行で False（`load_log.sh` が node2〜node4 の container を取らず，記録が欠けた．container は削除済み）．仮説 H-F1 の一部・H-F3・H-F4 が外れた．判定と次の値を決める必要があった．
 - 自動選択:
