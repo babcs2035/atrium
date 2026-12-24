@@ -29,6 +29,9 @@
 - 要レビュー（可逆）: (a) 8B 級の別の系統を選んだこと（より大きい判定モデルや人手の確かめの方が強い根拠になる．B184 (b) と同じ論点）．(b) Ollama 0.35.1 が `mistral3` の GGUF を載せられるかは未確認で，載らなければ予備の Phi-4 に替わる（並列 1 で設定が 1 つ違う）．(c) 同等の幅 ±0.02 は E3 の δ を流用した値で，外部の基準ではない．(d) agent は人手ではない．
 - 根拠となる計算: 一意の（qid，最終回答）の数（P 2,715・C* 2,694・合計 4,601）は 6 実行の `results.jsonl` から一時のスクリプトで数えた（rc-executor が `b4_judge_robustness.py prepare` で数え直す）．
 
+
+**[実装時の記録 2026-12-24]** 第 2 の判定モデルを Ministral 3 8B から予備の Phi-4（並列 1・文脈 16,384）に替えた．理由：G-J1 の smoke で Ministral の取り出せない率が 4%（> 2%）．Phi-4 は約 88% だけが GPU に載り（約 1.5 GB が CPU）．詳細は journal の Iteration 65「実装時の記録」．
+
 ## B184 [auto-decided 2026-12-24] Iteration 64（d0010 B3・値 reliability_diagram）は「完了（記述）」．levers を使い切ったので新しいレバー `d0010.B4_judge_robustness`（値 `second_judge_h3`）を levers の末尾へ追記し，Iteration 65 とする
 - 状況: Iteration 64 の phase 3．G0・G-CAL を通過し，(A)・(B) の出すものが揃った．B3 を閉じると config の levers を全て使い切るので，research-cycle の手順 7 に従い次の一手を決める必要があった．
 - 自動選択:

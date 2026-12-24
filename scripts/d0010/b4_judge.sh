@@ -21,8 +21,9 @@ B4_GGUF=${B4_GGUF:-Ministral-3-8B-Instruct-2512-Q4_K_M.gguf}
 B4_REVISION=${B4_REVISION:-0102285ad796bd99af90f58de616092e5630e970}
 B4_TAG=${B4_TAG:-ministral3-judge:8b-q4km}
 B4_PARALLEL=${B4_PARALLEL:-2}
-# Mistral 系の指示の形．GGUF の既定のシステムプロンプトを入れず，既存の判定（system を渡さない）と入力を揃える（journal の Iteration 65）
-B4_TEMPLATE=${B4_TEMPLATE:-'[INST]{{ .Prompt }}[/INST]'}
+# Ollama 0.35.1 は Modelfile の TEMPLATE を使わず GGUF の chat template を使い，system が無いと長い既定のシステムプロンプト（Le Chat の説明．
+# 「Say hi」で 537 トークン）を入れる．既存の判定（system を渡さない）と入力を揃えるため，SYSTEM を空白 1 文字にして既定の文を置き換える（8 トークン）．
+B4_SYSTEM=${B4_SYSTEM-' '} # 空文字を渡すと SYSTEM を書かない（Phi-4．既定の system が無いことを prompt_eval_count で確かめる）
 IMAGE=127.0.0.1:5000/mirror/ollama:0.35.1
 CONTAINER=atrium-judge-b4
 VOLUME=atrium-judge-b4
@@ -75,8 +76,8 @@ case "$cmd" in
           -e OLLAMA_NUM_PARALLEL=$B4_PARALLEL -e OLLAMA_VULKAN=0 -v $VOLUME:/root/.ollama -v \"\$BLOB\":/gguf/$B4_GGUF:ro $IMAGE > /dev/null
         until curl -s localhost:$HOST_PORT/api/version > /dev/null; do sleep 2; done
         true" || { echo "$h: container start failed" >&2; exit 1; }
-      # Modelfile は手元で作って流し込む（TEMPLATE の引用符を ssh の入れ子で壊さないため）
-      printf 'FROM /gguf/%s\nTEMPLATE """%s"""\n' "$B4_GGUF" "$B4_TEMPLATE" > "$OUT/model/Modelfile"
+      # Modelfile は手元で作って流し込む（引用符を ssh の入れ子で壊さないため）
+      { printf 'FROM /gguf/%s\n' "$B4_GGUF"; [ -n "$B4_SYSTEM" ] && printf 'SYSTEM "%s"\n' "$B4_SYSTEM"; true; } > "$OUT/model/Modelfile"
       ssh "${SSH_B[@]}" "$h" "docker exec -i $CONTAINER sh -c 'cat > /tmp/Modelfile' && docker exec $CONTAINER ollama create $B4_TAG -f /tmp/Modelfile" < "$OUT/model/Modelfile" 2>&1 | grep -v '^\*\*' | tail -n 2
       rssh "$h" "docker exec $CONTAINER ollama show --modelfile $B4_TAG" > "$OUT/model/modelfile_$h.txt"
       [ -s "$OUT/model/modelfile_$h.txt" ] || { echo "$h: ollama create failed" >&2; exit 1; }

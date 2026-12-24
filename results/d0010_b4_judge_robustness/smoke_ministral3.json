@@ -1,0 +1,10 @@
+{
+ "model": "ministral3-judge:8b-q4km",
+ "n": 50,
+ "unparsed": 2,
+ "unparsed_rate": 0.04,
+ "mean_output_chars": 1323.58,
+ "seconds_total": 39.78089659899706,
+ "seconds_per_item": 0.7956179319799412,
+ "urls": 10
+}

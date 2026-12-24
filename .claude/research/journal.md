@@ -83,6 +83,12 @@
 
 研究の主の結論（H3 で P2P は中央 C* に 1.25 ポイント届かず，δ ＝ 0.02 の非劣性は言えない）が，判定モデル 1 つ（qwen3:8b）の偏りに依っていないかを数値で答える．保たれれば d0010 B1 の限界の 1 つを外せる．動けば，P2P と中央の回答の形の違いが判定に効いていることになり，主の差を報告するときに判定モデルの幅を添える必要がある．
 
+### 実装時の記録（rc-executor．予備への切り替え）
+
+- Ministral 3 8B Instruct 2512 Q4_K_M は Ollama 0.35.1 に載った（10 台で sha256 `33e7a72c…ca761` が一致．GPU に全て載る・size_vram ＝ size）．ただし Modelfile の `TEMPLATE` は使われず GGUF の chat template が使われ，system が無いと既定のシステムプロンプトが入る（「Say hi」で 537 トークン）．`SYSTEM " "` に替えて 8 トークンにした．
+- **G-J1 の smoke（50 件・種 65）で取り出せない率 4%（2／50．2% を超えた）**．出力の末尾が `**Answer:**` の次の行に `**Correct**` と書く形・`**Final Verdict:** **Correct**` の形で，固定の `parse_verdict`（最後の `Answer:` の行）では取り出せない．`parse_verdict` は固定の構成なので変えない．事前登録の予備の規則に従い，**全件の採点の前に** Phi-4（`microsoft/phi-4-gguf`・`phi-4-Q4_K.gguf`・revision `6edc2ef6…15ac`・sha256 `5652b9be…688f`・`OLLAMA_NUM_PARALLEL=1`・`num_ctx` 16384）に替えた．Ministral の smoke は `smoke_ministral3*.json*` に残す．
+- Phi-4 の smoke：取り出せない率 0%（0／50）・平均の出力 1,031 字・1 件 2.15 秒（10 台）．**ただし `ollama ps` で size 12.68 GB に対し size_vram 11.12 GB（約 88%）で，約 1.5 GB が CPU に退避している**．事前登録の推測（16K の文脈で 12 GB に収まらない）どおり．予備の規則は並列 1・文脈 16,384 と決めていたので文脈は縮めず，G-J1 の「CPU への退避が無い」は**満たさない**として記録し，採点は続ける（退避は速度に効くだけで，温度 0 の出力の定義は変わらない）．
+
 ### 運用ルールとの関係
 
 - 運用ルール 16：d0010 B4 節に「着手：Iteration 65」を書き足した（この phase）．完了と §G.1 の表は rc-evaluator が直す．
