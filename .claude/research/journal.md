@@ -3,6 +3,101 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 69: 回答の選択器を候補の入れ替わりに強い選択の模型へ替える
+
+**位置づけ**：B192 (4) の申し送り（levers 使い切り，tavily-search で関連研究・代替アプローチを重点調査）による調査・計画（research-cycle の手順 7-2・11）．新しいレバー `p2p.answer_selector_choice_model`（値 `dev_selected_h3`）を levers の末尾へ追記した（backlog B193 [auto-decided]）．**この節が事前登録である**．rc-executor は dev の選択を流す前に，この節・config の note を実装と同じ commit（または前の commit）に入れて push する．H3 を計算するのは G-D の結果を commit した後に限る．
+
+### 調査で分かったこと
+
+**(1) repo のコードと記録（事実．手元のファイルで確かめた）**
+- **V2 の形**：`src/atrium/answer_select_eval.py` の `fit_selector("V2")`．11 特徴量（`ce_max`・`ce_top1`・`probe_fused`・`top_score`・`bm25_max`・`rrf_max`・`avg_logprob`・`log_chars`・`agree`・`not_written`・`v`）を `standardize_question` で **1 問の 3 候補の中で**標準化（平均・母標準偏差．`not_written` は除く．欠損は 0）し，候補の行ごとに 2 値の L2 のロジスティック回帰（C ＝ 1・種 12）を当てる．選択は確率の最大．学習は dev（`results/d0009_b3s_dev` ＋ `results/d0009_b3v_dev/verify_features.jsonl`．2,948 問・8,844 候補）で，重みは `results/d0009_b3_verify/answer_verifier_selector.json`．dev の交差検証の外側の正答率 0.7303（`verify_dev.json`．`scripts/d0010/b2_verdict.py` の `v2_oof` で再現できる），dev の天井 0.750．
+- **1 問の中の標準化の性質（計算で確かめられる事実）**：特徴量 k の問の中の平均 μ_k・標準偏差 σ_k で標準化した線形の得点 Σ_k w_k (x_ik − μ_k)/σ_k の argmax は，Σ_k (w_k/σ_k) x_ik の argmax と同じ．σ_k は 3 候補の組で決まるので，**候補 A と B のどちらを選ぶかが 3 番目の候補 C の特徴量で入れ替わる**（無関係な選択肢からの独立〔IIA〕を満たさない）．`agree`（他の候補との語の F1 の最大）は定義から組に依る．
+- **Iteration 68 の観察**：持ち主の有無は変わらず候補の他の受信箱だけが入れ替わった 1,180 問で，V2 の正答が 0.796 → 0.792（−4.3 問）．持ち主が候補にいるのに他を選ぶ (c) は H3 の P-rrf で −0.0089，P_sd で −0.0093．H3 の候補の天井は 0.813 で V2 は 0.7969〜0.7980（3 回）．
+- **過去の選択の改良**：特徴量を 1 つ足す改良の dev の増分は S3 → S4 ＋0.0014，S3 → V2 ＋0.0041，V2 → V2a ＋0.0003（Iteration 25・28・53．V2a で選択が替わった問は 64 問）．質問者の 8B が回答だけから選ぶ `llm_select` は max_score より 0.16〜0.19 低く，`agree` の多数決は m ＝ 3 で 0.640 に落ちた（p0007 A1．journal.md の準備段階の記録「p0007 実装」の後の A1 の表）．**模型の形（点ごと・1 問の中の標準化）は一度も変えていない**．
+- **H3 の材料**：`d0009_b3icl_h3_rrf`・`d0010_e3_h3_p_rrf_r{2,3}`・`p2p_sd_h3_p_r{1,2,3}` は全て `candidate_judgements.jsonl`（候補ごとの判定）・`ce_features.jsonl`・`verify_features.jsonl` を持つので，**どの選択の規則の正答率も GPU なしで出せる**（作り話の率だけは選択が替わった問の 3 分類が要る）．
+
+**(2) 外部の情報（tavily．出典付き）**
+- **条件付きロジットと IIA**：条件付きロジット（D. McFadden，"Conditional logit analysis of qualitative choice behavior"，Frontiers in Econometrics，Academic Press，1974，pp. 105–142．書誌は https://www.econbiz.de/Record/conditional-logit-analysis-of-qualitative-choice-behavior-mcfadden-daniel/10002395479 で確かめた）では，選択肢 j と k の間の条件付きの確率は X_j − X_k だけに依り，他の選択肢の特徴に依らない（G. Imbens，"A Course in Applied Econometrics" Lecture 8，2008．https://www.irp.wisc.edu/newsevents/workshops/appliedmicroeconometrics/participants/slides/Slides_8.pdf ．M. Kasy，MIT 14.385 の講義資料 2022．https://maxkasy.github.io/home/files/teaching/Nonlineareconometrics_MIT_2022/dynamic_discrete_choice_slides.pdf ）．→ 「3 候補から 1 つを選ぶ」問題の標準の模型で，今の V2 の形と違い IIA を満たす．IIA は似た選択肢が増えると不適切になる（赤いバス・青いバスの例）とも整理されており，「紛らわしい候補が 2 つ揃う」場合の弱点は残る（同上の資料．推測として，ここの 3 候補でその影響がどれだけあるかは分からない）．
+- **listwise の学習**：ListNet（Z. Cao ほか，"Learning to Rank: From Pairwise Approach to Listwise Approach"，ICML 2007）は 1 つの質問の候補の列を単位に，得点の softmax（top-1 の確率）と正解の分布の交差エントロピーを最小にする（F. Xia ほか，"Listwise Approach to Learning to Rank – Theory and Algorithm"，ICML 2008．https://icml.cc/Conferences/2008/papers/167.pdf で定義を確かめた）．線形の得点なら ListNet の top-1 は条件付きロジットと同じ式になる（教科書の事実）．
+- **候補を合わせて見る回答の選択**：回答の検証で候補を合わせて符号化する joint model が点ごとの模型（TANDA）より良いと報告されている（Zhang ほか，"Joint Models for Answer Verification in Question Answering Systems"，ACL 2021．https://aclanthology.org/2021.acl-long.252.pdf ．要旨の範囲で確かめた）．LLM の出力の選択でも，点ごとの得点より対の比較の PairRanker が良い（D. Jiang・X. Ren・B. Y. Lin，"LLM-Blender"，ACL 2023．https://arxiv.org/html/2306.02561v3 ）．→ いずれも模型の中身（符号化）を替える方法で，今回の「線形の得点の学習の目的と標準化だけ替える」より大きな変更．今回はその最小の形を確かめる．
+- **矛盾する証拠の扱い**：文書ごとに別の agent が答え，討論で集約する MADAM-RAG（H. Wang ほか，"Retrieval-Augmented Generation with Conflicting Evidence"，COLM 2025．arXiv:2504.13079）は，曖昧さ・誤情報・雑音が混ざる場合に既存の RAG より良いと報告．→ 今の構成の「受信箱ごとに答えて 1 つを選ぶ」形に近いが，討論の生成の呼び出しが数倍要る．
+
+**(3) 調べて採らなかった代替の案**
+- gemma4-12b に 3 候補の回答と文脈を並べて 1 つを選ばせる（一覧の検証）：H3 で 3 回 × 2,684 問の GPU の呼び出しが要り，回答だけから選ぶ `llm_select` の先例は悪い．今回 IIA の効きが小さいと分かった後の候補とする．
+- MADAM-RAG 式の討論：上の費用．
+- V2 を H4（新しいプロンプトの候補）で学習し直す：運用ルール 19 の判定の集合を学習に使う．
+- dev の P-rrf を新しいプロンプトで実機で流し直して学び直す：学習の集合の変更で，模型の形と同時に変えると効果の出どころが分けられない．形を決めた後の候補とする．
+
+### 仮説
+
+V2 は 1 問の中で特徴量を標準化した点ごとの模型なので，持ち主の候補と紛らわしい候補の間の選択が 3 番目の候補で揺れる．1 問の 3 候補の条件付きロジット（全体の標準化）に替えれば，2 つの候補の間の選好は 3 番目の候補に依らなくなり（`agree` を除く），学習の目的も「1 つを選ぶ」に合うので，(c) の一部が正しい候補に替わる．ただし効果は小さい（＋0.000〜＋0.005）見込みで，無い可能性も高い．
+
+### 単一レバー
+
+**最終回答の選択器の模型の形を，V2（候補ごとの 2 値のロジスティック回帰・1 問の中の標準化）から，dev で選んだ形 F*（候補は下の 3 つ）へ替える**（`p2p.answer_selector_choice_model` の値 `dev_selected_h3`）．特徴量（V2 の 11 個）・L2 の強さ（C ＝ 1 相当）・学習の集合・分割・候補・判定は変えない．
+
+- **形の候補（事前に固定．3 通り ＋ 基準 V2）**：
+  - **CLg**：条件付きロジット．候補 i の得点 u_i ＝ w·x̃_i（x̃ は学習の集合の全候補の平均・母標準偏差で標準化．`not_written` は標準化しない．欠損は 0）．1 問の損失は −Σ_{i∈正解} (1/|正解|) log softmax(u)_i（正解が複数なら一様の目標．ListNet の top-1）．正解の候補が 0 個の問は学習に使わない．L2 の罰 ‖w‖²/(2C)，C ＝ 1，切片なし（softmax で消える）．`scipy.optimize.minimize`（L-BFGS-B）．
+  - **CLq**：CLg と同じ損失で，特徴量は V2 と同じ 1 問の中の標準化（目的だけ替える腕）．
+  - **PWg**：V2 と同じ 2 値のロジスティック回帰で，特徴量は CLg と同じ全体の標準化（標準化だけ替える腕）．
+  - 基準：V2（固定の重みではなく，同じ分割で学習し直した交差検証の外側．`v2_oof` と同じ）．
+- **F* の選び方（dev．事前に固定）**：受信箱で束ねた 5 分割（`GroupKFold(5)`．V2 と同じ）の外側の正答率が最大の形．最大との差が 0.002 以内なら CLg ＞ PWg ＞ CLq の順で優先する（IIA を満たす形を先に）．H3 で選び直さない．
+- 選んだ F* は全 dev で学習し直し，重みと標準化の統計を `results/p2p_answer_choice_model/answer_choice_selector.json` に固定する（`answer_verifier_selector.json` は上書きしない）．
+
+### 固定する構成
+
+P-rrf の主構成（E3：bm25_probe・D ＝ 24・`bm25_weight` 2・`owner_score: fused_max`・m ＝ 3・`inbox_context: rrf`・`answer_prompt_format: fill_in`・llama3.1:8b），H3 の候補・文脈・回答は E3 の P-rrf の 3 回（`d0009_b3icl_h3_rrf`・`d0010_e3_h3_p_rrf_r{2,3}`）のまま，候補ごとの判定（qwen3:8b．既存の `candidate_judgements.jsonl`），特徴量（既存の `ce_features.jsonl`・`verify_features.jsonl`．作り直さない），学習の集合（dev ＝ V2 と同じ），区間の作り方（`atrium.rerun_variance` の 2 段のブートストラップ．種 69）．実機・生成・GPU は使わない（作り話の率の 3 分類だけ wafl500〜509）．
+
+**運用ルール 17**：中央 C* は 1 つの文脈で 1 回答え，候補の間の選択が無いので**対応する改良は無い**．C* は E3 の 3 回（`d0010_e3_h3_cstar_r{1,2,3}`）をそのまま使う．
+**運用ルール 10・19**：選択（F*）は dev だけ．H3 は判定にだけ使う．H4 は使わない．
+**運用ルール 11**：選択はオフラインの当てはめで，実機の選択との一致を確かめた範囲は p0007_f6_agree の 300 問だけ（V2 と同じ扱い）であることを併記する．
+**運用ルール 18**：選択だけの変更で，外へ出る文書・公開する数値は変わらない（E_any 等は P-rrf と同じ値を併記する）．CRAG 式の得点は，選択が替わった問だけ 3 分類（`abstain-judge`・`fabrication-eval`．qwen3:8b．wafl500〜509）して出す．
+
+### 実装（rc-executor．変更・追加するファイル）
+
+- `src/atrium/answer_select_eval.py` への追加だけの変更：全体の標準化 `standardize_global(raw, names, stats)`・統計を求める `fit_global_stats`，条件付きロジットの当てはめ `fit_choice_selector(form, questions)`（CLg・CLq），PWg の分岐，選択器の JSON に `form`・`mean`・`std` を足す（V2・S3・S4・V2a の挙動と出力は変えない）．
+- 単体テスト（`tests/test_answer_select_eval.py` に追加）：(i) CLg で，2 つの候補の得点の差が 3 番目の候補を入れ替えても変わらない（`agree` を 0 に固定した入力で），(ii) V2 の形では同じ入れ替えで選択が替わる例がある（IIA を満たさないことの回帰の確かめ），(iii) 正解が 0 個の問を学習から除く，(iv) 正解が 2 個の問の目標が一様，(v) 全候補の特徴量が同じ問で先の候補を選ぶ（同点の扱い）．
+- 評価のスクリプト `scripts/p2p_choice_selector/choice_eval.py`（段階 `g0`・`dev-select`・`gate-dev`・`h3-offline`・`iia`・`verdict`．CPU のみ）．派生の実行は `write_derived_run` で `results/p2p_answer_choice_model/derived/<run>_F`．
+- 出力は `results/p2p_answer_choice_model/`（`g0.json`・`dev_selection.json`・`g_d.json`・`h3_offline.json`・`iia.json`・`verdict.json`・`analysis_report.md`）．
+
+### 比べる条件と集計
+
+1. **G0**：`v2_oof` の dev の正答率が 0.7303（2,153/2,948）を再現し，固定の重みを H3 の P-rrf の 3 回に当てた選択が既存の `d0010_e3_fair_central/derived/*_p_rrf_*_V2`（と r1 の `e3rj_p_rrf_r1_V2`）と全問一致する．外れたら止めて原因を記録する（Iteration 53 の sanitize のずれのような既知の 1 問は記録して続けてよい）．
+2. **G-X（dev の記述）**：4 つの形の dev の交差検証の外側の正答率・選択が替わった問の数（得・損）・(c) の数，各分割の最良の形，F* の全 dev の係数．
+3. **G-D（dev のゲート）**：F* − V2 ≥ ＋0.004（点推定）**かつ** 問の対応ありのブートストラップ（10,000 回・種 69）の 95% 区間の下端 > 0．通らなければ H3 を計算せず「棄却（dev）」で完了（ただし 5. の IIA の記述は H3 の正答を見ない数え方なので出してよい）．
+4. **主（H3 のオフライン．G-D の commit の後）**：F* と V2 を P-rrf の 3 回の候補に当て，F* − V2 の 2 段のブートストラップの区間（種 69）．入力が実行の間で同一ではない（生成が揺れる）ので 2 段の区間を使う．多数決の McNemar を併記．分解 (a)(b)(c)（E2 の定義）．
+5. **IIA の記述（仕組みの確かめ）**：P-rrf r1 と P_sd r1 の候補の組が「持ち主の有無が同じで他の候補だけが替わった」問（Iteration 68 の 1,180 問の定義）のうち，両方の組に共に残った 2 候補の間で，V2 の選好（確率の大小）が入れ替わった問の数と，F* で入れ替わった問の数．入れ替わった問の V2 の正誤の変化（得・損）．
+6. **研究の量**：Δ_F ＝ F*（P-rrf）− C*（E3 の 3 回）の 2 段の区間に E3 の判定の規則（非劣性 δ ＝ 0.02）を当て，DiD ＝ Δ_F − Δ_Q を併記する．
+7. **記述の腕（判定に使わない）**：P_sd の 3 回の候補に F* を当てた P_sd F* − P-rrf F*（Iteration 68 の hit@3 の上がりが選択器を替えると正答率に移るかの確かめ．B192 の (c)）．
+8. **運用ルール 18**：E_any・E_pair_total（P-rrf と同じ），CRAG 式の得点と作り話の率．
+
+### 仮説（事前登録．向きと範囲）
+
+- H-CL1（dev）：F* は CLg か CLq．F* − V2 は ＋0.000〜＋0.006 で，G-D を通らない可能性も同程度にある（過去の 1 特徴量の追加は ＋0.0014〜＋0.0041）．
+- H-CL2（IIA．記述）：共に残った 2 候補の間で V2 の選好が入れ替わる問は 1,180 問の 2〜6%．CLg では `agree` の分だけで V2 の半分以下．
+- H-CL3（H3）：F* − V2 は ＋0.000〜＋0.005．区間は 0 を含む見込み．(c) は −0.0089 から −0.006〜−0.008 に縮む．
+- H-CL4（研究の量）：Δ_F は −0.012〜−0.007 で，非劣性は満たさない見込み．
+- H-CL5（記述の腕）：P_sd F* − P-rrf F* は ＋0.001〜＋0.004（hit@3 の差 ＋0.006 に対する比が 0.19 より上がる）．
+
+**ノイズの見積り**：dev の選択の差の半幅は，替わる問が 2〜5% なら 0.002〜0.005（V2a は 64 問・2.2% で半幅 0.0017．形の変更は替わる問がそれより多いと見込む．推測）．H3 の F* − V2 の 2 段の区間の半幅は 0.004〜0.006（Iteration 68 の (ii) で 0.0041．推測），流し直しの揺れは P-rrf V2 の 3 回の範囲 0.0011．Δ_F の半幅は約 0.0155（E3）．
+
+### 成功条件（事前登録）
+
+1. G0・G-T（pytest・ruff・mypy）を通る．
+2. G-X・G-D・IIA の記述を出す．G-D を通らなければ「棄却（dev）」で完了．
+3. G-D を通れば 4.・6.〜8. を出す．
+4. **採否**：「採用」＝ 4. の F* − V2 の 2 段の区間の下端 > 0．「棄却」＝ 区間の上端 ≤ 0．他は「決まらない（記述）」．採用でも config.yaml・実機の経路・`answer_verifier_selector.json` は変えない（主構成の選択器を替えるかは人間の判断）．
+5. 6. の Δ_F は判定の規則を当てて記述する（採否は 4. で決める）．
+6. wafl500〜509 が 24 時間を超えて空かないときは，3 分類（CRAG 式）だけを「未実施」として backlog に記録する（採否は GPU を使わないので決められる）．
+
+### 期待効果
+
+「持ち主が候補にいるのに選ばない」(c) と「持ち主の特定の改良が正答率に移らない」ことの一部が，選択器の形（IIA を満たさない標準化）によるかを，GPU を使わずに確かめる．効かなければ，(c) は特徴量の情報の不足（紛らわしい候補を特徴量で見分けられない）によることの傍証になり，次は一覧の検証（文脈を並べて LLM に比べさせる）や，新しいプロンプトの dev での学び直しへ進む根拠になる．
+
+### 運用ルールとの関係
+
+運用ルール 8（質問者の CPU でオフラインの算術だけ），10・19（上記），11（上記），14（3 分類だけ wafl500〜509．gpu4 の GPU は使わない），15（新しいモデルは取得しない），17・18（上記）．d0009・d0010 の項目ではないので運用ルール 9・16 の書き込みは無い．
+
 ## Iteration 68: 受信箱の大きさによる持ち主の特定の偏りを補正する
 
 **位置づけ**：Iteration 67 の評価（backlog B190 [auto-decided]）が levers の末尾へ追記したレバー `p2p.probe_size_debias`（値 `dev_selected_h3`）の 1 回目．B190 (3) で rc-researcher に任された「補正の形・格子・大きさの情報の出どころ・ゲート」をここで決める．設計の自動の決定は backlog B191 [auto-decided]．**この節が事前登録である**．rc-executor は dev の選択を流す前に，この節・config の note を実装と同じ commit（または前の commit）に入れて push する．H3 を見るのは G-D の結果を commit した後に限る（Iteration 24 の偏差の学び）．

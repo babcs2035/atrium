@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 68,
-  "iteration_name": "受信箱の大きさによる持ち主の特定の偏りを補正する",
-  "phase": "evaluate",
+  "iteration": 69,
+  "iteration_name": "回答の選択器を候補の入れ替わりに強い選択の模型へ替える",
+  "phase": "execute",
   "status": "running",
-  "current_lever": "p2p.probe_size_debias=dev_selected_h3",
-  "experiment_dir": "results/p2p_sd_h3_p_r1,r2,r3",
-  "experiment_deadline": 1798153102,
+  "current_lever": "p2p.answer_selector_choice_model",
+  "experiment_dir": null,
+  "experiment_deadline": null,
   "updated_at": 1798111534,
   "last_slack_ts": "1798100948.425299",
-  "iteration_thread_ts": "1798101346.894329",
+  "iteration_thread_ts": "1798116142.767059",
   "notion_toggle_created": true,
-  "last_commit": "9f6c6e2"
+  "last_commit": "51ec287"
 }
