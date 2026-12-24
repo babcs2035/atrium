@@ -181,6 +181,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 - 由来：輪講のコメントではなく，B1 の限界（判定モデルは qwen3:8b の 1 つ）と B3 の結果（同じ qwen3:8b でも 4 分類のプロンプトでは既存の誤答の 222 問を acceptable 以上にした．agent の確かめでも既存の誤答の一部を正解側とした）から，研究サイクルが追加した（backlog B184）．
 - 作業：qwen3 と別の系統の判定モデル（生成の llama3.1:8b と V2 の検証の gemma4-12b-it-qat は避ける）で，H3 の P2P（P-rrf の V2）と中央 C* の最終回答を既存と同じプロンプトで採点し直し，判定モデルの間の一致と，各判定モデルでの P2P − C* の差（E3 の −0.0125）を出す．
 - 判定：なし（記述）．構成を選ばない．
+- 着手：Iteration 65（事前登録は journal の Iteration 65．backlog B185）．判定モデルは Ministral 3 8B Instruct 2512 の Q4_K_M（`mistralai/Ministral-3-8B-Instruct-2512-GGUF`．qwen3:8b と同じ 8B 級で系統だけが違う）．予備は Phi-4（動作の確かめを通らないときだけ）．入力は E3 の P-rrf の V2 の 3 回と C* の 3 回（一意の回答 4,601 件），プロンプト・取り出しの規則・温度は既存と同じ．主は判定モデルの間の差の差（2 段のブートストラップ）で，区間が ±0.02 の内なら「保たれる」と書く．出力は `results/d0010_b4_judge_robustness/`．
 
 ---
 
@@ -384,7 +385,7 @@ d0009 A3 で決めた作り方（実行と質問の 2 段のブートストラ�
 | 13 | d0010 C1 | `d0010.C1_enronqa_internal` | 再集計＋小さな実機 | inbox_size は完了（Iteration 59．記述．`results/d0010_c1_inbox_size/`）．duplicated_evidence は完了（Iteration 60．記述．`results/d0010_c1_dup_evidence/`．hit@3_label は H3 より −0.135，P − C* +0.008 は 0 を含む） |
 | 14 | d0010 D1 | `d0010.D1_scale_emulation` | 実機 | devices_15 は完了（Iteration 61．記述．`results/d0010_d1_scale/`．hit@3 +0.010，取得だけの処理量 1.41 倍，P-rrf の p ＝ 30 の処理量 0.60 倍，正答率 +0.007）．devices_60 は完了（Iteration 62．記述．`results/d0010_d1_scale60/`．D ＝ 24 固定で hit@3 −0.0135，取得だけの処理量 差を出さない，P-rrf の p ＝ 30 の処理量 0.836〔委託の群の偏りによる〕，正答率 −0.011）．devices_150 は完了（Iteration 63．記述．`results/d0010_d1_scale150/`．D ＝ 24 固定で hit@3 −0.0321〔網の縮み −0.0425・粒度の得 ＋0.0104〕，取得だけの処理量 決まらない，P-rrf の p ＝ 30 の処理量 1.070〔台数の効果とは書かない〕，正答率 −0.027）．全ての値を閉じた |
 | 15 | d0010 B3 | `d0010.B3_calibration` | 再集計 | 完了（Iteration 64．記述．`results/d0010_b3_calibration/`．H4 の ECE_15 は V2 の確率 0.0475〔小さいずれ・過小〕・B2 の確率 0.1472〔過信〕，dev で当てた Platt は V2 の確率を直さない．部分点は qwen3:8b では出せない〔acceptable の agent の一致 0.10〕） |
-| 16 | d0010 B4 | `d0010.B4_judge_robustness` | 再採点 | 未着手（Iteration 64 の評価で追加．backlog B184） |
+| 16 | d0010 B4 | `d0010.B4_judge_robustness` | 再採点 | 着手（Iteration 65．判定モデル Ministral 3 8B．backlog B184・B185） |
 | − | d0010 C2・C3・D2 | levers に入れない | 人間の判断 U1・U2 | 保留 |
 
 ### G.2 levers に追記した内容（`config.yml` の登録と同じ．注記の細部は `config.yml` が正）

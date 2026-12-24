@@ -3,6 +3,92 @@
 研究サイクル（research-cycle）の各イテレーションの記録．新しいイテレーションを先頭に追記する（逆時系列）．
 末尾の「準備段階の記録」は，サイクルを始める前に行った環境構築・データ準備・実機での検証の要約である．
 
+## Iteration 65: 判定モデルを替えても P2P と中央の差が保たれるかを確かめる
+
+**位置づけ**：Iteration 64 の評価（backlog B184 [auto-decided]）が levers の末尾へ追記した `d0010.B4_judge_robustness` の値 `second_judge_h3`．**既存の results の最終回答の再採点**（運用ルール 13 のオフライン評価．実機は使わない）で，構成の採否は無い．設計の自動の決定は backlog B185 [auto-decided]．**この節が事前登録である**．rc-executor は採点を流す前に，この節・config の note・d0010 B4 節の着手を，実装・試験と同じ commit（または前の commit）に入れて push する．
+
+### 調査で分かったこと
+
+**(0) 外部の検索**：tavily-search skill の `tvly search` と `hf models info` が使えた．
+
+**(1) repo のコードと記録の確認（事実．手元のファイルで確かめた）**
+- **E3 の主の差の入力は 6 実行**：`scripts/d0010/e3_verdict.py` の P-rrf の V2 は `results/d0010_e3_fair_central/derived/{e3rj_p_rrf_r1_V2, d0010_e3_h3_p_rrf_r2_V2, d0010_e3_h3_p_rrf_r3_V2}`（r1 は再判定の `rejudge/e3rj_p_rrf_r1` から導いたもの．B184 (ii) の「r{2,3}」だけでは 3 回にならないので r1 を足す），中央 C* は `results/d0010_e3_h3_cstar_r{1,2,3}`．各 2,684 行，全てで成功し判定の付いた問は 2,683．qwen3:8b の正解は P 2,138・2,140・2,141，C* 2,174・2,173・2,173．Δ（P − C*）＝ −0.0125，2 段のブートストラップの区間 [−0.0281, ＋0.0029]（`results/d0010_e3_fair_central/analysis_report.md`）．
+- **再採点の件数**：同じ（qid，最終回答の文字列）を 1 つにまとめると P 2,715・C* 2,694・合計 4,601 件（P と C* で 808 件が同じ文字列）．最終回答の平均の長さは P 138 字・C* 143 字．`UNKNOWN` で始まる回答は 0 件．
+- **判定の設定**：`src/atrium/judge.py` の `JUDGE_PROMPT`（EnronQA の DSPy 形式．Email・Question・Correct Answer・Student Answer・Reasoning・Answer），`parse_verdict`（最後の `Answer:` の行．否定語を先に見る），`_judge_llm_config`（`think: False`・温度 0），`num_ctx` 16384（config.yaml の `llm.num_ctx`）．
+- **注意（実装の罠）**：`judge.judge_run` は `run_dir/judgements.jsonl` を**上書きする**．既存の 6 実行の dir で `atrium judge` を流してはならない．新しい出力先へ `results.jsonl` を写すか，`judge.judge_items` を直接呼ぶ．
+- **モデルの取り込み**：wafl500〜509 は RTX 3060（12,288 MiB．wafl500 で確かめた）．取り込みは `scripts/remote/judge_setup_wafl_node.sh` の形（`hf download` で既定のキャッシュ・revision 固定・blob を読み取り専用で bind mount・`ollama create`．運用ルール 15）．
+
+**(2) 外部の情報（出典付き）**
+- **小さい判定モデルは人手との一致が低く，判定モデルの間で結果が動く**：13 の判定モデル（Llama 2・3・3.1，Mistral 7B，Gemma 2B，JudgeLM 7B，GPT-4 Turbo ほか）で TriviaQA の参照付きの正誤判定を比べ，人手との一致が高いのは最も大きいモデルだけで，一致が下がるほど偽陽性・偽陰性が増える．百分率の一致ではなく Cohen の κ で測るべきとした（A. S. Thakur ほか，"Judging the Judges: Evaluating Alignment and Vulnerabilities in LLMs-as-Judges"，GEM 2025．arXiv:2406.12624．https://aclanthology.org/2025.gem-1.33.pdf ）．→ 判定モデルの間の一致は κ で出し，判定モデルごとの正答率の水準のずれ（甘さ）は差の差とは別に記述する．
+- **別の系統の判定モデルを並べると，1 つの系統の偏りを減らせる**：系統の違う 3 つの小さいモデルの合議（PoLL）は 1 つの大きい判定モデルより人手に近く，特定の系統の偏りが小さい（P. Verga ほか，"Replacing Judges with Juries"，arXiv:2404.18796，2024．二次的な解説 https://laoujin.github.io/Atlas/research/2026-06-09-evals-vibes-don-t-scale-a-complete-technical-session-blueprint/llm-as-judge-grader-design で確かめた．原文は未確認）．判定モデルは自分の系統の出力を好む（self-preference．二次的な解説で確かめた）．→ 生成の llama3.1:8b・V2 の検証の gemma4・既存の判定の qwen3 と別の系統を選ぶ．
+- **候補のモデル（`hf models info` で確かめた）**：
+  - Ministral 3 8B Instruct 2512（Mistral AI．Apache 2.0．`mistralai/Ministral-3-8B-Instruct-2512-GGUF`，revision `0102285ad796bd99af90f58de616092e5630e970`，`Ministral-3-8B-Instruct-2512-Q4_K_M.gguf`，アーキテクチャ `mistral3`）．24B の親から枝刈りと蒸留で作った系統（Mistral AI，"Ministral 3"，arXiv:2601.08584，2026）．Q4_K_M は約 5.2 GB．`mistral3` は llama.cpp b7216（2025-12-01）から対応（二次的な一覧 https://erimaki-kobo.github.io/en/gguf-arch-min-build-lookup ．Ollama 0.35.1 で載るかは未確認）．GGUF の chat template は長い既定のシステムプロンプトを入れる形である．
+  - Phi-4 14B（Microsoft．MIT．`microsoft/phi-4-gguf`，revision `6edc2ef6664b739a8e11e62f2672ff6afe0c15ac`，`phi-4-Q4_K.gguf`，`phi3`，文脈長 16,384）．Q4_K_M 相当で約 9 GB．推測：KV（40 層・KV 10 頭 × 128 次元・f16）は 16K の文脈で 1 スロット約 3.3 GB になり，`OLLAMA_NUM_PARALLEL=2` では 12 GB に収まらない．
+  - 判定に特化した小さいモデル（Prometheus 2 7B は Mistral 由来で 1〜5 の採点の形，Flow-Judge は Phi-3.5-mini 由来）は既存の 2 値のプロンプトと形が違い，「同じプロンプトで採点し直す」に合わないので外した．
+
+### 仮説（記述．向きと範囲の予測を記録する．採否は無い）
+
+記号：J_Q ＝ 既存の qwen3:8b，J_M ＝ 新しい判定モデル（下の Ministral 3 8B）．Δ_J ＝ 平均 acc(P-rrf の V2，3 回) − 平均 acc(C*，3 回)（判定モデル J の下）．DiD ＝ Δ_M − Δ_Q．
+
+- H-J1（判定モデルの間の一致）：最終回答の単位の一致率は 0.88 以上，κ は 0.60 以上で，P と C* の κ の差は 0.05 以内．
+- H-J2（水準のずれ）：J_M の正答率は J_Q と 0.02 以上違う（向きは決めない．Thakur ほか：判定モデルで甘さが違う）．
+- H-J3（主．差の保たれ方）：DiD の 95% 区間は [−0.02, ＋0.02] の内に入る（P と C* の回答の長さと形が近く，偽陰性・偽陽性の率が両者でほぼ同じと見込む）．Δ_M の符号は負．
+- H-J4（不一致の向き）：「J_Q 誤・J_M 正」の割合 − 「J_Q 正・J_M 誤」の割合 は，P と C* で差が ±0.01 の内．
+- H-J5（agent の確かめ）：「J_Q 誤・J_M 正」の層で agent が正解とする割合は 0.5 以上（B3 で qwen3:8b の 2 値の判定に偽陰性の兆しがあったため）．
+
+**ノイズの見積り**：Δ_Q の 2 段の区間の半幅は約 0.0155．DiD は同じ問の対応がある．推測：判定が食い違う問が約 8% なら，問ごとの DiD の分散は約 0.16 で，標準誤差は約 0.008，95% の半幅は約 0.015．±0.01 の幅では区間が収まらない見込みなので，同等の幅は E3 の非劣性の幅 δ ＝ 0.02 に合わせる．流し直しの揺れ（J_Q の 3 回の正答率の範囲 0.0011）は無視できる．
+
+### 単一レバー
+
+**判定モデルを qwen3:8b から Ministral 3 8B Instruct 2512（Q4_K_M）に替える**（`d0010.B4_judge_robustness` の値 `second_judge_h3`）．H3 の E3 の 6 実行の最終回答（一意 4,601 件）を，既存と同じプロンプト・取り出しの規則・温度 0 で採点し直す．**config.yaml・データ・既存の results・既存の判定は変えない（追加だけ）**．config.yaml の `judge.judge_model` も qwen3:8b のまま（新しい判定モデルはスクリプトの引数で渡す）．
+
+**選んだ理由（判断の基準）**：(a) 系統が qwen・llama・gemma のどれとも違う．(b) qwen3:8b と同じ 8B 級で，「大きさ」ではなく「系統」だけを替えた比較になる．(c) Q4_K_M で約 5.2 GB に収まり，`OLLAMA_NUM_PARALLEL=2`・`num_ctx` 16384 のまま RTX 3060 に載る見込みで，判定の設定を既存と揃えられる．Phi-4 は 14B で強い判定が期待できるが，同じ設定では VRAM に収まらない見込みで，文脈長か並列の数を変える必要がある．
+
+**予備（事前登録．結果を見て替えない）**：下の G-J1 を Ministral 3 8B が通らないとき（Ollama 0.35.1 に載らない・取り出せない率が 2% を超える）だけ，Phi-4（`phi-4-Q4_K.gguf`．`OLLAMA_NUM_PARALLEL=1`・`num_ctx` 16384）に替える．替えたら journal と backlog に理由を書く．全件の採点を始めた後は替えない．
+
+**固定する構成**：`JUDGE_PROMPT`・`parse_verdict`・`think: False`・温度 0・`num_ctx` 16384・取り出せないときの扱い（既存と同じ．未判定は不正解として数え，数を別に出す），6 実行の最終回答（V2 の選択は既存のまま），質問集合（E3 の 2,683 問），E3 の統計の関数（`atrium.rerun_variance` の 2 段のブートストラップ）．
+
+**Ollama のモデルの作り方**：Modelfile に `TEMPLATE "[INST]{{ .Prompt }}[/INST]"` を明示し，GGUF の既定のシステムプロンプト（Le Chat の説明・道具の使い方）を入れない（既存の判定は system を渡さないので，判定の入力を揃えるため）．`PARAMETER` で温度は渡さない（要求の options で 0）．`ollama show --modelfile` の出力を `results/d0010_b4_judge_robustness/model/` に残す．
+
+### 実装（rc-executor が行う．変更するファイル）
+
+- 新しい駆動 `scripts/d0010/b4_judge.sh`（`b3_judge.sh` の形．`free`・`import`・`up`・`smoke`・`judge`・`down`）：`import` は各台で `hf download mistralai/Ministral-3-8B-Instruct-2512-GGUF Ministral-3-8B-Instruct-2512-Q4_K_M.gguf --revision 0102285ad796bd99af90f58de616092e5630e970`（既定のキャッシュ．運用ルール 15），sha256 を `model/gguf.json` に記録し，Ollama に `ministral3-judge:8b-q4km` として取り込む（既存のモデル・image・volume は消さない）．nvidia-smi で空きを確かめ，使用状況を `gpu_usage.log` に記録，83 °C 以上の台は外す（B120 の規則）．
+- 新しいスクリプト `scripts/d0010/b4_judge_robustness.py`（`prepare`・`smoke`・`judge`・`verdict`・`manual-sample`・`report`）：
+  - `prepare`：6 実行の `results.jsonl` から一意の（qid，最終回答）を作り，どの実行・腕に出るかの表を `items.jsonl` に書く．既存の判定（P は `derived/*/judgements.jsonl`，C* は `results/d0010_e3_h3_cstar_r*/judgements.jsonl`）を同じ表に付ける．
+  - `judge`：`judge.judge_items`（`JudgeResume` で再開できる形）を J_M で呼び，`labels/judge_m.jsonl`（key・正誤・出力の全文・入力の SHA-256）に書く．**既存の run dir には何も書かない**．
+  - `verdict`：下の集計．`e3_verdict.py` と同じ問の集合（全 6 実行で成功し J_Q の判定の付いた 2,683 問）を使う．
+- 試験 `tests/test_b4_judge_robustness.py`（またはスクリプトの関数を `src/atrium/judge_robustness_eval.py` に置いてそこを試験）：一意の項目へのまとめと展開（同じ文字列が P と C* に出る場合を含む），κ の手計算の例，DiD のブートストラップが J_M ＝ J_Q のとき 0 を返すこと，未判定（None）を不正解として数え別に数えること．
+- 出力は `results/d0010_b4_judge_robustness/`（`items.jsonl`・`labels/`・`model/`・`agreement.json`・`delta.json`・`manual_check/`・`gates.json`・`analysis_report.md`）．
+
+### 比べる条件と集計
+
+1. **smoke（G-J1）**：一意の 4,601 件から種 65 で 50 件を J_M で採点し，取り出せない率・平均の出力の長さ・1 件の時間を記録する（正誤は見ない）．
+2. **全件の採点**：4,601 件．同じ（qid，回答）は 1 回だけ送る．
+3. **一致**：問 × 実行の単位（P 3 × 2,683，C* 3 × 2,683）と一意の項目の単位で，J_Q と J_M の一致率・κ・2 × 2 の表を，全体・P・C* の別に出す．κ の区間は問の単位のブートストラップ（10,000 回・種 65）．
+4. **主：Δ_M と DiD**：Δ_M は E3 と同じ 2 段のブートストラップ（`rv.two_stage_bootstrap`）と分散の分解の区間．DiD は同じ再標本（問 → 実行）で Δ_M − Δ_Q を計算した 2 段のブートストラップ（10,000 回・種 65）．あわせて E3 の判定の規則（δ ＝ 0.02 の非劣性・優越・劣性）を J_M の下で当て，判定の段が J_Q と同じかを書く．3 回の多数決の McNemar も J_M で併記する．
+5. **不一致の向き（H-J4）**：P・C* ごとに「J_Q 誤・J_M 正」「J_Q 正・J_M 誤」の割合と，その差の P − C*（問の単位のブートストラップの区間）．
+6. **agent の確かめ（H-J5）**：一意の項目を（腕 P／C* × 向き「J_Q 誤・J_M 正」／「J_Q 正・J_M 誤」）の 4 層に分け，各層から種 65 で 25 件（足りない層は全件）．P と C* の両方に出る項目は両方の層の候補に入れ，重複して引いたら 1 件として数える．agent は 2 つの判定を見ずに，メール・質問・正解・回答から正誤を付ける．層ごとに agent が J_M に付く割合を出す．参考として，一致した項目の判定は正しいと仮定し，不一致の層を agent の割合で置き換えた「agent で補った Δ」を推測として併記する（層化の標本で，agent は人手ではない）．
+7. **併記（時間があれば．主の判断に使わない）**：H4 の B3 の 222 問（4 分類で acceptable 以上・既存で誤答）を J_M で採点し，正解とした割合を記述する．
+
+### 成功条件（事前登録．記述の項目で採否は無い）
+
+1. **G0（既存の値の再現）**：問の数 2,683，J_Q の Δ_Q ＝ −0.0125・2 段の区間 [−0.0281, ＋0.0029]（各 ±0.0005．種は `e3_verdict.py` のまま）．外れたら集計を止めて原因を記録する．
+2. **G-J1（判定モデルの妥当な動作）**：smoke の 50 件で取り出せない率 ≤ 2%，`ollama ps` で GPU に全て載る（CPU への退避が無い）．全件でも取り出せない・文脈の溢れの率 ≤ 2%（超えたら Δ_M を出したうえで「判定モデルとして使えない率」として結論を保留と書く）．
+3. **G-T**：試験・ruff・mypy（既存の設定）が通る．
+4. **出すもの**：一致（3.），Δ_M・DiD の区間と E3 の判定の段（4.），不一致の向き（5.），agent の確かめ（6.）．
+5. **読み方の規則（事前に決めた規則）**：DiD の 95% 区間が [−0.02, ＋0.02] の内なら「判定モデルを替えても P2P と中央の差は δ の幅で保たれる」，区間が 0 を含まなければ「判定モデルで差が動く（向きと大きさを書く）」，それ以外は「決まらない（区間の幅を書く）」．加えて E3 の判定の段（not_non_inferior・劣性でない）が J_M でも同じかを書く．
+6. **完了の条件**：1〜4 が揃えば「完了（記述）」．wafl500〜509 が実験・他の研究者の使用で 24 時間を超えて空かないときは「未実施」として backlog に記録する（台の数や件数を結果を見て変えない）．
+
+### 期待効果
+
+研究の主の結論（H3 で P2P は中央 C* に 1.25 ポイント届かず，δ ＝ 0.02 の非劣性は言えない）が，判定モデル 1 つ（qwen3:8b）の偏りに依っていないかを数値で答える．保たれれば d0010 B1 の限界の 1 つを外せる．動けば，P2P と中央の回答の形の違いが判定に効いていることになり，主の差を報告するときに判定モデルの幅を添える必要がある．
+
+### 運用ルールとの関係
+
+- 運用ルール 16：d0010 B4 節に「着手：Iteration 65」を書き足した（この phase）．完了と §G.1 の表は rc-evaluator が直す．
+- 運用ルール 13・14・15：再採点のみ．GPU は wafl500〜509（使う前に nvidia-smi で空きを確かめ，使用状況を記録）．gpu4 の GPU は使わない．モデルの取得は `hf download` で既定のキャッシュへ．
+- 運用ルール 17：E3 の C* をそのまま使う（中央側の構成は変えない）．運用ルール 19：H3 のみ（H4 の 222 問は併記）．
+
 ## Iteration 64: V2 の得点の確信度の較正と部分点を再集計で調べる
 
 **位置づけ**：Iteration 63 の評価（backlog B182 [auto-decided]）が，config の levers の最後のレバー `d0010.B3_calibration` の値 `reliability_diagram` を決めた．**既存の results の再集計と再採点の記述**（運用ルール 13 のオフライン評価．実機は使わない）で，構成の採否は無い．設計の自動の決定は backlog B183 [auto-decided]．**この節が事前登録である**．rc-executor は，集計を流す前に，この節・config の note・d0010 B3 節の着手を，実装・試験と同じ commit（または前の commit）に入れて push する．B3 を閉じると config の levers を全て使い切る（評価は research-cycle の手順 7 に従う．B182 (5) (v)）．
