@@ -764,7 +764,20 @@ levers:
             特徴量・L2（C ＝ 1）・学習の集合（dev ＝ results/d0009_b3s_dev．V2 と同じ古いプロンプトの候補）・分割（受信箱で束ねた 5 分割）は V2 と同じ．GPU を使わない（候補ごとの判定は既存）．
             ゲートは dev の F* − V2 ≥ ＋0.004 かつ問の対応ありの区間の下端 > 0 → H3 のオフライン（P-rrf の 3 回の候補．2 段のブートストラップ）．
             運用ルール 17：中央に候補の間の選択は無く，対応する改良は無い（C* は E3 の 3 回）．運用ルール 18：選択だけの変更で外へ出る文書は変わらない．
-            config.yaml・実機の経路・answer_verifier_selector.json は変えない（追加だけ）．事前登録は journal の Iteration 69"}
+            config.yaml・実機の経路・answer_verifier_selector.json は変えない（追加だけ）．事前登録は journal の Iteration 69
+            完了：Iteration 69（2026-12-24．棄却（dev））．dev の 5 分割の外側で V2 0.7303・CLg 0.7327・CLq 0.7313・PWg 0.7300．F* ＝ CLg で F* − V2 ＝ ＋0.0024 [−0.0010, ＋0.0058]（17 : 10）で G-D 不通過．H3 は計算していない．
+            IIA の記述：共に残った 2 候補の選好の入れ替わりは 1,086 問中 V2 21 問・CLg 4 問で，V2 の入れ替わりの正誤の変化は得 1・損 1（Iteration 68 の −4.3 問は説明しない）．(c) は 196 → 194 で動かない．
+            このレバーの値は全て閉じた．levers を使い切った．次は p2p.answer_selector_retrain_current_prompt（backlog B194）"}
+  # ---- Iteration 69 の評価で追加（2026-12-24．backlog B194 [auto-decided]）：levers を使い切ったため（research-cycle の手順 7-1）----
+  - {name: p2p.answer_selector_retrain_current_prompt, values: [dev_p_rrf_live],
+     note: "仮称．最終回答の選択器 V2 は dev の古いプロンプトの候補（results/d0009_b3s_dev ＝ p0007_a6_dev の写し．answer_prompt_format・inbox_context: rrf の無い実行）で学習されており，
+            H3 の P-rrf（fill_in・rrf・bm25_probe D ＝ 24・bm25_weight 2）の候補とは作り方が違う（候補の天井 dev 0.750 対 H3 0.813．B188 の学び）．Iteration 69 で模型の形を替えても dev で ＋0.0024 に留まり，
+            残る差は形ではなく学習の集合か特徴量の情報にある見込み（傍証）．
+            値 dev_p_rrf_live：dev の 2,948 問を H3 の P-rrf と同じ主構成（E3 の P-rrf の run_meta.json の config から question_split だけ dev に替える）で実機 1 回流し，
+            既存の後処理（ce → qwen3:8b の候補ごとの判定 → gemma4-12b-it-qat の検証 → 棄権の判定．wafl500〜509）で特徴量を作り，V2 と同じ形・11 特徴量・C ＝ 1・受信箱で束ねた 5 分割で学び直した V2c を作る．
+            比べるのは H3 のオフライン（P-rrf の 3 回の候補）の V2c − V2（2 段のブートストラップ）．dev のゲート（例：新しい dev の候補での V2c の交差検証の外側 − 固定の V2 の当てはめ）と閾値は rc-researcher が事前登録で決める．
+            単一レバーは学習の集合だけ（形・特徴量は V2 のまま）．運用ルール 17：中央に候補の間の選択は無く対応する改良は無い（C* は E3 の 3 回）．運用ルール 10・19：学習は dev だけ，H3 は判定だけ，H4 は使わない．
+            新しい dev の実行は，次のレバー（一覧の検証・特徴量の追加）の dev の学習の集合にもなる．config.yaml・answer_verifier_selector.json は変えない（新しい重みは別のファイル）"}
 
 # 2026-10-16 凍結（human-decided）．再開は p0006 §9.3 の条件．研究サイクルは次のレバーを選ぶとき，
 # このリストと，RQ-C（参加・離脱）に属する p0004・d0006 の未着手の項目を選ばない．

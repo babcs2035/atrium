@@ -1,0 +1,24 @@
+{
+ "run_a": "e3rj_p_rrf_r1",
+ "run_b": "p2p_sd_h3_p_r1",
+ "n_same_owner_status_other_candidates_differ": 1180,
+ "n_with_two_common_candidates": 1086,
+ "V2": {
+  "n_pairs_two_common": 1086,
+  "n_tied_preference": 0,
+  "n_strict_preference": 1086,
+  "n_swapped": 21,
+  "swapped_share_of_pairs": 0.019337016574585635,
+  "gain_P_sd_over_P_rrf": 1,
+  "loss_P_sd_vs_P_rrf": 1
+ },
+ "F_star": {
+  "n_pairs_two_common": 1086,
+  "n_tied_preference": 0,
+  "n_strict_preference": 1086,
+  "n_swapped": 4,
+  "swapped_share_of_pairs": 0.003683241252302026,
+  "gain_P_sd_over_P_rrf": 1,
+  "loss_P_sd_vs_P_rrf": 0
+ }
+}
