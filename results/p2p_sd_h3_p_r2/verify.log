@@ -1,0 +1,26 @@
+2026-12-24 21:04:24,490 INFO faiss.loader: Loading faiss with AVX2 support.
+2026-12-24 21:04:24,491 INFO faiss.loader: Could not load library with AVX2 support due to:
+ModuleNotFoundError("No module named 'faiss.swigfaiss_avx2'")
+2026-12-24 21:04:24,491 INFO faiss.loader: Loading faiss.
+2026-12-24 21:04:24,506 INFO faiss.loader: Successfully loaded faiss.
+2026-12-24 21:04:25,297 INFO atrium.answer_verify: results/p2p_sd_h3_p_r2: 8052 candidates, 8033 already verified, 19 to verify
+2026-12-24 21:04:27,576 INFO httpx: HTTP Request: POST http://127.0.0.1:11507/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:27,621 INFO httpx: HTTP Request: POST http://127.0.0.1:11502/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:27,720 INFO httpx: HTTP Request: POST http://127.0.0.1:11509/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:27,761 INFO httpx: HTTP Request: POST http://127.0.0.1:11504/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:27,922 INFO httpx: HTTP Request: POST http://127.0.0.1:11501/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:28,012 INFO httpx: HTTP Request: POST http://127.0.0.1:11506/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:28,097 INFO httpx: HTTP Request: POST http://127.0.0.1:11500/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:28,428 INFO httpx: HTTP Request: POST http://127.0.0.1:11503/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:28,528 INFO httpx: HTTP Request: POST http://127.0.0.1:11505/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:29,167 INFO httpx: HTTP Request: POST http://127.0.0.1:11508/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:30,454 INFO httpx: HTTP Request: POST http://127.0.0.1:11504/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:30,487 INFO httpx: HTTP Request: POST http://127.0.0.1:11507/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:31,135 INFO httpx: HTTP Request: POST http://127.0.0.1:11502/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:31,454 INFO httpx: HTTP Request: POST http://127.0.0.1:11506/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:31,552 INFO httpx: HTTP Request: POST http://127.0.0.1:11500/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:31,564 INFO httpx: HTTP Request: POST http://127.0.0.1:11501/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:31,615 INFO httpx: HTTP Request: POST http://127.0.0.1:11503/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:33,088 INFO httpx: HTTP Request: POST http://127.0.0.1:11505/api/chat "HTTP/1.1 200 OK"
+2026-12-24 21:04:33,674 INFO httpx: HTTP Request: POST http://127.0.0.1:11508/api/chat "HTTP/1.1 200 OK"
+{"run": "p2p_sd_h3_p_r2", "n_candidates": 8052, "n_verified_now": 19, "n_no_score": 0, "n_failed_now": 0, "prompt_sha256": "26ec41b634b6a15b2d0abbeff9e4e67c03840f305bae8f71a76577bfda182688"}

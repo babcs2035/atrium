@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 67,
-  "iteration_name": "質問を書き換えて持ち主の受信箱を見つけやすくする",
+  "iteration": 68,
+  "iteration_name": "受信箱の大きさによる持ち主の特定の偏りを補正する",
   "phase": "evaluate",
   "status": "running",
-  "current_lever": "p2p.probe_query_rewrite=dev_selected_h3",
-  "experiment_dir": "results/p2p_probe_query_rewrite",
-  "experiment_deadline": null,
-  "updated_at": 1798098786,
-  "last_slack_ts": "1798100670.997799",
-  "iteration_thread_ts": "1798099475.427599",
+  "current_lever": "p2p.probe_size_debias=dev_selected_h3",
+  "experiment_dir": "results/p2p_sd_h3_p_r1,r2,r3",
+  "experiment_deadline": 1798153102,
+  "updated_at": 1798111534,
+  "last_slack_ts": "1798100948.425299",
+  "iteration_thread_ts": "1798101346.894329",
   "notion_toggle_created": true,
-  "last_commit": "ccc4114"
+  "last_commit": "9f6c6e2"
 }

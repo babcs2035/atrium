@@ -17,6 +17,19 @@
 
 ---
 
+## B192 [auto-decided 2026-12-24] Iteration 68（p2p.probe_size_debias・値 dev_selected_h3）は「採用」．levers を使い切ったので，次は調査・計画フェーズから再探索する（research-cycle の手順 7-2）
+- 状況: Iteration 68 の phase 3．rc-executor が実機の P_sd を 3 回流した後，判定・V2・Δ_sd 等の後処理が未了だった．この phase で後処理（`scripts/p2p_size_debias/sd_post.sh`：ce → qwen3:8b の判定 → gemma4-12b-it-qat の検証 → 棄権の判定．wafl500〜509．約 55 分）と集計（`scripts/p2p_size_debias/sd_live_verdict.py`）を事前登録どおりに流した．このレバーを閉じると levers を全て使い切る．
+- 自動選択:
+  (1) **判定**：採用（事前登録の成功条件 5）．(i) 実機の hit@3 P_sd − P-rrf ＋0.0060 [＋0.0015, ＋0.0104]，(ii) V2 の正答率 P_sd − P-rrf ＋0.0011 [−0.0029, ＋0.0052]（下端 > −0.01）．研究の量 Δ_sd ＝ −0.0114 [−0.0268, ＋0.0040] は非劣性を満たさない（Δ_Q −0.0125 からの動きは流し直しの揺れと同じ大きさ）．config.yaml の既定・主構成は変えない．
+  (2) **後処理の偏差（記録）**：各機の `config.yaml` の `routing.owner_score: size_debiased` と `owner_size_*` の 2 行を，後処理の間だけ `fused_max` へ差し替えた（古い scorer の image が読めないため．B175 (5) (ii) と同じ扱い．`config.yaml.sd_bak` に退避し，終わりに戻したことを 3 台で確かめた）．
+  (3) **運用ルール 17 の確かめ**：rc-executor が未検証とした `cluster.slot_placement`・`experiment.acl_filter`・`experiment.transport`（ほかに `cluster.logical_devices`・`experiment.acl_roles_path`・`experiment.question_ids_path`）は，E3 の後に足したキーの既定の値で，`placement.json` が E3 の P-rrf とバイト単位で同じことから no-op と判断した．C* を流し直していない．
+  (4) **次の一手（手順 7-2）**：新しいレバーを自分では考案しない．`current_lever=null` で次のイテレーションを調査・計画フェーズから始める．**levers 使い切り，tavily-search で関連研究・代替アプローチを重点調査すること**．調べる方向：(a) 残る差の (c)（持ち主が候補にいるのに V2 が選ばない．−0.009）と，紛らわしい候補が混ざったときの最終回答の選び方（候補の間の一致・矛盾の扱い，選択の学習のやり直し．ただし dev の候補は古いプロンプトの実行で V2 の学習には使えない〔B188 の学び〕），(b) (a) のうち Q4（大きい持ち主）の取りこぼし，(c) 持ち主の特定の改良が正答率に移らない仕組み（今回は候補だけが入れ替わった 1,180 問で −4.3 問）．Iteration 61〜63・67・68 の持ち主の特定の改良はいずれも正答率の差を縮めなかった．
+  (5) **iteration_name**：決めない（null．次の rc-researcher が決める）．
+  (6) **commit の範囲**：後処理の出力（各実行の `candidate_judgements.jsonl`・`ce_features.jsonl`・`judgements.jsonl`・`verify_features.jsonl`・`verify.log`，`results/p2p_probe_size_debias/{derived,labels}/`・`live_verdict.json`・`verdict.json`・`analysis_report.md`・`post.log`）は E3 と同じ範囲で commit した．`post.log.*`（httpx の行）は commit しない．
+- 根拠: 事前登録の採否の規則をそのまま当てた．手順 7-1 で考案できる候補（V2 に probe の得点を特徴量として足す，m を 4 にする等）は，V2 の学習の集合が無い（dev の候補が古いプロンプト）か，費用との交換で新しい問いに答えないので，外部の知見を入れてから決める方がよい．
+- 要レビュー（可逆）: (a) **主構成へ入れるか**：持ち主の特定は上がり（H3 ＋0.006），露出の E_any は下がる（0.359 → 0.336）が，正答率は変わらず，質問者は全 150 受信箱の通数を知る（新しい露出．d0010 A2 の DP の要約と組むなら通数にも雑音が要る）．(b) 評価の集合は質問が受信箱ごとにほぼ一様で，実際の利用で大きい受信箱に質問が多いなら補正は逆効果になりうる．(c) 後処理の配布物の一時の差し替え（B175 と同じ）．(d) `sd_post.sh`・`sd_live_verdict.py` はこの phase（分析）で書いた実験の道具で，rc-executor の担当の範囲を越えている．
+- 次の自分への学び: hit@3 の改良は持ち主でない候補も入れ替え，V2 の正答率は候補の構成にも依る．正答率の見込みは「hit が変わる問」と「候補だけが変わる問」に分けて出す．
+
 ## B191 [auto-decided 2026-12-24] Iteration 68（p2p.probe_size_debias）の事前登録で，補正の形・格子・大きさの情報の出どころ・ゲートを決めた
 - 状況: B190 (3) で rc-researcher に任された設計の項目．
 - 自動選択: (1) 族は lin（s ＝ f − β·z_m(log n)．β ∈ {0.25, 0.5, 0.75, 1.0, 1.5}）と resid（問ごとに f を log n へ回帰した傾きで引く．γ ∈ {0.5, 1.0}）の 7 通り ＋ 基準．θ* は dev の hit@3 の最大（差 0.002 以内は lin・小さい重み優先）．(2) 大きさは probe の応答に受信箱ごとの通数を足して渡す（`ProbeRequest.with_sizes`・`ProbeResponse.n_docs`．省略時は今の本文）．(3) G-D は受信箱で束ねた 5 分割の CV-hit − 基準 ≥ ＋0.005 かつ問の単位と受信箱で束ねた 2 つのブートストラップの下端 > 0（種 68）．G-H は H3 のオフラインで同じ閾値・同じ 2 つの区間．採否は Iteration 67 と同じ形（実機の hit@3 の差の下端 > 0 かつ P_sd V2 − P-rrf V2 の下端 > −0.01）．(4) 中央は対応する改良が無く，E3 の C* の 3 回を使う（運用ルール 17）．

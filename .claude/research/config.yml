@@ -750,7 +750,10 @@ levers:
             config.yaml の既定は変えない（追加だけのキー・スクリプト）．運用ルール 10・11・13・14・17・18・19．scripts/d0010/d1_offline_h4.py・scripts/p2p_rewrite/rewrite_eval.py の offline-hit の選択の関数を流用できる
             着手：Iteration 68（事前登録は journal の Iteration 68．backlog B191）．族は lin（f − β·z(log n)．β ∈ {0.25, 0.5, 0.75, 1.0, 1.5}）と resid（問ごとの回帰の残差．γ ∈ {0.5, 1.0}）．
             大きさは probe の応答に受信箱ごとの通数を足して渡す（with_sizes．新しく渡す情報）．G-D は受信箱で束ねた 5 分割の CV-hit − 基準 ≥ ＋0.005 かつ問の単位・受信箱で束ねた区間の下端 > 0（種 68）．
-            G-H は H3 のオフラインで同じ形．採用は H3 の実機の hit@3 の差の下端 > 0 かつ P_sd V2 − P-rrf V2 の下端 > −0.01．scripts/p2p_size_debias/ → results/p2p_probe_size_debias/"}
+            G-H は H3 のオフラインで同じ形．採用は H3 の実機の hit@3 の差の下端 > 0 かつ P_sd V2 − P-rrf V2 の下端 > −0.01．scripts/p2p_size_debias/ → results/p2p_probe_size_debias/
+            完了：Iteration 68（2026-12-24．採用）．θ* ＝ lin β 0.75．H3 の実機の hit@3 0.9408 → 0.9467（＋0.0060 [＋0.0015, ＋0.0104]），V2 の正答率 ＋0.0011 [−0.0029, ＋0.0052]，
+            Δ_sd ＝ P_sd V2 − C* −0.0114 [−0.0268, ＋0.0040]（非劣性を満たさない）．E_any 0.359 → 0.336．質問者は全 150 受信箱の通数を知る．config.yaml の既定は変えない（主構成へ入れるかは人間の判断）．
+            このレバーの値は全て閉じた．levers を使い切った．次は調査・計画フェーズから再探索（手順 7-2．backlog B192）"}
 
 # 2026-10-16 凍結（human-decided）．再開は p0006 §9.3 の条件．研究サイクルは次のレバーを選ぶとき，
 # このリストと，RQ-C（参加・離脱）に属する p0004・d0006 の未着手の項目を選ばない．
