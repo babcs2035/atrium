@@ -4,7 +4,7 @@
 - 出どころ：進捗の行のうち，その実行に渡した `--share-progress` の進捗に同じ入力（prompt_sha256）があった行は「写し」，無い行は「新規」．
   写した行は元の行の正誤をそのまま持つので，新規に採点した行だけが採点の環境（段・Ollama の版・モデルの digest）を反映する．
 - 一致：2 つの腕で入力が同一で，どちらも新規に採点した組を C とする．|C| ≥ MIN_PAIRS なら食い違いの率 ψ ＝ (b + c) / |C|・向き (c − b) / |C|・
-  McNemar の正確検定の p が基準を満たすことを通過の条件にする（ψ_max ＝ max(PSI_FLOOR, 2·ψ0)）．|C| < MIN_PAIRS では一致を確かめられないので，
+  McNemar の正確検定の p が基準を満たすことを通過の条件にする（ψ_max は PSI_MAX に固定．ψ0 は記録だけ）．|C| < MIN_PAIRS では一致を確かめられないので，
   両方の腕の新規の行が同じ段・同じ環境の記録（版と digest）であることを通過の条件にする．
 どちらも外れたら，比べる腕を 1 つの段で採点し直してから差を出す．
 統計は既存の `atrium.analysis.mcnemar_exact` を使う．使い方は scripts/judge_provenance/judge_agreement_eval.py と tests/test_judge_agreement.py を参照．
@@ -23,9 +23,8 @@ from atrium.analysis import mcnemar_exact
 
 # 一致を統計で確かめる最小の組の数（Connor の近似で，ψ = 0.03 のとき検出力 0.8 で向きの偏り約 0.028 を検出できる大きさ）
 MIN_PAIRS = 300
-# ψ_max ＝ max(PSI_FLOOR, 2·ψ0)．ψ0 は同じ段・同じ環境の揺れ（temperature 0 でも起きる）の実測
-PSI_FLOOR = 0.03
-PSI0_FACTOR = 2.0
+# 食い違いの率の上限．同じ段の揺れ ψ0 に合わせて緩めると，揺れの大きい回ほどゲートが緩くなるので固定する（人間の判断 2026-12-25．backlog B206）
+PSI_MAX = 0.03
 # |c − b| / |C| の上限（混在の無いときの偏りの標準誤差の 2 倍）
 MAX_DIRECTION_BIAS = 0.02
 MIN_P_VALUE = 0.05
@@ -149,15 +148,14 @@ def same_environment(a: Arm, b: Arm) -> bool:
     return a.env == b.env and a.env.is_recorded()
 
 
-def check_pair(a: Arm, b: Arm, psi0: float) -> dict[str, Any]:
+def check_pair(a: Arm, b: Arm) -> dict[str, Any]:
     """1 組の通過：|C| ≥ MIN_PAIRS なら ψ・向き・p の基準，そうでなければ同じ段・同じ環境の記録．"""
     result = pair_agreement(a, b)
-    psi_max = max(PSI_FLOOR, PSI0_FACTOR * psi0)
     if result["n_pairs"] >= MIN_PAIRS:
         result["criterion"] = "agreement"
-        result["psi_max"] = psi_max
+        result["psi_max"] = PSI_MAX
         result["passed"] = bool(
-            result["psi"] <= psi_max
+            result["psi"] <= PSI_MAX
             and abs(result["direction"]) <= MAX_DIRECTION_BIAS
             and result["mcnemar_exact_p"] >= MIN_P_VALUE
         )
@@ -186,8 +184,8 @@ def estimate_psi0(arms: Sequence[Arm]) -> dict[str, Any]:
 
 
 def gate_jc(arms: Sequence[Arm], psi0: float) -> dict[str, Any]:
-    """G-JC：比べる全ての腕の組が通れば通過．腕ごとの出どころと，組ごとの結果を返す．"""
-    pairs = [check_pair(a, b, psi0) for a, b in itertools.combinations(arms, 2)]
+    """G-JC：比べる全ての腕の組が通れば通過．腕ごとの出どころと，組ごとの結果を返す．psi0 は判定に使わず記録だけする．"""
+    pairs = [check_pair(a, b) for a, b in itertools.combinations(arms, 2)]
     return {
         "psi0": psi0,
         "provenance": [provenance_summary(a) for a in arms],

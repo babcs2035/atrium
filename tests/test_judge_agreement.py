@@ -74,14 +74,14 @@ def test_copied_pairs_are_excluded_from_agreement(tmp_path: Path) -> None:
         [old],
         ENV,
     )
-    result = check_pair(a, b, psi0=0.0)
+    result = check_pair(a, b)
     assert result["n_pairs"] == 0
     assert result["criterion"] == "same_stage_and_environment"
 
 
 def test_large_pair_set_with_no_disagreement_passes(tmp_path: Path) -> None:
     shas = {f"h{i}": i % 3 != 0 for i in range(MIN_PAIRS)}
-    result = check_pair(make_arm(tmp_path, "a", shas), make_arm(tmp_path, "b", shas), psi0=0.0)
+    result = check_pair(make_arm(tmp_path, "a", shas), make_arm(tmp_path, "b", shas))
     assert (result["criterion"], result["psi"], result["passed"]) == ("agreement", 0.0, True)
 
 
@@ -89,7 +89,7 @@ def test_one_sided_disagreement_fails_the_direction_check(tmp_path: Path) -> Non
     """混在（片方の環境が厳しい）を想定：b が 10% だけ正解を落とすと向きの偏りで落ちる．"""
     a = {f"h{i}": True for i in range(MIN_PAIRS)}
     b = {s: (i % 10 != 0) for i, s in enumerate(a)}
-    result = check_pair(make_arm(tmp_path, "a", a), make_arm(tmp_path, "b", b), psi0=0.0)
+    result = check_pair(make_arm(tmp_path, "a", a), make_arm(tmp_path, "b", b))
     assert result["b_only_first_correct"] == MIN_PAIRS // 10
     assert result["c_only_second_correct"] == 0
     assert result["passed"] is False
@@ -101,11 +101,12 @@ def test_symmetric_small_disagreement_passes(tmp_path: Path) -> None:
     b["h0"] = False
     a["h1"] = False
     b["h1"] = True
-    result = check_pair(make_arm(tmp_path, "a", a), make_arm(tmp_path, "b", b), psi0=0.0)
+    result = check_pair(make_arm(tmp_path, "a", a), make_arm(tmp_path, "b", b))
     assert (result["psi"] <= 0.03, result["passed"]) == (True, True)
 
 
-def test_psi_max_grows_with_measured_psi0(tmp_path: Path) -> None:
+def test_psi_max_stays_fixed_even_when_measured_psi0_is_large(tmp_path: Path) -> None:
+    """回帰：ψ0 が大きくても上限は 0.03 のまま（ψ0 に合わせて緩めない．backlog B206）．"""
     a = {f"h{i}": True for i in range(MIN_PAIRS)}
     b = dict(a)
     for i in range(0, 12, 2):
@@ -113,21 +114,18 @@ def test_psi_max_grows_with_measured_psi0(tmp_path: Path) -> None:
         a[f"h{i + 1}"] = False
         b[f"h{i + 1}"] = True
     arm_a, arm_b = make_arm(tmp_path, "a", a), make_arm(tmp_path, "b", b)
-    assert check_pair(arm_a, arm_b, psi0=0.0)["passed"] is False  # ψ = 0.04 > 0.03
-    assert check_pair(arm_a, arm_b, psi0=0.03)["passed"] is True  # ψ_max = 0.06
+    result = gate_jc([arm_a, arm_b], psi0=0.03)  # ψ = 0.04 > 0.03
+    assert (result["pairs"][0]["psi_max"], result["passed"]) == (0.03, False)
 
 
 def test_small_pair_set_requires_same_recorded_environment(tmp_path: Path) -> None:
     shas = {f"h{i}": True for i in range(5)}
     other_env = EnvRecord("stage-2", "0.12.0", "sha256:abc")
-    same = check_pair(make_arm(tmp_path, "a", shas), make_arm(tmp_path, "b", shas), 0.0)
-    different = check_pair(
-        make_arm(tmp_path, "c", shas), make_arm(tmp_path, "d", shas, other_env), 0.0
-    )
+    same = check_pair(make_arm(tmp_path, "a", shas), make_arm(tmp_path, "b", shas))
+    different = check_pair(make_arm(tmp_path, "c", shas), make_arm(tmp_path, "d", shas, other_env))
     unrecorded = check_pair(
         make_arm(tmp_path, "e", shas, EnvRecord("s")),
         make_arm(tmp_path, "f", shas, EnvRecord("s")),
-        0.0,
     )
     assert (same["passed"], different["passed"], unrecorded["passed"]) == (True, False, False)
 
