@@ -1,0 +1,309 @@
+{
+ "psi0": {
+  "n_pairs": 6998,
+  "n_disagreements": 145,
+  "psi0": 0.020720205773078024
+ },
+ "env_start": {
+  "stage": "rj73_judge.sh（2026-12-25．wafl500〜509）",
+  "ollama_version": "0.35.1",
+  "model_digest": "500a1f067a9f"
+ },
+ "env_end": {
+  "stage": "rj73_judge.sh（2026-12-25．wafl500〜509）",
+  "ollama_version": "0.35.1",
+  "model_digest": "500a1f067a9f"
+ },
+ "env_same_start_end": true,
+ "new_arms_gate": {
+  "psi0": 0.020720205773078024,
+  "provenance": [
+   {
+    "arm": "rj73_dev_cstar",
+    "n_rows": 2948,
+    "n_copied": 0,
+    "n_new": 2948,
+    "copied_from": {},
+    "new_rows_env": {
+     "stage": "rj73_judge.sh（2026-12-25．wafl500〜509）",
+     "ollama_version": "0.35.1",
+     "model_digest": "500a1f067a9f"
+    }
+   },
+   {
+    "arm": "rj73_dev_p_rrf",
+    "n_rows": 8514,
+    "n_copied": 0,
+    "n_new": 8514,
+    "copied_from": {},
+    "new_rows_env": {
+     "stage": "rj73_judge.sh（2026-12-25．wafl500〜509）",
+     "ollama_version": "0.35.1",
+     "model_digest": "500a1f067a9f"
+    }
+   },
+   {
+    "arm": "rj73_dev_pool",
+    "n_rows": 2948,
+    "n_copied": 0,
+    "n_new": 2948,
+    "copied_from": {},
+    "new_rows_env": {
+     "stage": "rj73_judge.sh（2026-12-25．wafl500〜509）",
+     "ollama_version": "0.35.1",
+     "model_digest": "500a1f067a9f"
+    }
+   },
+   {
+    "arm": "rj73_dev_v2oof",
+    "n_rows": 2948,
+    "n_copied": 0,
+    "n_new": 2948,
+    "copied_from": {},
+    "new_rows_env": {
+     "stage": "rj73_judge.sh（2026-12-25．wafl500〜509）",
+     "ollama_version": "0.35.1",
+     "model_digest": "500a1f067a9f"
+    }
+   }
+  ],
+  "pairs": [
+   {
+    "arms": [
+     "rj73_dev_cstar",
+     "rj73_dev_p_rrf"
+    ],
+    "n_pairs": 938,
+    "b_only_first_correct": 8,
+    "c_only_second_correct": 13,
+    "psi": 0.022388059701492536,
+    "direction": 0.005330490405117271,
+    "mcnemar_exact_p": 0.38331031799316406,
+    "criterion": "agreement",
+    "psi_max": 0.04144041154615605,
+    "passed": true
+   },
+   {
+    "arms": [
+     "rj73_dev_cstar",
+     "rj73_dev_pool"
+    ],
+    "n_pairs": 932,
+    "b_only_first_correct": 11,
+    "c_only_second_correct": 9,
+    "psi": 0.02145922746781116,
+    "direction": -0.002145922746781116,
+    "mcnemar_exact_p": 0.8238029479980469,
+    "criterion": "agreement",
+    "psi_max": 0.04144041154615605,
+    "passed": true
+   },
+   {
+    "arms": [
+     "rj73_dev_cstar",
+     "rj73_dev_v2oof"
+    ],
+    "n_pairs": 853,
+    "b_only_first_correct": 10,
+    "c_only_second_correct": 16,
+    "psi": 0.03048065650644783,
+    "direction": 0.007033997655334115,
+    "mcnemar_exact_p": 0.32693958282470703,
+    "criterion": "agreement",
+    "psi_max": 0.04144041154615605,
+    "passed": true
+   },
+   {
+    "arms": [
+     "rj73_dev_p_rrf",
+     "rj73_dev_pool"
+    ],
+    "n_pairs": 1044,
+    "b_only_first_correct": 17,
+    "c_only_second_correct": 7,
+    "psi": 0.022988505747126436,
+    "direction": -0.009578544061302681,
+    "mcnemar_exact_p": 0.06391465663909912,
+    "criterion": "agreement",
+    "psi_max": 0.04144041154615605,
+    "passed": true
+   },
+   {
+    "arms": [
+     "rj73_dev_p_rrf",
+     "rj73_dev_v2oof"
+    ],
+    "n_pairs": 2277,
+    "b_only_first_correct": 30,
+    "c_only_second_correct": 23,
+    "psi": 0.023276240667545016,
+    "direction": -0.0030742204655248135,
+    "mcnemar_exact_p": 0.4101027163746913,
+    "criterion": "agreement",
+    "psi_max": 0.04144041154615605,
+    "passed": true
+   },
+   {
+    "arms": [
+     "rj73_dev_pool",
+     "rj73_dev_v2oof"
+    ],
+    "n_pairs": 954,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 1,
+    "psi": 0.0010482180293501049,
+    "direction": 0.0010482180293501049,
+    "mcnemar_exact_p": 1.0,
+    "criterion": "agreement",
+    "psi_max": 0.04144041154615605,
+    "passed": true
+   }
+  ],
+  "passed": true
+ },
+ "descriptive_applications": {
+  "d0009_b3s_dev 対 d0010_e3_dev_rb（見込み：不通過）": {
+   "psi0": 0.020720205773078024,
+   "provenance": [
+    {
+     "arm": "d0009_b3s_dev",
+     "n_rows": 8515,
+     "n_copied": 0,
+     "n_new": 8515,
+     "copied_from": {},
+     "new_rows_env": {
+      "stage": "d0009 b3s_score_all.sh（2026-11-08．gpu4 の container）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    },
+    {
+     "arm": "d0010_e3_dev_rb",
+     "n_rows": 2948,
+     "n_copied": 0,
+     "n_new": 2948,
+     "copied_from": {},
+     "new_rows_env": {
+      "stage": "e3_post.sh judge-dev（2026-12-20．wafl500〜509）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    }
+   ],
+   "pairs": [
+    {
+     "arms": [
+      "d0009_b3s_dev",
+      "d0010_e3_dev_rb"
+     ],
+     "n_pairs": 926,
+     "b_only_first_correct": 13,
+     "c_only_second_correct": 62,
+     "psi": 0.08099352051835854,
+     "direction": 0.052915766738660906,
+     "mcnemar_exact_p": 8.396008067237178e-09,
+     "criterion": "agreement",
+     "psi_max": 0.04144041154615605,
+     "passed": false
+    }
+   ],
+   "passed": false
+  },
+  "d0010_e3_dev_rb 対 rj73_dev_cstar（見込み：通過）": {
+   "psi0": 0.020720205773078024,
+   "provenance": [
+    {
+     "arm": "d0010_e3_dev_rb",
+     "n_rows": 2948,
+     "n_copied": 0,
+     "n_new": 2948,
+     "copied_from": {},
+     "new_rows_env": {
+      "stage": "e3_post.sh judge-dev（2026-12-20．wafl500〜509）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    },
+    {
+     "arm": "rj73_dev_cstar",
+     "n_rows": 2948,
+     "n_copied": 0,
+     "n_new": 2948,
+     "copied_from": {},
+     "new_rows_env": {
+      "stage": "rj73_judge.sh（2026-12-25．wafl500〜509）",
+      "ollama_version": "0.35.1",
+      "model_digest": "500a1f067a9f"
+     }
+    }
+   ],
+   "pairs": [
+    {
+     "arms": [
+      "d0010_e3_dev_rb",
+      "rj73_dev_cstar"
+     ],
+     "n_pairs": 2944,
+     "b_only_first_correct": 44,
+     "c_only_second_correct": 34,
+     "psi": 0.026494565217391304,
+     "direction": -0.0033967391304347825,
+     "mcnemar_exact_p": 0.30816823194368076,
+     "criterion": "agreement",
+     "psi_max": 0.04144041154615605,
+     "passed": true
+    }
+   ],
+   "passed": true
+  },
+  "p2p_rt_dev_p_rrf の 12-24 の新規の行 対 rj73_dev_p_rrf（見込み：通過）": {
+   "psi0": 0.020720205773078024,
+   "provenance": [
+    {
+     "arm": "p2p_rt_dev_p_rrf（12-24 の新規の行）",
+     "n_rows": 8514,
+     "n_copied": 5821,
+     "n_new": 2693,
+     "copied_from": {
+      "d0009_b3s_dev.qwen3_8b.progress.jsonl": 5821
+     },
+     "new_rows_env": {
+      "stage": "rt_post.sh judge（2026-12-24．wafl500〜509）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    },
+    {
+     "arm": "rj73_dev_p_rrf",
+     "n_rows": 8514,
+     "n_copied": 0,
+     "n_new": 8514,
+     "copied_from": {},
+     "new_rows_env": {
+      "stage": "rj73_judge.sh（2026-12-25．wafl500〜509）",
+      "ollama_version": "0.35.1",
+      "model_digest": "500a1f067a9f"
+     }
+    }
+   ],
+   "pairs": [
+    {
+     "arms": [
+      "p2p_rt_dev_p_rrf（12-24 の新規の行）",
+      "rj73_dev_p_rrf"
+     ],
+     "n_pairs": 2676,
+     "b_only_first_correct": 23,
+     "c_only_second_correct": 17,
+     "psi": 0.014947683109118086,
+     "direction": -0.002242152466367713,
+     "mcnemar_exact_p": 0.42959050784338615,
+     "criterion": "agreement",
+     "psi_max": 0.04144041154615605,
+     "passed": true
+    }
+   ],
+   "passed": true
+  }
+ }
+}

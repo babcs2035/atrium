@@ -1,0 +1,20 @@
+[2026-12-25_13:07:39] start
+[2026-12-25_13:08:47] judge rj73h3_p_rrf_r1 on: wafl500 wafl501 wafl502 wafl503 wafl504 wafl505 wafl506 wafl507 wafl508 wafl509
+[2026-12-25_13:57:23] judge rj73h3_p_rrf_r1 done
+[2026-12-25_13:57:23] dropping wafl501 (hot or slowdown in recent samples: 10)
+[2026-12-25_13:57:23] dropping wafl502 (hot or slowdown in recent samples: 7)
+[2026-12-25_13:57:23] judge rj73h3_p_rrf_r2 on: wafl500 wafl503 wafl504 wafl505 wafl506 wafl507 wafl508 wafl509
+[2026-12-25_14:58:18] judge rj73h3_p_rrf_r2 done
+[2026-12-25_14:58:18] judge rj73h3_p_rrf_r3 on: wafl500 wafl501 wafl502 wafl503 wafl504 wafl505 wafl506 wafl507 wafl508 wafl509
+[2026-12-25_15:46:44] judge rj73h3_p_rrf_r3 done
+[2026-12-25_15:46:44] dropping wafl501 (hot or slowdown in recent samples: 9)
+[2026-12-25_15:46:44] dropping wafl502 (hot or slowdown in recent samples: 9)
+[2026-12-25_15:46:44] judge rj73h3_cstar_r1 on: wafl500 wafl503 wafl504 wafl505 wafl506 wafl507 wafl508 wafl509
+[2026-12-25_16:05:37] judge rj73h3_cstar_r1 done
+[2026-12-25_16:05:37] judge rj73h3_cstar_r2 on: wafl500 wafl501 wafl502 wafl503 wafl504 wafl505 wafl506 wafl507 wafl508 wafl509
+[2026-12-25_16:20:37] judge rj73h3_cstar_r2 done
+[2026-12-25_16:20:37] dropping wafl501 (hot or slowdown in recent samples: 8)
+[2026-12-25_16:20:37] dropping wafl502 (hot or slowdown in recent samples: 8)
+[2026-12-25_16:20:37] judge rj73h3_cstar_r3 on: wafl500 wafl503 wafl504 wafl505 wafl506 wafl507 wafl508 wafl509
+[2026-12-25_16:39:39] judge rj73h3_cstar_r3 done
+[2026-12-25_16:39:58] ALL DONE

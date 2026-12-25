@@ -104,6 +104,14 @@
 #      0（判断の記録と dev の採点の混在の訂正）→ 1（自信の低い質問だけの再探索）→ 2（組織の規模）→ 3（複数の持ち主）の順に
 #      進め，前の項目が棄却・「決まらない」でも次へ進む．停止して人間に知らせる条件は，同じファイルの「進め方と停止の条件」に従う．
 #      1〜3 の共通の条件（主構成・C*・事前登録・併記）も同じファイルに従う．
+#  25. （採点の出どころ．人間の指示 2026-12-25 の 0-2 (e)．Iteration 73）判定モデルの採点で差を出す比較では，比べる全ての腕の組で
+#      G-JC（`src/atrium/judge_agreement.py`．評価は `scripts/judge_provenance/judge_agreement_eval.py` を手本にする）を確かめ，
+#      結果を比較のディレクトリに `judge_agreement.json` で残す．通過は，新規に採点した同じ (質問, 回答) の組が 300 以上なら
+#      食い違いの率 ≤ max(0.03, 2·ψ0)・向き |c − b| / 組の数 ≤ 0.02・McNemar p ≥ 0.05，300 未満なら全ての腕の新規の行が同じ段・同じ環境の記録．
+#      外れたら比べる腕を 1 つの段で採点し直してから差を出す．`--share-progress` には，同じ段で採点した進捗（同じ台の群・同じ Ollama の版・
+#      同じ判定モデルの digest）だけを渡し，採点の環境が違う進捗・時期の違う進捗を渡さない．採点の段ごとに，始めと終わりの各台の
+#      `ollama --version`・判定モデルの digest・GPU の名前を `env_{start,end}.txt` に記録する（`scripts/judge_provenance/rj73_judge.sh` の形）．
+#      温度の規則（83 °C 以上か SW Thermal Slowdown が Active の台を外す）は各実行の開始時だけでなく，実行中も直近の記録で確かめる．
 
 repo_name: atrium
 
@@ -821,6 +829,8 @@ levers:
             運用ルール 8・14：GPU は wafl500〜509 だけ．config.yaml の既定は変えない（追加だけのキー・スクリプト）．事前登録は journal の Iteration 72"}
   # 以下は人間の指示 2026-12-25（.claude/research/directive_20261225.md．規則 24）で追加した．churn の系列（上）は凍結のまま．
   # 着手の前に指示の 0（判断の記録と dev の採点の訂正）を終える．着手と完了は d0010 とは別の新しい文書（docs/ の次の番号）に記録する．
+  # 指示の 0 は Iteration 73（current_lever: directive0.dev_judge_provenance．levers の外）で完了した（2026-12-25．journal の Iteration 73「実行済み」）．
+  # 以後の dev の採点は results/rj73_dev_rejudge/（wafl500〜509・Ollama 0.35.1・qwen3:8b 500a1f067a9f）を使う．1〜3 の着手・完了は docs/d0011_directive_20261225.md に記録する．
   - {name: p2p.low_confidence_reexplore, values: [dev_selected_tau],
      note: "指示の 1．V2 が選んだ候補の確率 < τ の問だけ，既存の probe の得点で 4 位以下の受信箱を候補に足して owner_answer で答えさせる（probe の台数は増やさない）．
             τ と発動率の上限は dev（0-2 で採点をそろえたもの）だけで選ぶ．公平性として C*_re，対照として同数を無作為に発動する腕を置く．

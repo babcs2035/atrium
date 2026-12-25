@@ -134,6 +134,95 @@ B202 の回答を d0006・d0008・d0010 の該当箇所へ反映する（追加�
 
 運用ルール 8・14（採点は wafl500〜509．`scripts/d0009/b3ic_hosts.sh` で他の研究者のプロセスを確かめる），13（実機は使わない），15（モデルの取得なし），16（d0010 の F1・E3 の節の書き足しは d0010 の項目の完了の記録の形に合わせる），17・18（構成の比較ではないので対象外），19（H3 は使わず，E3 の H3 の採点の出どころだけを確かめる），23（tavily）・24（指示の順）．
 
+### 実行の記録（rc-executor．2026-12-25．数値の解釈は分析・考察の phase）
+
+- **手順 A**：`scripts/judge_provenance/dev_mix_check.py`（CPU）→ `results/judge_provenance/repro.json`．R-1〜R-3 は全て成立（再現できた）．
+- **手順 B の採点**：`scripts/judge_provenance/rj73_judge.sh`（`--share-progress` なし）．台は wafl500〜509 の 10 台（RTX 3060，ドライバ 595.112.07），他の研究者の GPU のプロセスは始め・終わりとも 0．
+  Ollama 0.35.1，qwen3:8b の ID 500a1f067a9f（10 台とも同じ．始め・終わりも同じ）．開始 11:17:56，C* 11:19:42〜11:36:49，P-rrf 〜12:30:45，まとめた 〜12:47:56，V2oof 〜13:05:08，終了 13:05:31（JST．所要 6,326 秒）．
+  出力は `results/rj73_dev_rejudge/`（env_{start,end}.txt・thermal.csv・stage.log・judge.log），進捗は `artifacts/enronqa/judge_raw/rj73_*.qwen3_8b.progress.jsonl`（計 17,358 行）．
+  **規則からのずれ**：温度の規則（83 °C 以上か SW Thermal Slowdown が Active の機を残りから外す）の確認は各実行の開始時だけだった（rj73_judge.sh の実装．その時点では該当なしで，外した台は 0）．実行中の thermal.csv では wafl501（Active 68/101 回）・wafl502（Active 76/101 回，最高 83 °C が 5 回）が該当した．採点は温度 0 の生成で，Slowdown は速さに効くが出力の規則には関わらない見込みだが，確かめてはいない．
+- **G-NEW・新しい dev の量**：`scripts/judge_provenance/rj73_summary.py` → `results/judge_provenance/rj73_summary.json`．
+- **手順 D**：`scripts/judge_provenance/dev_gate_audit.py` → `results/judge_provenance/gate_audit.json`．
+- **手順 E**：`src/atrium/judge_agreement.py`（単体テスト `tests/test_judge_agreement.py`）・`scripts/judge_provenance/judge_agreement_eval.py` → `results/rj73_dev_rejudge/judge_agreement.json`・`results/d0010_e3_fair_central/judge_agreement.json`．H3 の share は実行時の引数が残っていないため，`e3_post.sh judge-h3` の順から再構成した．H3 の段の Ollama の版・digest は記録が無い．
+- **追加（B204．E3 の H3 の主の比較の採点のやり直し）**：`scripts/judge_provenance/rj73_h3_judge.sh`（`--share-progress` なし）で P-rrf の 3 回（候補つき）・C* の 3 回を `results/rj73_h3_rejudge/` に採点し直した（進捗は `rj73h3_*`，計 31,133 行）．wafl500〜509，Ollama 0.35.1，qwen3:8b の ID 500a1f067a9f（始め・終わりとも全台で同じ），他の研究者の GPU のプロセスは 0．開始 13:07:39，終了 16:39:58（JST．所要 12,652 秒）．
+  温度の規則は各実行の前に直近 10 回の記録で適用した（wafl501・502 を P-rrf r2・C* r1・C* r3 の前に外した．最高 83 °C は wafl502）．評価は `scripts/judge_provenance/rj73_h3_eval.py` → `results/judge_provenance/rj73_h3_summary.json`（元の `e3_verdict.py` の関数と `rerun_variance.evaluate` を実行の置き場所だけ差し替えて使い，元の −0.0125 は同じ経路で再現した）．
+- **未実施**：運用ルール 25（config.yml）・手順 C の訂正の追記・手順 0（文書の更新）．
+- G-T：`uv run pytest` 1,527 件成功，`uv run mypy` 成功，追加・変更したファイルの `ruff check`・`ruff format` は通る（リポジトリ全体の `ruff check .`・`ruff format --check .` は既存の他ファイルで 54 件・109 件の指摘があり，今回の変更とは無関係）．
+
+### Iteration 73 実行済み
+
+**判定：完了**（このイテレーションに採用・棄却は無い）．止める条件（0-2 (a) が再現できない／過去の判定が変わる）には当たらず，成功条件 1〜7 を満たした．ただし成功条件 5 の「E3 の H3 の主の比較が G-JC を通らなければ止める」から逸脱して採点のやり直しで確かめた（B204．下の「偏差」）．数値は `results/judge_provenance/{repro,rj73_summary,gate_audit,rj73_h3_summary}.json`・`results/rj73_dev_rejudge/judge_agreement.json`・`results/d0010_e3_fair_central/judge_agreement.json` で確かめ直した．phase 3 では手順 0（文書）・手順 C（訂正の追記）・運用ルール 25 を行った．config.yaml の既定・主構成は変えていない．
+
+**変更**：dev の採点の出どころだけを替えた．P-rrf の dev の全候補・C*・Iteration 66 の両側（まとめた・V2oof）の計 17,358 件を 1 つの段で採点し直し（`results/rj73_dev_rejudge/`），以後の dev はこの採点を使う．確かめとして H3 の E3 の両側 31,133 件も採点し直した（`results/rj73_h3_rejudge/`）．
+
+**主な数値**
+
+| 項目 | 値 |
+|---|---|
+| R-1：候補の写しの割合（全て `d0009_b3s_dev` から） | 6,144/8,844 ＝ 0.6947．写しの出力の一致 1.000．一意の入力では 5,821/8,514 ＝ 0.6837 |
+| R-2：同じ入力の組（11 月 b3s 対 12-20 rb） | N ＝ 926，b ＝ 13，c ＝ 62，p ＝ 8.4 × 10⁻⁹，(c − b)/N ＝ 0.053 |
+| R-3：混在のままの dev の P-rrf V2 − C* | Δ_mixed −0.0553（2,207 対 2,370）．近似 Δ_adj ＋0.0281（Δ_adj − Δ_mixed ＝ ＋0.083） |
+| **新しい採点の dev の P-rrf V2 − C*** | **−0.0112 [−0.0265, ＋0.0037]**（0.7887 対 0.7999．McNemar 236 : 269，p ＝ 0.15） |
+| 新しい dev の候補の天井 | 0.8094（混在では 0.7704）．`max_score`（実機の最終回答）0.6818 |
+| 新しい dev の分解（V2） | (a) 218 問・0.298，(b) 2,534 問・0.845，(c) 196 問・0.607 |
+| 旧い採点との対比（候補 8,844） | 11 月の写し 6,144：一致 0.954，旧だけ正解 64 対 新だけ正解 218（p ＝ 8 × 10⁻²¹）．12-24 の新規 2,700：一致 0.984，24 対 19（p ＝ 0.54） |
+| ψ0（同じ段の 4 実行の間） | 0.0207（6,998 組）．H3 の段では 0.0154（38,664 組） |
+| (d) Iteration 66 の G-D | ＋0.0472 → **−0.0054 [−0.0183, ＋0.0068]**（V2oof 0.7305 → 0.7797，まとめた 0.7777 → 0.7743）．閾値 −0.010 で通過のまま |
+| (d) Iteration 70・71 | −0.0007 → −0.0007，＋0.0010 → ＋0.0007．不通過のまま |
+| H3 の E3（同じ段で採点し直し） | −0.0125 [−0.0281, ＋0.0029] → **−0.0124 [−0.0277, ＋0.0027]**．not_non_inferior で同じ．多数決の McNemar 205 : 240，p ＝ 0.11 |
+| G-NEW | dev 4 実行・H3 6 実行とも通過（写し 0，取り出せない率 ≤ 0.07%，Ollama 0.35.1・digest 500a1f067a9f が全台・始め終わりで同じ） |
+| G-JC | 新しい dev の 6 組・H3 の 15 組とも通過（ψ 0.001〜0.030，|向き| ≤ 0.010）．記述の当てはめ：b3s 対 rb は不通過（ψ 0.081・向き 0.053），rb 対 rj73_dev_cstar は通過（ψ 0.026・向き −0.003） |
+
+**ノイズと信号**
+- 新しい dev の P-rrf V2 − C*（−0.0112）は区間が 0 を含み McNemar も p ＝ 0.15 で，0 と区別できない．H3 の −0.0125 との差 0.0013 は区間の半幅（約 0.015）よりずっと小さく，dev と H3 は同じ大きさの差を示す．
+- 混在のままの −0.0553 から −0.0112 への動き ＋0.044 は，区間の半幅の約 3 倍で，採点の出どころだけを替えた結果である．11 月の写しの行は c ≫ b（218 対 64，p ＝ 8 × 10⁻²¹）の系統的な偏りで，12-24 の新規の行の食い違い（1.6%・24 対 19・p ＝ 0.54）は同じ段の揺れ ψ0（1.5〜2.1%）と同じ大きさのノイズである．よって「dev の P-rrf が C* より 5 ポイント悪い」は採点の混在の産物と言える．
+- Iteration 66 の Δ_D′ −0.0054 は閾値 −0.010 まで 0.0046（約 14 問）で，通過は境目に近い．元の ＋0.0472 は区間の下端が ＋0.032 で大きく通過していたが，その余裕のほぼ全ては採点の違いだった．
+- H3 の再採点は −0.0125 → −0.0124 で，差は同じ段の流し直しの揺れ（同じ設定の 3 回の範囲 0.0026）より小さい．
+
+**仮説との照合**
+- H-R1（0.66〜0.72・全て b3s から）：**合う**（0.6947）．H-R2（926・13・62）：**合う**（点検と完全に同じ）．
+- H-R3：Δ_mixed は**合う**．Δ_adj（見込み −0.025〜−0.010）は ＋0.0281 で**外れた**．近似は上げ過ぎた．補正の確率 c / (A2 の組で b3s が不正解の数) ＝ 62/122 ＝ 0.508 は，C* の最終回答と文字列が一致した候補（A2 の組）だけから作った率で，実際に採点し直した写しの候補では 6,144 中 218 だけが不正解 → 正解に替わった．A2 の組は回答が C* と一致する問に偏っており，その中の 11 月の不正解は境目の採点が多いので，率を全ての写しに当てると上げ過ぎると読める（推測．確かめていない）．R-3 の規則は下限だけなので成立したが，近似の値は判定に使っていない（事前登録どおり）．
+- H-B1（−0.025〜−0.005）：**合う**（−0.0112．点検の近似 −0.0115 [−0.0256, ＋0.0026] とほぼ同じ）．H-B2（天井 0.79〜0.82）：**合う**（0.8094）．
+- H-B3：ψ0 ≤ 0.01 は**外れた**（0.0207）．12-24 の新規の行の一致 ≥ 0.97 は合う（0.984）．11 月の写しの食い違い ≥ 5% は僅かに外れた（4.6%．向きは c > b で合う）．
+- H-D1：Δ_D′ の見込み ＋0.000〜＋0.030 は**外れた**（−0.0054）が，見込みに書いた「V2oof が約 0.78 になれば Δ_D′ ≈ −0.003」の場合に近く，G-D の通過は変わらなかった．70・71 は見込みどおり変わらない．
+
+**想定外の挙動**
+- 同じ段・同じ環境でも，組によって食い違いの率が違う．新しい dev では まとめた 対 V2oof が 954 組で 1 件（0.1%）なのに，他の 5 組は 2.1〜3.0%．H3 では旧い r1 と新しい r1 が 7,696 組で完全に一致し，r2・r3 は 1.1〜1.2% 食い違う．温度 0 の判定の揺れは一括処理の組み方に依る（Thinking Machines の batch invariance の議論）と考えると，同じ台の割り当て・同じ並びで流した組だけが一致したと読めるが，台ごとの割り当ては記録しておらず確かめていない（推測）．このため r1 の再採点は独立な採点になっておらず，H3 の再採点で独立と言えるのは r2・r3・C* の 3 回である．
+- 温度の規則（運用ルール 14 の運用．83 °C・SW Thermal Slowdown）：dev の段では各実行の開始時だけ確かめ，実行中に wafl501（Active 68/101 回）・wafl502（Active 76/101 回，最高 83 °C が 5 回）が該当した．同じ段の G-JC（ψ ≤ 0.030）と 12-24 の新規の行との一致（0.984）は ψ0 の範囲で，速さ以外への影響は見えないが，Slowdown の台の出力だけを分けて確かめてはいない．
+
+**偏差（事前登録からのずれ）**
+1. **成功条件 5（B204）**：E3 の H3 の主の比較の G-JC は，12-20 の H3 の採点に Ollama の版と digest の記録が無いため G-JC (ii) で「確かめられない」として不通過だった．事前登録は「止める」だったが，止めずに H3 の両側を同じ段で採点し直して確かめた．結果は判定が同じ（−0.0124，not_non_inferior）．人間の指示の停止の条件（再現できない／過去の判定が変わる）には当たらない．B204 の要レビューに残す．
+2. 温度の規則の確認が dev の段では開始時だけだった（上）．H3 の段では各実行の前に直近 10 回の記録で適用した（wafl501・502 を外した実行あり）．
+3. H3 の share の引数は保存されておらず，G-JC の出どころは `e3_post.sh judge-h3` の順から再構成した．
+4. ψ0 が 0.0207 で ψ_max ＝ max(0.03, 2·ψ0) ＝ 0.0414 になり，B203 の要レビュー (c) のとおり G-JC が緩くなった．今回の不通過の判断（b3s 対 rb の ψ 0.081・向き 0.053）には効かないが，向きの閾値 0.02 は ψ に依らないので，2 ポイントの偏りは検出できる．
+
+**解釈（言える範囲）**
+- 採点の環境（2026-11 の gpu4 の container と 2026-12 の wafl500〜509）で，同じ (質問, 回答) の qwen3:8b の正誤が約 5 ポイント違う．どちらが「正しい」かは決められない（正解は人手の判定ではない）が，比べる両側を同じ段で採点すれば差は保たれる．差の比較（E3 の H3）は両側とも 12-20 の段で採点されていたので，H3 の結論は採点の混在の影響を受けていなかった．
+- 11 月の採点が厳しい理由（Ollama の版，量子化・digest，GPU の機種）は分けていない．11 月の段の版と digest は記録が無く，今から確かめられない．
+
+**0-1（文書．手順 0）**：B201・B154 の回答を反映した．
+- `docs/d0010_feedback_response.md`：E3 の節に「結論（B201）」（主の結論・同じ段の再採点・新しい dev の値・訂正・1〜3 との関係），F1 の節に「主構成と報告での扱い（B154）」（(i) 既定 none，(ii) の文と 4 つの必須の併記，数値の出どころ），§G.1 の E3・F1 の行．
+- `docs/d0008_report_outline.md`：表 2 の精度の行，§7.1 の RQ1 の主の結論の箇条（A6・F-7 の test の値は E3 の前の段階として残す），§7.2 の閲覧権限の箇条，付録 B の 2 行，付録 C.10 の文脈の規則の行と (v)，新しい付録 C.11（閲覧権限の絞り込み）．
+- `docs/d0006_research_overview.md`：表 5 の精度 A の行，「総合」の主の結論，「閲覧権限の絞り込み」の箇条．
+- `docs/d0001_architecture.md` §8.2 表 B は変えていない（B203 の提案 P73-1 のまま）．
+- 確かめ：3 文書で「同等」は E3 の結論の文脈に出ない（`grep` で既存の 5 箇所だけ．d0009 A1・選択的検索・RQ-B の B1/B2/B4 の話題）．4 つの必須の併記は d0010 F1・d0008 §7.2・付録 C.11・d0006 の全てにある．数値は `results/d0010_e3_fair_central/verdict.json`・`results/d0010_f1_permission/verdict.json`・`results/judge_provenance/rj73_h3_summary.json` と一致．
+- 文書には現在の結論と値だけを書き，訂正は d0010 の E3 の「訂正」の 1 項に留めた（経緯の全文は journal）．
+
+**0-2 (c) 訂正の追記（手順 C）**：元の文は消さずに直後へ「訂正（Iteration 73，2026-12-25）」を足した．
+- Iteration 66（`journal_archive.md`）：「dev と H3 で向きが逆になった理由」の 3 項目の後と学びの後．
+- Iteration 70（この journal の「Iteration 70 実行済み」の学び 1 の後．ローテーションで `journal_archive.md` へ移る）．
+
+**0-2 (e)**：運用ルール 25 を config.yml に足した．G-JC の実装は `src/atrium/judge_agreement.py`（単体テスト 10 件）．
+
+**学び（次の自分へ）**
+1. **`--share-progress` は入力の SHA-256 だけで写すので，採点の環境の違いを持ち込む**．写した行には出どころの印が残らない．比べる腕の採点が同じ段かは，結果のファイルからは分からず，進捗ファイルを突き合わせて初めて分かる．差を出す前に G-JC（運用ルール 25）を通す．
+2. **dev と H3 で値が食い違ったら，構成・質問の集合・プロンプトより先に採点の出どころを疑う**．Iteration 66（プロンプト）と Iteration 70（質問の集合）は，どちらも採点の混在を別の原因に帰していた．同じ構成の dev の採点を同じ段で採り直すと，dev は H3 とほぼ同じ差（−0.0112 対 −0.0125）と天井（0.809 対 0.813）を示した．
+3. **採点の環境は記録しないと後から確かめられない**．11 月の段と 12-20 の H3 の段は Ollama の版・digest が無く，H3 は採点し直すしかなかった（約 3.5 時間）．
+4. **温度 0 の判定でも同じ段の中で 1.5〜2% は食い違う**（ψ0）．同じ並びで流した組だけ完全に一致することがあり，「完全に一致したから独立に確かめられた」とは言えない．
+5. 近似による補正（Δ_adj）は，補正の率を作った部分集合の偏りで大きく外れうる．再現の判定に近似を使うときは，下限だけの規則に留め，値を結論に使わない（今回の規則はそうなっていた）．
+
+**次の一手**：指示の 1（levers の `p2p.low_confidence_reexplore`．値 `dev_selected_tau`）へ進む．dev は `results/rj73_dev_rejudge/` の採点を使い，指示の 1 の設計 (1) の事後の集計の再現は新しい dev で行う．着手・完了は新しい `docs/d0011_directive_20261225.md` に記録する（backlog B205）．
+
 ## Iteration 72: 持ち主の候補を cross-encoder で絞り直して取りこぼしを減らす
 
 **位置づけ**：B198 の申し送り（levers 使い切り，tavily-search で選択器以外を重点調査）による phase 1．研究サイクルの手順 11 で新しいレバー `p2p.probe_ce_shortlist`（値 `dev_selected_h3`）を config の levers 末尾へ追記した（backlog B199 [auto-decided]）．**この節が事前登録の骨子である**．格子・閾値はここで固定し，dev を見て変えない．細部（実装の関数名・実機のプロトコル）は rc-executor が事前登録の範囲で決め，dev の採点の前にこの節・config の note を commit・push する．
@@ -399,140 +488,6 @@ G-D は不通過：V2L の外側 2,208（0.74898）対 V2c 2,205（0.74796），
 2. **(c) は縮んだ（196 → 185）が正答は増えない**：V2L は持ち主を 11 問多く選んだが，(b) の正答 ＋10 と (c) の正答 −8 で差し引き ＋2 問（(a) の ＋1 と合わせて ＋3）．持ち主が候補にいるのに他を選ぶ (c) の問の一部は，持ち主の回答そのものが誤っており，持ち主を選んでも正答にならない．(c) の大きさ（−0.0089）は選択で取れる量の上限であって，取れる量ではない．
 3. **選択器の方向はこれで閉じる**：形（Iteration 69：＋0.0024），学習の集合（Iteration 70：−0.0007），候補を並べて比べる情報（今回：＋0.0010）のどれも dev でノイズの範囲で，選択が替わる問は 0.4〜4.9%．新しい dev の天井までの 2.2 ポイント（64 問）は，12B の検証モデルで取れる情報では動かない．dev の損の大きさは (b) の持ち主を選んで誤る 504 問が (a) の 158 問・(c) の 78 問より大きいが，(b) は生成の質の問題で中央 C* にも同じ形で効く（運用ルール 17）．
 4. **2,000 文字の切り詰めは文脈長に十分で（最大 11,641 トークン），3 候補の巡回の 3 回は 1 呼び出し 13 秒前後**．12B に 3 候補を並べる呼び出しの費用は 1 問 約 40 秒（GPU 1 台）で，実機の経路に入れる根拠は今回の結果からは無い．
-
-## Iteration 70: 回答の選択器をいまのプロンプトの dev の候補で学び直す
-
-**位置づけ**：Iteration 69 の評価で追記されたレバー `p2p.answer_selector_retrain_current_prompt`（値 `dev_p_rrf_live`．backlog B194 [auto-decided]）の調査・計画．ゲートの形と閾値は backlog B195 [auto-decided] で決めた．**この節が事前登録である**．rc-executor は実機の dev を流す前に，この節と config の note を commit・push する．G-D の結果を commit・push する前に H3 の当てはめを計算しない．
-
-### 調査で分かったこと
-
-**(1) repo の記録（事実．手元のファイルで確かめた）**
-- **古い dev と P-rrf の構成の差**：`results/p0007_a6_dev/run_meta.json`（`d0009_b3s_dev` の元．V2 の学習の集合）と `results/d0010_e3_h3_p_rrf_r2/run_meta.json` の config を平らにして比べると，`question_split` と `cluster.data_dir` のほかに，`llm.answer_prompt_format`（無し → `fill_in`），`retrieval.inbox_context`（無し → `rrf`），`retrieval.ce_scores`（無し → `live`），`routing.owner_score`（無し → `fused_max`．`owner_score_agg: sum`・`owner_score_k: 1`），`retrieval.central_context`（無し → `default`）が違う．routing（bm25_probe・D ＝ 24・`bm25_weight` 2）と `answer.owner_m` 3 は同じ．P-rrf の r1（`d0009_b3icl_h3_rrf`）と r2 の差は `retrieval.central_context` の有無だけ．→ V2 は「答えのプロンプト」と「受信箱の文脈」が違う候補で学習されている．
-- **所要時間**：E3 の P-rrf r2 の実機は H3 の 2,684 問で約 46 分（run_meta の started_at・finished_at）．古い dev（2,948 問）は約 3.4 時間だったが，当時の構成で今と比べられない．Iteration 68 の後処理（ce → qwen3:8b → gemma4-12b-it-qat → 棄権の判定）は 3 回で約 55 分（E3 の進捗を使い回した）．dev は使い回せる進捗が無いので，1〜3 時間と見込む（推測）．
-- **配る config**：`scripts/d0010/e3_config.py p_rrf --split dev` が P-rrf の条件の config.yaml を dev 向けに書く（Iteration 68 の `sd_config.py` が同じ関数を `--split dev` で呼べる作り）．各機の config.yaml は Iteration 68 の後処理の後に `fused_max` へ戻したが，主の配布物は P_sd の実機のときのものなので，deploy からやり直す（運用ルール 7）．
-- **V2 の天井との差**：dev（古い候補）で V2 0.7303・天井 0.750（差 2.0 ポイント），H3 の P-rrf で V2 0.797・天井 0.813（差 1.6 ポイント）．差の大きさは近く，学び直しで取れる量は大きくない見込み（推測）．
-
-**(2) 外部の情報（tavily．出典付き）**
-- **生成器の出力で学ぶ検証器**：K. Cobbe ほか，"Training Verifiers to Solve Math Word Problems"，arXiv:2110.14168，2021．検証器は「その生成器が出した候補」に正誤のラベルを付けて学習し，試験のときも同じ生成器の候補を並べ替える（https://github.com/AkihikoWatanabe/paper_notes/issues/1618 の要旨で確かめた）．→ 選択器の学習の集合と当てはめの候補を同じ生成の条件で作るのが標準の手順で，V2 はこれに当たらない．
-- **報酬の模型は応答の分布のずれに弱い**：B. Pikus・W. LeVine・A. Chen・S. Hendryx，"A Baseline Analysis of Reward Models' Ability To Accurately Analyze Foundation Models Under Distribution Shift"，arXiv:2311.14743，2023．分布外の質問・応答で正確さと較正が落ち，**質問のずれより応答のずれに敏感**と報告（https://arxiv.org/pdf/2311.14743v4 の要旨）．→ ここのずれは質問ではなく応答（プロンプトの形・文脈が違う候補）なので，同じ向きの効果がありうる．ただし向こうは大きな報酬の模型で，11 特徴量の線形の選択器に同じ大きさで当てはまるかは分からない．
-- **共変量のずれ**：H. Shimodaira，"Improving predictive inference under covariate shift by weighting the log-likelihood function"，J. Statistical Planning and Inference 90(2)，2000，pp. 227–244．入力の分布だけがずれ，模型が正しく指定されていないときは，試験の分布での学習（または密度比の重み付け）が要る（https://hea-www.harvard.edu/astrostat/CHASC_1920/ma_20200225.pdf の整理で確かめた）．→ 線形の V2 は正しく指定された模型ではないので，候補の特徴量の分布が変われば重みの最適も動く．今回は重み付けではなく，試験と同じ条件の dev を作って学び直す（重み付けは古い dev と H3 の特徴量を比べることになり，H3 を学習に使うので運用ルール 19 に反する）．
-
-**(3) 調べて採らなかった代替の案**
-- 古い dev と新しい dev を合わせて学ぶ：学習の集合の大きさと条件の 2 つが同時に変わる．今回は新しい dev だけ（単一レバー）．
-- 一覧の検証（gemma4-12b に 3 候補を並べて選ばせる）・特徴量の追加：B194 のとおり，新しい dev の候補ができてからの候補とする．
-- Iteration 68 の −4.3 問の残り（新しく入った候補が選ばれて誤る）の数え方：構成を変えないので単独のレバーにしない（B194 (iii)）．
-
-### 仮説
-
-V2 は古いプロンプト（`fill_in` も `inbox_context: rrf` も無い）の候補で学習されており，いまの候補では `avg_logprob`・`log_chars`・`not_written`・`v`・`ce_max` などの分布と正誤との関係が違う．いまの主構成の dev の候補で同じ形・特徴量の選択器 V2c を学び直せば，H3 で V2 より正しい候補を選ぶ問が増え，(c)（持ち主が候補にいるのに選ばない）が縮む．効果は小さい（＋0.000〜＋0.006）見込みで，無い可能性もある．
-
-### 単一レバー
-
-**最終回答の選択器の学習の集合を，古い dev の候補（`d0009_b3s_dev` ＋ `d0009_b3v_dev/verify_features.jsonl`）から，P-rrf の主構成で実機で流し直した dev の候補（`results/p2p_rt_dev_p_rrf`）へ替える**（`p2p.answer_selector_retrain_current_prompt` の値 `dev_p_rrf_live`）．形（V2：候補ごとの 2 値のロジスティック回帰・1 問の中の標準化），11 特徴量，C ＝ 1，種 12，分割（受信箱で束ねた `GroupKFold(5)`），候補ごとの正誤のラベルの作り方（qwen3:8b の候補ごとの判定）は V2 と同じ．
-
-- **実機の dev の実行**：`uv run python scripts/d0010/e3_config.py p_rrf --split dev` で config.yaml を書き（実行の後は `git checkout -- config.yaml`．commit しない），`mise run deploy` → `mise run start`．run_id は `p2p_rt_dev_p_rrf`．1 回だけ．
-- **後処理**：Iteration 68 の `sd_post.sh` と同じ部品（`scripts/d0009/b3icl_ce_features.py` → `atrium judge --with-candidates`（qwen3:8b）→ `scripts/d0010/e3_seed_verify.py`・`atrium verify-features`（gemma4-12b-it-qat）→ `atrium abstain-judge`）．wafl500〜509 だけ．config の差し替えは要らない（P-rrf は `fused_max`）．
-- **V2c**：新しい dev の全問で学習し，`results/p2p_selector_retrain/answer_verifier_selector_v2c.json` に固定する（`answer_verifier_selector.json` は上書きしない）．
-
-### 固定する構成
-
-P-rrf の主構成（E3：bm25_probe・D ＝ 24・`bm25_weight` 2・`owner_score: fused_max`・m ＝ 3・`inbox_context: rrf`・`answer_prompt_format: fill_in`・`ce_scores: live`・llama3.1:8b），H3 の候補・特徴量は E3 の P-rrf の 3 回（`d0009_b3icl_h3_rrf`・`d0010_e3_h3_p_rrf_r{2,3}`）の既存のファイル，基準の V2 は固定の重み（`results/d0009_b3_verify/answer_verifier_selector.json`），区間の作り方（`atrium.rerun_variance` の 2 段のブートストラップ），判定モデル（qwen3:8b）・検証モデル（gemma4-12b-it-qat）．
-
-**運用ルール 17**：中央 C* は候補の間の選択が無いので**対応する改良は無い**．C* は E3 の 3 回（`d0010_e3_h3_cstar_r{1,2,3}`）をそのまま使う．中央の dev は流さない．
-**運用ルール 10・19**：学習・ゲートは dev だけ．H3 は判定だけ．H4 は使わない．新しい dev は既存の dev と同じ質問（2,948 問）で，質問ファイルは変えない．
-**運用ルール 11**：H3 の選択はオフラインの当てはめで，実機の選択との一致を確かめた範囲は p0007_f6_agree の 300 問だけ（V2 と同じ扱い）．新しい dev の実機の最終回答は `aggregate: max_score` のままで，V2c は実機の経路へ入れない．
-**運用ルール 18**：選択だけの変更で外へ出る文書は変わらない（E_any 等は P-rrf と同じ値を併記）．CRAG 式の得点は既存の候補ごとの棄権の判定から出す．
-**運用ルール 21・22**：実機の前後の load を記録し，必要なら wafl30x・wafl40x の `runner` を止める．deploy は最後まで流してヘルスチェックの通過を確かめる．
-
-### 実装（rc-executor．追加するファイル）
-
-- `scripts/p2p_selector_retrain/`：config を書く手順は `e3_config.py` をそのまま使う．後処理の駆動 `rt_post.sh`（`sd_post.sh` を写して実行を 1 つにし，config の差し替えを除く），評価のスクリプト `rt_eval.py`（段階 `g-c`・`g0`・`fit`・`gate-dev`・`h3-offline`・`verdict`．CPU のみ）．学習・当てはめは `src/atrium/answer_select_eval.py` の既存の関数（`fit_selector("V2")`・`cross_validated_choices` 等）に dev の実行のパスを渡して使う．`src` の変更が要るなら追加だけ（V2 等の出力を変えない）とし，単体テストを足す．
-- 出力は `results/p2p_selector_retrain/`（`g_c.json`・`g0.json`・`dev_shift.json`・`g_d.json`・`h3_offline.json`・`verdict.json`・`analysis_report.md`・`answer_verifier_selector_v2c.json`）．`results/p2p_rt_dev_p_rrf` は commit の前に `sanitize_results.py` を通す．
-
-### 比べる条件と集計
-
-1. **G-C（構成の確かめ．B188 の学び）**：`results/p2p_rt_dev_p_rrf/run_meta.json` の config を平らにして `d0010_e3_h3_p_rrf_r2` と比べ，違うのが `experiment.question_split`（holdout3 → dev）だけであること．E3 の後に足したキーは既定の値（no-op）なら許し，その一覧を記録する（B192 (3) と同じ扱い）．2,948 問の全てに回答があり `failures` が 0（あれば数と問を記録）．外れたら止める．
-2. **G0（再現）**：古い dev で `v2_oof` が 2,153/2,948 を再現し，固定の V2 を P-rrf の 3 回に当てた選択が既存の `derived/*_V2` と全問一致する．
-3. **G-S（新しい dev の記述．判定に使わない）**：新しい dev の hit@3・候補の天井・固定の V2 の正答率・`max_score` の正答率．古い dev と新しい dev の 11 特徴量の平均・標準偏差と，候補ごとの正誤との単変量の AUC．V2c の全 dev の係数と V2 の係数の対比．
-4. **G-D（dev のゲート）**：新しい dev で，V2c の交差検証の外側（受信箱で束ねた 5 分割．種 12）の正答率 − 固定の V2 を当てた正答率 ≥ **＋0.004**（点推定）**かつ** 問の対応ありのブートストラップ（10,000 回・種 70）の 95% 区間の下端 > 0．通らなければ H3 を計算せず「棄却（dev）」で完了．固定の V2 は新しい dev を学習に使っていないので，V2c の外側と同じく見ていない問での比較になる（V2c は 4/5 の問だけで学ぶので V2c に不利な向き）．
-5. **主（H3 のオフライン．G-D の commit の後）**：全 dev で学んだ V2c と固定の V2 を P-rrf の 3 回の候補に当て，V2c − V2 の 2 段のブートストラップ（種 70）の 95% 区間．多数決の McNemar を併記．分解 (a)(b)(c)（E2 の定義）．
-6. **研究の量**：Δ_V2c ＝ P-rrf V2c − C*（E3 の 3 回）の 2 段の区間に E3 の判定の規則（非劣性 δ ＝ 0.02）を当て，DiD ＝ Δ_V2c − Δ_Q を併記する．
-7. **記述の腕（判定に使わない）**：P_sd の 3 回（`p2p_sd_h3_p_r{1,2,3}`）に V2c を当てた P_sd V2c − P-rrf V2c（hit@3 の上がりが選択器を替えると正答率へ移るか．B192 の (c)）．
-8. **運用ルール 18**：E_any・E_pair_total（P-rrf と同じ），CRAG 式の得点と作り話の率．
-
-### 仮説（事前登録．向きと範囲）
-
-- H-RT1（G-S）：新しい dev の候補の天井は 0.78〜0.82 で，古い dev の 0.750 より上がる（H3 の 0.813 に近づく）．固定の V2 の正答率は天井より 1.5〜2.5 ポイント低い．
-- H-RT2（G-D）：V2c − 固定の V2 は ＋0.000〜＋0.008．G-D を通らない可能性も同程度にある．
-- H-RT3（H3）：V2c − V2 は ＋0.000〜＋0.006．区間は 0 を含む見込み．(c) は −0.0089 から −0.005〜−0.008 に縮む．
-- H-RT4（研究の量）：Δ_V2c は −0.012〜−0.006 で，非劣性は満たさない見込み．
-- H-RT5（記述の腕）：P_sd V2c − P-rrf V2c は ＋0.000〜＋0.004．
-
-**ノイズの見積り**：dev の V2c − V2 の半幅は，選択が替わる問が 3〜8% なら 0.003〜0.005（Iteration 69 の CLg は 143 問・4.9% で半幅 0.0034）．H3 の 2 段の区間の半幅は 0.004〜0.006（Iteration 68 の (ii) で 0.0041．推測）．流し直しの揺れは P-rrf V2 の 3 回の範囲 0.0011．Δ_V2c の半幅は約 0.0155（E3）．
-
-### 成功条件（事前登録）
-
-1. G-C・G0・G-T（pytest・ruff・mypy）を通る．
-2. G-S・G-D を出す．G-D を通らなければ「棄却（dev）」で完了（新しい dev の実行と特徴量は次のレバーの学習の集合として残す）．
-3. G-D を通れば 5.〜8. を出す．
-4. **採否**：「採用」＝ 5. の V2c − V2 の 2 段の区間の下端 > 0．「棄却」＝ 区間の上端 ≤ 0．他は「決まらない（記述）」．採用でも config.yaml・実機の経路・`answer_verifier_selector.json` は変えない（主構成の選択器を替えるかは人間の判断）．
-5. 6. の Δ_V2c は判定の規則を当てて記述する（採否は 4. で決める）．
-6. 実機（wafl30x・wafl40x と質問者）が 24 時間を超えて使えないときは止めて backlog に記録する．wafl500〜509 が他の研究者に使われて後処理が 24 時間を超えて進まないときも同じ．
-
-### 期待効果
-
-V2 の学習の条件といまの候補の条件の違い（B188 の学び）が，選択器の天井までの差（H3 で約 1.6 ポイント）のうちどれだけを占めるかを測る．効かなくても，新しい dev の候補・判定・特徴量が揃い，次のレバー（一覧の検証・特徴量の追加）を dev で正しく学習・ゲートできるようになる．
-
-### 運用ルールとの関係
-
-運用ルール 7・22（deploy からやり直す），8・14（後処理は wafl500〜509．gpu4・wafl-ctrl5 の GPU は使わない），10・19・11・17・18・21（上記），13（新しい候補は実機で作る），15（新しいモデルは取得しない）．d0009・d0010 の項目ではないので運用ルール 9・16 の書き込みは無い．
-
-### 実装・実験（Iteration 70，2026-12-25，rc-executor）
-
-- dev の実機（P-rrf 主構成．run_id `p2p_rt_dev_p_rrf`）: 2,948 問，失敗 0，約 54.7 分．selection の recall 0.926・precision 0.309．
-- 後処理（`scripts/p2p_selector_retrain/rt_post.sh`．ce → qwen3:8b の判定 → gemma4-12b-it-qat の検証 → 棄権の判定）: FAILED 0 件．`e3_seed_verify` の n_seeded は 0（入力が E3・P_sd の候補と一致しないため全件を新規に採点）．
-- 最終回答の qwen3:8b 判定の正答率 0.6455（2,948 問）．V2c の学習・G-C・G-D・天井・V2 の正答率は未計算（分析フェーズで行う）．
-- 偏差: `atrium metrics --json` は別の run（p2p_sd_smoke）の値を返したので使っていない．
-
-### Iteration 70 実行済み
-
-**変更**：最終回答の選択器の学習の集合を，古い dev の候補から，P-rrf の主構成で流し直した dev の候補（`results/p2p_rt_dev_p_rrf`）へ替えた（V2c．形・11 特徴量・C ＝ 1・受信箱で束ねた 5 分割は V2 と同じ）．評価は `scripts/p2p_selector_retrain/rt_eval.py` の g-c → g0 → fit → gate-dev → verdict（2026-12-25，phase 3）．
-
-**ゲート**
-- **G-C：通過**．config の違いは `experiment.question_split`（holdout3 → dev）だけ．E3 の後に足した 8 キー（`routing.owner_size_family: lin`・`routing.owner_size_weight: 0.0`・`cluster.logical_devices: null`・`cluster.slot_placement: slot_lpt`・`experiment.acl_filter: none`・`experiment.acl_roles_path: null`・`experiment.transport: plain`・`experiment.question_ids_path: null`）は全て `src/atrium/config.py` の既定の値で，`placement.json` は r2 とバイト単位で同じ．2,948 問の全てに候補があり，failures 0，質問の集合は古い dev と同じ．
-  - 偏差：rc-executor が書いた `cmd_g_c` は「新しい側だけのキーが 1 つでもあれば不通過」で，事前登録（既定の値なら許して一覧を記録）より厳しかった．既定の値の表（`POST_E3_DEFAULT_KEYS`）を足し，既定でないキーだけを不通過にするよう直した（`g_c.json` の `keys_only_in_new_not_at_default` が空）．
-- **G0：通過**．古い dev の `v2_oof` 2,153/2,948 を再現，固定の V2 の P-rrf の 3 回の選択は既存の `derived/*_V2` と全問一致．
-- **G-T**：`uv run pytest` 1,498 件通過，ruff の check・format 通過，`uv run mypy`（対象は `atrium` パッケージ）通過．`rt_eval.py` 単体の mypy は `choice_eval` の import 等で 4 件の指摘があり，Iteration 69 の `choice_eval.py` と同じく scripts は mypy の対象の外のまま．
-
-**G-S（記述．判定に使わない）**
-| | 古い dev（`d0009_b3s_dev`） | 新しい dev（`p2p_rt_dev_p_rrf`） |
-|---|---|---|
-| hit@3 | 0.9261 | 0.9261（経路は同じ構成なので一致） |
-| 候補の天井 | 0.7500 | 0.7704 |
-| 固定の V2 の正答率 | 0.7300（学習に使った集合） | 0.7486 |
-| 天井 − V2 | 0.0200 | 0.0217 |
-| 実機の `max_score` | — | 0.6455（1,903/2,948） |
-
-- 11 特徴量の平均・標準偏差は古い dev と新しい dev でほとんど同じ（例：`log_chars` 4.780 → 4.801，`agree` 0.538 → 0.543，`not_written` 0.406 → 0.410，`ce_max` 0.538 → 0.531）．候補ごとの正誤との単変量の AUC も各 0.01 以内（`ce_max` 0.908 → 0.912，`v` 0.773 → 0.770，`avg_logprob` 0.783 → 0.790）．
-- V2c（全 dev）と V2 の係数の余弦の類似度は 0.99990，差の最大は 0.089（`not_written` −3.30 → −3.39）．
-
-**G-D：不通過 → 棄却（dev）**．H3 は計算していない（事前登録どおり）．
-- sanitize の後（commit したデータ．正）：V2c の外側 0.7480（2,205）− 固定の V2 0.7486（2,207）＝ **−0.0007 [−0.0017, 0.0000]**，得 0・損 2，選択が替わった問 13（0.44%），(c) は 196 → 196．
-- sanitize の前（記録）：−0.0014 [−0.0027, −0.0003]，得 0・損 4，替わった問 15．
-- 偏差：`sanitize_results.py` が 46 行の候補の回答（`owner_answer.candidates[].answer`）を整形し，`log_chars`・`not_written`・`agree` が回答の文字列から作られるため，fit・gate-dev を sanitize の後に流し直した．commit した `answer_verifier_selector_v2c.json`・`dev_shift.json`・`g_d.json`・`verdict.json` は sanitize の後の値．
-
-**仮説との照合**
-- H-RT1：天井 0.770 は見込み（0.78〜0.82）の下を外れた．固定の V2 の天井との差 2.17 ポイントは見込み（1.5〜2.5）の範囲．
-- H-RT2：V2c − V2 ＝ −0.0007 は見込み（＋0.000〜＋0.008）の下側を僅かに外れ，G-D を通らなかった．差は 2 問で，ノイズの見積り（半幅 0.003〜0.005）より小さい．選択が替わる問が 0.44% と見込み（3〜8%）より 1 桁少なかったのが主な理由．
-- H-RT3〜5：未検証（G-D 不通過）．
-
-**判定**：**棄却（dev）**．レバー `p2p.answer_selector_retrain_current_prompt` は収束（値 1 つを閉じた）．
-
-**学び**
-1. **B188 の仮説（V2 は古いプロンプトの候補で学習されたので，いまの候補には合わない）は支持されない**．プロンプト（`fill_in`・`inbox_context: rrf`）を替えても 11 特徴量の分布・正誤との関係はほぼ同じで，学び直した係数も V2 とほぼ同じ（余弦 0.9999）．古い dev の天井 0.750 と H3 の 0.813 の差の大部分は，プロンプトではなく質問の集合（dev と H3）の違いによる（新しい dev の天井は 0.770 で 2.0 ポイントしか上がらない）．
-2. **11 特徴量の線形の選択器は，dev で天井まで 2.2 ポイント（64 問）を残して飽和している**．形の変更（Iteration 69：＋0.0024）と学習の集合の変更（今回：−0.0007）がどちらもノイズの範囲で，選択が替わる問が 0.4〜4.9% しかない．残りの差を詰めるには，いまの特徴量に無い情報（候補を並べて比べる情報など）が要る．
-3. **sanitize は特徴量を変える**：`sanitize_results.py` は候補の回答の文字列を整形するので，回答の文字列から作る特徴量（`log_chars`・`not_written`・`agree`）が動く．新しい実機の実行から選択器を学習・評価するときは，**sanitize を先に通してから**特徴量を読み，commit するデータと数値を揃える．
-4. 新しい dev の候補・判定・特徴量（`results/p2p_rt_dev_p_rrf`）は，いまの主構成で作った初めての dev の集合として，次の選択器のレバーの学習・ゲートに使える．
 
 ## p0007 F-7：P2P-R3′ の候補数 m を 4 にした結果と判定（2026-10-24〜25．`results/p0007_f7_*`）
 

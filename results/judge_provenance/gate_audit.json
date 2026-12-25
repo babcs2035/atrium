@@ -1,0 +1,170 @@
+{
+ "iteration_66": {
+  "gate": "Iteration 66 G-D：まとめた − V2oof ≥ -0.010",
+  "provenance": {
+   "pooled_arm": "12 月の wafl（dev_pool の進捗．share は h3_pool_r* だけ）",
+   "pooled_rows_copied_from_h3_pool": 0,
+   "v2oof_arm": "11 月の gpu4（d0009_b3s_dev の候補の判定）",
+   "v2oof_final_answers_matching_b3s_candidate_judgement": 2948,
+   "v2oof_n": 2948,
+   "questions_with_different_provenance": 2946,
+   "questions_with_different_provenance_and_different_outcome": 507
+  },
+  "g0_reproduced": true,
+  "original": {
+   "n_questions_paired": 2946,
+   "acc_pooled": 0.7776646300067889,
+   "acc_V2oof": 0.7304820095044128,
+   "delta_D": 0.0471826205023761,
+   "bootstrap_ci95": [
+    0.032247114731839784,
+    0.062118126272912425
+   ],
+   "mcnemar": {
+    "b_only_pooled": 323,
+    "c_only_V2": 184,
+    "p": 6.975189648986978e-10
+   },
+   "passed": true
+  },
+  "recomputed_with_new_judgements": {
+   "n_questions_paired": 2946,
+   "acc_pooled": 0.7742701968771215,
+   "acc_V2oof": 0.7797012898845893,
+   "delta_D": -0.005431093007467753,
+   "bootstrap_ci95": [
+    -0.018329938900203666,
+    0.006797352342158736
+   ],
+   "mcnemar": {
+    "b_only_pooled": 170,
+    "c_only_V2": 186,
+    "p": 0.4266546971087039
+   },
+   "passed": true
+  },
+  "v2oof_accuracy_shift": 0.04921928038017653,
+  "pooled_accuracy_shift": -0.0033944331296673624,
+  "original_passed": true,
+  "new_passed": true,
+  "changed": false
+ },
+ "iteration_70": {
+  "gate": "V2c oof − 固定の V2 ≥ +0.004 かつ 下端 > 0（種 70）",
+  "provenance": {
+   "n_questions_with_different_choice": 13,
+   "n_with_different_provenance": 4,
+   "n_with_different_outcome_original": 2,
+   "n_with_different_provenance_and_outcome": 1,
+   "n_with_different_outcome_new": 2
+  },
+  "g0_reproduced": true,
+  "original": {
+   "n_correct_a": 2205,
+   "n_correct_b": 2207,
+   "diff": -0.0006784260515603799,
+   "bootstrap_ci95": [
+    -0.0016960651289009499,
+    0.0
+   ],
+   "gain": 0,
+   "loss": 2,
+   "passed": false
+  },
+  "recomputed_with_new_judgements": {
+   "n_correct_a": 2323,
+   "n_correct_b": 2325,
+   "diff": -0.0006784260515603799,
+   "bootstrap_ci95": [
+    -0.0016960651289009499,
+    0.0
+   ],
+   "gain": 0,
+   "loss": 2,
+   "passed": false
+  },
+  "descriptive_refit_with_new_labels": {
+   "n_correct_a": 2321,
+   "n_correct_b": 2325,
+   "diff": -0.0013568521031207597,
+   "bootstrap_ci95": [
+    -0.0027137042062415195,
+    -0.00033921302578018993
+   ],
+   "gain": 0,
+   "loss": 4,
+   "passed": false
+  },
+  "original_passed": false,
+  "new_passed": false,
+  "changed": false
+ },
+ "iteration_71": {
+  "gate": "V2L oof − V2c oof ≥ +0.004 かつ 下端 > 0（種 71）",
+  "provenance": {
+   "n_questions_with_different_choice": 69,
+   "n_with_different_provenance": 21,
+   "n_with_different_outcome_original": 9,
+   "n_with_different_provenance_and_outcome": 3,
+   "n_with_different_outcome_new": 10
+  },
+  "g0_reproduced": true,
+  "original": {
+   "n_correct_a": 2208,
+   "n_correct_b": 2205,
+   "diff": 0.0010176390773405698,
+   "bootstrap_ci95": [
+    -0.0010176390773405698,
+    0.0030529172320217096
+   ],
+   "gain": 6,
+   "loss": 3,
+   "passed": false
+  },
+  "recomputed_with_new_judgements": {
+   "n_correct_a": 2325,
+   "n_correct_b": 2323,
+   "diff": 0.0006784260515603799,
+   "bootstrap_ci95": [
+    -0.0013568521031207597,
+    0.0027137042062415195
+   ],
+   "gain": 6,
+   "loss": 4,
+   "passed": false
+  },
+  "descriptive_refit_with_new_labels": {
+   "n_correct_a": 2323,
+   "n_correct_b": 2321,
+   "diff": 0.0006784260515603799,
+   "bootstrap_ci95": [
+    -0.0016960651289009499,
+    0.0030529172320217096
+   ],
+   "gain": 7,
+   "loss": 5,
+   "passed": false
+  },
+  "original_passed": false,
+  "new_passed": false,
+  "changed": false
+ },
+ "iteration_67": {
+  "applicable": false,
+  "note": "書き換えの hit@3．採点を使わない"
+ },
+ "iteration_68": {
+  "applicable": false,
+  "note": "CV-hit@3．採点を使わない"
+ },
+ "iteration_69": {
+  "applicable": "record_only",
+  "note": "CLg − V2（古い dev．d0009_b3s_dev の候補の判定）．両側とも 11 月の gpu4 の採点なので出どころの混在は無い．候補の採点は作り直さない"
+ },
+ "iteration_72": {
+  "applicable": false,
+  "note": "CV-hit@3．採点を使わない"
+ },
+ "any_gate_changed": false,
+ "changed_gates": []
+}

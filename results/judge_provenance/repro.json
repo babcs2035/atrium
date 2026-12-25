@@ -1,0 +1,88 @@
+{
+ "A1": {
+  "n_progress_rows": 8514,
+  "n_rows_copied": 5821,
+  "row_copy_fraction": 0.683697439511393,
+  "row_copy_first_source": {
+   "d0009_b3s_dev": 5821
+  },
+  "row_copy_any_source": {
+   "d0009_b3s_dev": 5821
+  },
+  "row_output_match": 1.0,
+  "n_candidates": 8844,
+  "n_candidates_unresolved": 0,
+  "n_candidates_copied": 6144,
+  "candidate_copy_fraction_of_all": 0.694708276797829,
+  "candidate_copy_fraction_of_resolved": 0.694708276797829,
+  "candidate_copy_first_source": {
+   "d0009_b3s_dev": 6144
+  },
+  "candidate_output_match": 1.0,
+  "d0009_b3s_dev_progress_mtime": 1794115503.3885643,
+  "p2p_rt_dev_p_rrf_progress_mtime": 1798122536.02522,
+  "share_progress_older_than_target": true
+ },
+ "A2": {
+  "n_pairs": 926,
+  "b_old_only_correct": 13,
+  "c_new_only_correct": 62,
+  "both_correct": 791,
+  "both_wrong": 60,
+  "effect_c_minus_b_over_n": 0.052915766738660906,
+  "mcnemar_exact_p": 8.396008067237178e-09,
+  "signature_pairs_n": 926,
+  "signature_pairs_b": 13,
+  "signature_pairs_c": 62,
+  "signature_matches_sha": true,
+  "n_old_correct_in_pairs": 804,
+  "n_old_wrong_in_pairs": 122
+ },
+ "A3": {
+  "n": 2948,
+  "accuracy_v2_mixed": 0.7486431478968792,
+  "n_correct_v2_mixed": 2207,
+  "accuracy_cstar": 0.8039348710990502,
+  "n_correct_cstar": 2370,
+  "delta_mixed": -0.05529172320217096,
+  "delta_mixed_ci95": [
+   -0.07123473541383989,
+   -0.03900949796472185
+  ],
+  "n_v2_chosen_candidates_copied": 2275,
+  "p_flip_up_wrong_to_correct": 0.5081967213114754,
+  "p_flip_down_correct_to_wrong": 0.01616915422885572,
+  "accuracy_v2_adjusted": 0.8320381211145156,
+  "delta_adj": 0.02810325001546534,
+  "delta_adj_ci95": [
+   0.01448391809747007,
+   0.04253547537187832
+  ],
+  "bootstrap": {
+   "samples": 10000,
+   "seed": 73
+  }
+ },
+ "rules": {
+  "R-1": {
+   "passed": true,
+   "candidate_copy_fraction_of_all": 0.694708276797829,
+   "candidate_output_match": 1.0
+  },
+  "R-2": {
+   "passed": true,
+   "n": 926,
+   "b": 13,
+   "c": 62,
+   "p": 8.396008067237178e-09,
+   "effect": 0.052915766738660906
+  },
+  "R-3": {
+   "passed": true,
+   "delta_mixed": -0.05529172320217096,
+   "delta_adj": 0.02810325001546534,
+   "delta_adj_minus_mixed": 0.08339497321763631
+  },
+  "reproduced": true
+ }
+}

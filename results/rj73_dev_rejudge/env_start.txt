@@ -1,0 +1,131 @@
+## wafl500 2026-12-25T11:19:32
+ollama version is 0.35.1
+NAME                        ID              SIZE      MODIFIED     
+gemma4-12b-it-qat:latest    fd821969f5a7    7.0 GB    6 weeks ago     
+qwen3:14b                   bdbd181c33f2    9.3 GB    2 months ago    
+llama3.1:8b                 46e0c10c039e    4.9 GB    2 months ago    
+qwen3:8b                    500a1f067a9f    5.2 GB    2 months ago    
+qwen3:0.6b                  7df6b6e09427    522 MB    2 months ago    
+NVIDIA GeForce RTX 3060, 595.112.07
+## wafl501 2026-12-25T11:19:33
+ollama version is 0.35.1
+NAME                        ID              SIZE      MODIFIED     
+gemma4-12b-it-qat:latest    fd821969f5a7    7.0 GB    6 weeks ago     
+qwen3:14b                   bdbd181c33f2    9.3 GB    2 months ago    
+llama3.1:8b                 46e0c10c039e    4.9 GB    2 months ago    
+qwen3:8b                    500a1f067a9f    5.2 GB    2 months ago    
+NVIDIA GeForce RTX 3060, 595.112.07
+## wafl502 2026-12-25T11:19:33
+ollama version is 0.35.1
+NAME                        ID              SIZE      MODIFIED     
+gemma4-12b-it-qat:latest    fd821969f5a7    7.0 GB    6 weeks ago     
+qwen3:14b                   bdbd181c33f2    9.3 GB    2 months ago    
+llama3.1:8b                 46e0c10c039e    4.9 GB    2 months ago    
+qwen3:8b                    500a1f067a9f    5.2 GB    2 months ago    
+NVIDIA GeForce RTX 3060, 595.112.07
+## wafl503 2026-12-25T11:19:34
+ollama version is 0.35.1
+NAME                        ID              SIZE      MODIFIED     
+gemma4-12b-it-qat:latest    fd821969f5a7    7.0 GB    6 weeks ago     
+qwen3:14b                   bdbd181c33f2    9.3 GB    2 months ago    
+llama3.1:8b                 46e0c10c039e    4.9 GB    2 months ago    
+qwen3:8b                    500a1f067a9f    5.2 GB    2 months ago    
+NVIDIA GeForce RTX 3060, 595.112.07
+## wafl504 2026-12-25T11:19:35
+ollama version is 0.35.1
+NAME                        ID              SIZE      MODIFIED     
+gemma4-12b-it-qat:latest    fd821969f5a7    7.0 GB    6 weeks ago     
+qwen3:14b                   bdbd181c33f2    9.3 GB    2 months ago    
+llama3.1:8b                 46e0c10c039e    4.9 GB    2 months ago    
+qwen3:8b                    500a1f067a9f    5.2 GB    2 months ago    
+NVIDIA GeForce RTX 3060, 595.112.07
+## wafl505 2026-12-25T11:19:35
+ollama version is 0.35.1
+NAME                        ID              SIZE      MODIFIED     
+gemma4-12b-it-qat:latest    fd821969f5a7    7.0 GB    6 weeks ago     
+qwen3:14b                   bdbd181c33f2    9.3 GB    2 months ago    
+llama3.1:8b                 46e0c10c039e    4.9 GB    2 months ago    
+qwen3:8b                    500a1f067a9f    5.2 GB    2 months ago    
+NVIDIA GeForce RTX 3060, 595.112.07
+## wafl506 2026-12-25T11:19:36
+ollama version is 0.35.1
+NAME                        ID              SIZE      MODIFIED     
+gemma4-12b-it-qat:latest    fd821969f5a7    7.0 GB    6 weeks ago     
+qwen3:14b                   bdbd181c33f2    9.3 GB    2 months ago    
+llama3.1:8b                 46e0c10c039e    4.9 GB    2 months ago    
+qwen3:8b                    500a1f067a9f    5.2 GB    2 months ago    
+NVIDIA GeForce RTX 3060, 595.112.07
+## wafl507 2026-12-25T11:19:36
+ollama version is 0.35.1
+NAME                        ID              SIZE      MODIFIED     
+gemma4-12b-it-qat:latest    fd821969f5a7    7.0 GB    6 weeks ago     
+qwen3:14b                   bdbd181c33f2    9.3 GB    2 months ago    
+llama3.1:8b                 46e0c10c039e    4.9 GB    2 months ago    
+qwen3:8b                    500a1f067a9f    5.2 GB    2 months ago    
+NVIDIA GeForce RTX 3060, 595.112.07
+## wafl508 2026-12-25T11:19:37
+ollama version is 0.35.1
+NAME                        ID              SIZE      MODIFIED     
+gemma4-12b-it-qat:latest    fd821969f5a7    7.0 GB    6 weeks ago     
+qwen3:14b                   bdbd181c33f2    9.3 GB    2 months ago    
+llama3.1:8b                 46e0c10c039e    4.9 GB    2 months ago    
+qwen3:8b                    500a1f067a9f    5.2 GB    2 months ago    
+NVIDIA GeForce RTX 3060, 595.112.07
+## wafl509 2026-12-25T11:19:37
+ollama version is 0.35.1
+NAME                        ID              SIZE      MODIFIED     
+gemma4-12b-it-qat:latest    fd821969f5a7    7.0 GB    6 weeks ago     
+qwen3:14b                   bdbd181c33f2    9.3 GB    2 months ago    
+llama3.1:8b                 46e0c10c039e    4.9 GB    2 months ago    
+qwen3:8b                    500a1f067a9f    5.2 GB    2 months ago    
+NVIDIA GeForce RTX 3060, 595.112.07
+## wafl500 2026-12-25T11:19:38
+ts=1798165178
+gpu=33,0,7338,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl501 2026-12-25T11:19:38
+ts=1798165178
+gpu=44,0,7307,NotActive,NotActive
+counter_us=25324296891
+other_procs=0
+## wafl502 2026-12-25T11:19:39
+ts=1798165179
+gpu=48,0,7338,NotActive,NotActive
+counter_us=12894498984
+other_procs=0
+## wafl503 2026-12-25T11:19:39
+ts=1798165179
+gpu=41,0,7338,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl504 2026-12-25T11:19:39
+ts=1798165180
+gpu=30,0,7307,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl505 2026-12-25T11:19:40
+ts=1798165180
+gpu=30,0,7307,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl506 2026-12-25T11:19:40
+ts=1798165180
+gpu=29,0,7307,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl507 2026-12-25T11:19:41
+ts=1798165181
+gpu=57,0,7307,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl508 2026-12-25T11:19:41
+ts=1798165181
+gpu=30,0,7307,NotActive,NotActive
+counter_us=0
+other_procs=0
+## wafl509 2026-12-25T11:19:41
+ts=1798165181
+gpu=45,0,7307,NotActive,NotActive
+counter_us=600702
+other_procs=0

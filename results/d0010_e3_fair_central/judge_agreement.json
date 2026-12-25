@@ -1,0 +1,501 @@
+{
+ "comparison": "E3 の H3 の主の比較（P-rrf の 3 回 対 C* の 3 回）",
+ "share_reconstruction": "各回の share は e3_post.sh judge-h3 の順で先に済んだ進捗 ＋ 補助の進捗（再構成．実行時の引数は保存されていない）",
+ "gate": {
+  "psi0": 0.020720205773078024,
+  "provenance": [
+   {
+    "arm": "e3rj_p_rrf_r1",
+    "n_rows": 7696,
+    "n_copied": 200,
+    "n_new": 7496,
+    "copied_from": {
+     "e3rj_p_rrf_r1_200.qwen3_8b.progress.jsonl": 200
+    },
+    "new_rows_env": {
+     "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+     "ollama_version": null,
+     "model_digest": null
+    }
+   },
+   {
+    "arm": "d0010_e3_h3_p_rrf_r2",
+    "n_rows": 7692,
+    "n_copied": 7605,
+    "n_new": 87,
+    "copied_from": {
+     "e3rj_p_rrf_r1.qwen3_8b.progress.jsonl": 7598,
+     "e3rj_p_bm25_r1.qwen3_8b.progress.jsonl": 7
+    },
+    "new_rows_env": {
+     "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+     "ollama_version": null,
+     "model_digest": null
+    }
+   },
+   {
+    "arm": "d0010_e3_h3_p_rrf_r3",
+    "n_rows": 7695,
+    "n_copied": 7680,
+    "n_new": 15,
+    "copied_from": {
+     "e3rj_p_rrf_r1.qwen3_8b.progress.jsonl": 7603,
+     "d0010_e3_h3_p_rrf_r2.qwen3_8b.progress.jsonl": 71,
+     "e3rj_p_bm25_r1.qwen3_8b.progress.jsonl": 6
+    },
+    "new_rows_env": {
+     "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+     "ollama_version": null,
+     "model_digest": null
+    }
+   },
+   {
+    "arm": "d0010_e3_h3_cstar_r1",
+    "n_rows": 2684,
+    "n_copied": 1241,
+    "n_new": 1443,
+    "copied_from": {
+     "e3rj_p_rrf_r1.qwen3_8b.progress.jsonl": 863,
+     "e3rj_p_bm25_r1.qwen3_8b.progress.jsonl": 376,
+     "d0010_e3_h3_p_bm25_r2.qwen3_8b.progress.jsonl": 2
+    },
+    "new_rows_env": {
+     "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+     "ollama_version": null,
+     "model_digest": null
+    }
+   },
+   {
+    "arm": "d0010_e3_h3_cstar_r2",
+    "n_rows": 2684,
+    "n_copied": 2679,
+    "n_new": 5,
+    "copied_from": {
+     "d0010_e3_h3_cstar_r1.qwen3_8b.progress.jsonl": 1437,
+     "e3rj_p_rrf_r1.qwen3_8b.progress.jsonl": 864,
+     "e3rj_p_bm25_r1.qwen3_8b.progress.jsonl": 376,
+     "d0010_e3_h3_p_bm25_r2.qwen3_8b.progress.jsonl": 2
+    },
+    "new_rows_env": {
+     "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+     "ollama_version": null,
+     "model_digest": null
+    }
+   },
+   {
+    "arm": "d0010_e3_h3_cstar_r3",
+    "n_rows": 2684,
+    "n_copied": 2681,
+    "n_new": 3,
+    "copied_from": {
+     "e3rj_p_rrf_r1.qwen3_8b.progress.jsonl": 861,
+     "d0010_e3_h3_cstar_r1.qwen3_8b.progress.jsonl": 1439,
+     "e3rj_p_bm25_r1.qwen3_8b.progress.jsonl": 376,
+     "d0010_e3_h3_cstar_r2.qwen3_8b.progress.jsonl": 3,
+     "d0010_e3_h3_p_bm25_r2.qwen3_8b.progress.jsonl": 2
+    },
+    "new_rows_env": {
+     "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+     "ollama_version": null,
+     "model_digest": null
+    }
+   }
+  ],
+  "pairs": [
+   {
+    "arms": [
+     "e3rj_p_rrf_r1",
+     "d0010_e3_h3_p_rrf_r2"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "e3rj_p_rrf_r1",
+     "d0010_e3_h3_p_rrf_r3"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "e3rj_p_rrf_r1",
+     "d0010_e3_h3_cstar_r1"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "e3rj_p_rrf_r1",
+     "d0010_e3_h3_cstar_r2"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "e3rj_p_rrf_r1",
+     "d0010_e3_h3_cstar_r3"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "d0010_e3_h3_p_rrf_r2",
+     "d0010_e3_h3_p_rrf_r3"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "d0010_e3_h3_p_rrf_r2",
+     "d0010_e3_h3_cstar_r1"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "d0010_e3_h3_p_rrf_r2",
+     "d0010_e3_h3_cstar_r2"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "d0010_e3_h3_p_rrf_r2",
+     "d0010_e3_h3_cstar_r3"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "d0010_e3_h3_p_rrf_r3",
+     "d0010_e3_h3_cstar_r1"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "d0010_e3_h3_p_rrf_r3",
+     "d0010_e3_h3_cstar_r2"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "d0010_e3_h3_p_rrf_r3",
+     "d0010_e3_h3_cstar_r3"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "d0010_e3_h3_cstar_r1",
+     "d0010_e3_h3_cstar_r2"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "d0010_e3_h3_cstar_r1",
+     "d0010_e3_h3_cstar_r3"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   },
+   {
+    "arms": [
+     "d0010_e3_h3_cstar_r2",
+     "d0010_e3_h3_cstar_r3"
+    ],
+    "n_pairs": 0,
+    "b_only_first_correct": 0,
+    "c_only_second_correct": 0,
+    "psi": null,
+    "direction": null,
+    "mcnemar_exact_p": null,
+    "criterion": "same_stage_and_environment",
+    "env": [
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     },
+     {
+      "stage": "e3_post.sh judge-h3（2026-12-20．wafl500〜509．post_judge_h3.log）",
+      "ollama_version": null,
+      "model_digest": null
+     }
+    ],
+    "passed": false
+   }
+  ],
+  "passed": false
+ },
+ "cross_pairs_P_vs_Cstar_passed": false,
+ "n_cross_pairs": 9,
+ "all_pairs_passed": false
+}
