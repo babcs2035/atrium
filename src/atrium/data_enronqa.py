@@ -15,6 +15,8 @@
     holdout3-queries  holdout3 のクエリ埋め込みを queries/holdout3/ へ書く
     holdout4   test の受信箱ごとの並べ替えの 81〜100 番目の質問（holdout4．d0010 A2．判定専用）を別のファイルへ追加する
     holdout4-queries  holdout4 のクエリ埋め込みを queries/holdout4/ へ書く
+    holdout5   test の受信箱ごとの並べ替えの 101〜120 番目の質問（holdout5．Iteration 74．判定専用）を別のファイルへ追加する
+    holdout5-queries  holdout5 のクエリ埋め込みを queries/holdout5/ へ書く
     dup-evidence  除外した問（根拠のメールが別の受信箱にもある test の問）から受信箱ごとに最大 20 問を取る質問集合 dup_evidence（HD．d0010 C1）を別のファイルへ追加する
     dup-evidence-queries  dup_evidence のクエリ埋め込みを queries/dup_evidence/ へ書く
     holdout-q  holdout と holdout2 を連結した質問集合 holdout_q（質問とクエリ埋め込みを queries/holdout_q/ へ．d0009 B3）
@@ -78,6 +80,8 @@ QUESTION_FILES = {
     "holdout3": "holdout3_questions.jsonl",
     # holdout4（d0010 A2．Iteration 50）：同じ並べ替えの 81〜100 番目
     "holdout4": "holdout4_questions.jsonl",
+    # holdout5（Iteration 74．p2p.low_confidence_reexplore）：同じ並べ替えの 101〜120 番目
+    "holdout5": "holdout5_questions.jsonl",
     # dup_evidence（HD．d0010 C1 の duplicated_evidence．Iteration 60）：除外した（根拠が別の受信箱にもある）問
     "dup_evidence": "dup_evidence_questions.jsonl",
 }
@@ -90,6 +94,8 @@ HOLDOUT2_GOLD_FILE = "holdout2_gold.jsonl"
 HOLDOUT3_GOLD_FILE = "holdout3_gold.jsonl"
 # holdout4（d0010 A2．Iteration 50）：holdout3 の次の 20 問（添字 80〜99）
 HOLDOUT4_GOLD_FILE = "holdout4_gold.jsonl"
+# holdout5（Iteration 74）：holdout4 の次の 20 問（添字 100〜119）
+HOLDOUT5_GOLD_FILE = "holdout5_gold.jsonl"
 # dup_evidence（d0010 C1．Iteration 60）：除外のメールの test の質問を受信箱ごとに最大 DUP_EVIDENCE_PER_INBOX 問（test・H の受信箱あたりの数と同じ）
 DUP_EVIDENCE_GOLD_FILE = "dup_evidence_gold.jsonl"
 DUP_EVIDENCE_PER_INBOX = 20
@@ -102,9 +108,16 @@ EXTRA_SPLIT_GOLD_FILES = {
     "holdout2": HOLDOUT2_GOLD_FILE,
     "holdout3": HOLDOUT3_GOLD_FILE,
     "holdout4": HOLDOUT4_GOLD_FILE,
+    "holdout5": HOLDOUT5_GOLD_FILE,
     "dup_evidence": DUP_EVIDENCE_GOLD_FILE,
 }
-EXTRA_SPLIT_SKIPPED_BLOCKS = {"holdout": 0, "holdout2": 1, "holdout3": 2, "holdout4": 3}
+EXTRA_SPLIT_SKIPPED_BLOCKS = {
+    "holdout": 0,
+    "holdout2": 1,
+    "holdout3": 2,
+    "holdout4": 3,
+    "holdout5": 4,
+}
 # 分割の名前 → labels/split.json のキー（既存の train_router・分析と同じ名前）
 SPLIT_KEYS = {"train": "train", "dev": "val", "test": "test"}
 HEADER_SEPARATOR = "====================================="
@@ -415,9 +428,9 @@ def write_questions_files(cfg: AtriumConfig, paths: DatasetPaths) -> None:
 
 
 def write_holdout_files(cfg: AtriumConfig, paths: DatasetPaths, split: str = "holdout") -> None:
-    """test の並べ替えの続きの質問（holdout は 21〜40 番目，holdout2 は 41〜60 番目，holdout3 は 61〜80 番目，holdout4 は 81〜100 番目）を，既存の質問・gold を変えずに別のファイルへ書く（d0009 A3・B3）．
+    """test の並べ替えの続きの質問（holdout は 21〜40 番目，holdout2 は 41〜60 番目，holdout3 は 61〜80 番目，holdout4 は 81〜100 番目，holdout5 は 101〜120 番目）を，既存の質問・gold を変えずに別のファイルへ書く（d0009 A3・B3）．
 
-    qid が test・dev・train・他の追加の質問集合（holdout〜holdout4）のどれとも重なれば誤りとして止める．既に書いてあれば飛ばす．
+    qid が test・dev・train・他の追加の質問集合（holdout〜holdout5）のどれとも重なれば誤りとして止める．既に書いてあれば飛ばす．
     """
     e = cfg.data.require_enronqa()
     bench = paths.questions.parent
@@ -573,7 +586,7 @@ def embed_queries(cfg: AtriumConfig, paths: DatasetPaths) -> None:
 
 
 def embed_holdout_queries(cfg: AtriumConfig, paths: DatasetPaths, split: str = "holdout") -> None:
-    """holdout〜holdout4・dup_evidence の質問のクエリ埋め込みを queries/<split>/ へ書く（既存の queries/ は変えない．query_ids.json の順）．"""
+    """holdout〜holdout5・dup_evidence の質問のクエリ埋め込みを queries/<split>/ へ書く（既存の queries/ は変えない．query_ids.json の順）．"""
     from atrium.benchmarks import load_questions
     from atrium.encoders import ArcticEncoder
 

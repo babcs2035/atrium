@@ -115,6 +115,7 @@ class ExperimentConfig(_Strict):
     # holdout_q：holdout と holdout2 の連結（1 つの実行で両方を流す．d0009 B3）／
     # holdout3：holdout3_questions.jsonl（同じ並べ替えの 61〜80 番目．判定専用．EnronQA のみ．d0009 B3_inbox_context_live）／
     # holdout4：holdout4_questions.jsonl（同じ並べ替えの 81〜100 番目．判定専用．EnronQA のみ．d0010 A2・F1）／
+    # holdout5：holdout5_questions.jsonl（同じ並べ替えの 101〜120 番目．判定専用．EnronQA のみ．Iteration 74）／
     # dup_evidence：dup_evidence_questions.jsonl（除外した，根拠のメールが別の受信箱にもある test の問から受信箱ごとに最大 20 問．EnronQA のみ．d0010 C1）．
     # question_limit は選んだ分割の中で各問題集（EnronQA は受信箱）の先頭からの数
     # train：train_questions.jsonl（攻撃者が流す質問．d0010 A3．クエリ埋め込みは既存の queries/ にある．EnronQA のみ）
@@ -127,6 +128,7 @@ class ExperimentConfig(_Strict):
         "holdout_q",
         "holdout3",
         "holdout4",
+        "holdout5",
         "dup_evidence",
     ] = "test"
     # 流す質問を，この JSON（質問 ID の配列．データセットのディレクトリからの相対パス）にある質問だけにする（d0010 A3 の G0 の 200 問）．

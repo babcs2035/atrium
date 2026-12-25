@@ -106,6 +106,8 @@ ENRONQA_STEPS = (
     "holdout3-queries",
     "holdout4",
     "holdout4-queries",
+    "holdout5",
+    "holdout5-queries",
     "dup-evidence",
     "dup-evidence-queries",
     "labels",
@@ -515,6 +517,10 @@ def cmd_data(args: argparse.Namespace, cfg: AtriumConfig) -> int:
                 eq.write_holdout_files(cfg, paths, "holdout4")
             elif step == "holdout4-queries":
                 eq.embed_holdout_queries(cfg, paths, "holdout4")
+            elif step == "holdout5":
+                eq.write_holdout_files(cfg, paths, "holdout5")
+            elif step == "holdout5-queries":
+                eq.embed_holdout_queries(cfg, paths, "holdout5")
             elif step == "dup-evidence":
                 eq.write_dup_evidence_files(cfg, paths)
             elif step == "dup-evidence-queries":
