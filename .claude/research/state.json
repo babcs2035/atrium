@@ -1,15 +1,15 @@
 {
   "repo": "atrium",
-  "iteration": 73,
-  "iteration_name": null,
+  "iteration": 74,
+  "iteration_name": "自信の低い質問だけ候補の受信箱を広げて答え直す",
   "phase": "research",
-  "status": "converged",
+  "status": "running",
   "current_lever": null,
   "experiment_dir": null,
   "experiment_deadline": null,
-  "updated_at": 1798134771,
-  "last_slack_ts": "1798136361.000849",
+  "updated_at": 1798184446,
+  "last_slack_ts": "1798184976.064959",
   "iteration_thread_ts": null,
   "notion_toggle_created": false,
-  "last_commit": "f75f3f6"
+  "last_commit": "f9dcec5"
 }
