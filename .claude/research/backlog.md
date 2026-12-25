@@ -17,6 +17,17 @@
 
 ---
 
+## B206 [human-decided 2026-12-25] B205 の要レビュー (a)〜(d) への回答：A1・B1・C2・D1
+- 回答（人間の選択の記号は会話の中の A〜D．B205 の (a)〜(d) に対応する）:
+  - (a) **A1**：B204 の逸脱（G-JC の H3 での「確かめられない」を止めずに，同じ段で採点し直して確かめた）を認める．d0006・d0008・d0010 の「同じ段で採点し直しても −0.0124」の文は残す．
+  - (b) **B1**：G-JC の食い違いの率の上限 ψ_max を 0.03 に固定する（ψ0 に合わせて緩めない．ψ0 は記録だけ）．
+  - (c) **C2**：問ごとの採点の台の割り当ては記録しない（次の rc-executor の判断に任せる．必須ではない）．
+  - (d) **D1**：`docs/d0001_architecture.md` §8.2 表 B の後に，B154 (ii) の文を 4 つの必須の併記と共に載せる（提案 P73-1 を実施）．
+- これに従って行ったこと:
+  - (b)：`src/atrium/judge_agreement.py` の上限を `PSI_MAX = 0.03` に固定し，`check_pair` から ψ0 の引数を除いた（`gate_jc` は ψ0 を記録だけする）．回帰テスト `test_psi_max_stays_fixed_even_when_measured_psi0_is_large` を足した．config.yml の運用ルール 25 の文を直した．pytest 1,527 件成功，mypy 成功，ruff 通過．
+  - (b) の当てはめの範囲：固定の上限は今後の比較から使う．Iteration 73 の結果（`results/rj73_dev_rejudge/judge_agreement.json`・`results/judge_provenance/rj73_h3_summary.json`）は当時の規則（ψ_max ＝ 0.0414・0.0307）のまま書き換えない．0.03 で見直すと，新しい dev の腕の組のうち rj73_dev_cstar 対 rj73_dev_v2oof だけが ψ ＝ 0.0305 で上限をわずかに超える（向き +0.007）．この組はどの判定でも直接は比べていない（dev の P-rrf − C* は cstar 対 p_rrf の ψ ＝ 0.0224，Iteration 66 は pool 対 v2oof の ψ ＝ 0.001）．H3 の 15 組は全て 0.03 以下（最大 0.0265）．
+  - (d)：d0001 §8.2 に段落と 4 つの併記を足した．
+
 ## B205 [auto-decided 2026-12-25] Iteration 73（指示の 0）は「完了」．次は指示の 1（p2p.low_confidence_reexplore）を Iteration 74 とし，記録先の docs/d0011 を先に作った
 - 状況: Iteration 73 の phase 3．R-1〜R-3 は全て成立（再現できた），新しい dev の採点（`results/rj73_dev_rejudge/`）で P-rrf V2 − C* ＝ −0.0112 [−0.0265, +0.0037]，(d) の Iteration 66・70・71 のゲートの通過・不通過と判定は変わらず，H3 の E3 は同じ段の再採点で −0.0124 [−0.0277, +0.0027]（判定は同じ）．指示の停止の条件には当たらない．文書（d0006・d0008・d0010）の更新，Iteration 66・70 の訂正の追記，運用ルール 25 を phase 3 で行った．
 - 自動選択:
