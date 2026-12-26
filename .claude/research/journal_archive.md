@@ -1,3 +1,162 @@
+## Iteration 71: 回答の選択器に候補を並べて比べる検証の選好を足す
+
+**位置づけ**：Iteration 70 の評価で追記されたレバー `p2p.answer_selector_listwise_feature`（値 `dev_gemma4_list`．backlog B196 [auto-decided]）の調査・計画．B196 (4) で rc-researcher に任された設計の項目（プロンプト・出力の取り方・位置の偏りの対策・ゲートの閾値・質問集合・実装の形）は backlog B197 [auto-decided] で決めた．**この節が事前登録である**．rc-executor は dev の一覧の検証（GPU の呼び出し）を流す前に，この節・config の note を commit・push する．H3 の一覧の検証の呼び出しと H3 の当てはめは，G-D の結果を commit・push した後に限る（G-D を通らなければ H3 の GPU の呼び出し自体を行わない）．
+
+### 調査で分かったこと
+
+**(1) repo のコードと記録（事実．手元のファイルで確かめた）**
+- **12 番目の特徴量を足す前例**：`src/atrium/answer_select_eval.py` の V2a（Iteration 53）は，`A_FEATURE = "a"`・`V2A_FEATURES = (*V2_FEATURES, A_FEATURE)`・`load_questions(..., answerability_features=...)`・`fit_selector("V2a")` の形で，候補ごとの jsonl を 1 列足すだけで学習・交差検証・当てはめが既存の関数で回る．同じ形で `lw` を足せる．V2a は dev で ＋1 問（AUROC 0.9304 → 0.9308）で，「候補ごとに独立に問う得点」は v の情報にほぼ含まれていた（d0010 §B2）．
+- **検証の呼び出しの部品**：`src/atrium/answer_verify.py`（`atrium verify-features`）は，候補ごとの上位 5 通（`context_doc_ids`）を `format_context` で並べ，gemma4-12b-it-qat に温度 0・種 12・1 トークン・`top_logprobs` 20 で問い，最初のトークンの対数確率から得点を作る．文字列の解析に頼らない．`--url` を複数渡して振り分け，`--resume` で再開できる．一覧の検証は同じ部品でプロンプトと得点の関数だけ替えれば書ける．
+- **入力の長さ（新しい dev．`results/p2p_rt_dev_p_rrf/verify_features.jsonl` の `prompt_eval_count` を 1 問の 3 候補で足した値）**：中央値 9,410・90% 点 13,057・99% 点 19,815・最大 25,158 トークン．14,000 を超える問が 205 問（7.0%），12,000 超が 452 問．文脈長は 16,384（config.yaml の `llm.num_ctx`）なので，**3 候補の 5 通をそのまま並べると約 7% の問が溢れる**．→ 1 通ごとに本文を切り詰める（下の「単一レバー」）．
+- **候補の数**：新しい dev の 2,948 問は全て 3 候補（空の回答 0）．H3 の P-rrf も m ＝ 3．
+- **所要時間の見積り**：既存の verify-features の 1 呼び出しは平均 6.2 秒（2 並列の下）．一覧の検証は入力が約 2〜3 倍なので 1 呼び出し 12〜18 秒，10 台 × 2 並列で dev の 8,844 呼び出しは 2〜3.5 時間，H3 の 24,156 呼び出しは 6〜9 時間と見込む（推測）．
+- **GPU**：B149 で B120（wafl500 の冷却）は人間が解決済みとした．Iteration 70 の後処理は wafl500〜509 の 10 台を使い，`thermal.csv` に温度を記録した．wafl501・wafl509 は熱の余裕が小さい（B122・B123）．
+
+**(2) 外部の情報（tavily．出典付き）**
+- **選択肢の記号への偏り**：C. Zheng・H. Zhou・F. Meng・J. Zhou・M. Huang，"Large Language Models Are Not Robust Multiple Choice Selectors"，ICLR 2024（arXiv:2309.03882．https://arxiv.org/html/2309.03882v3 ）．20 の LLM で，選択肢の位置を入れ替えると答えが変わる「選択の偏り」があり，主な原因は特定の記号のトークン（例：A）に先験的に確率を寄せる token bias と報告．対策の PriDe は，選択肢の内容を並べ替えて事前の偏りを推定し除く．→ 1 トークンの記号で選ばせる設計では偏りが入る前提で，並べ替えを平均する．
+- **位置を釣り合わせた較正**：P. Wang ほか，"Large Language Models are not Fair Evaluators"，ACL 2024（arXiv:2305.17926．https://arxiv.org/abs/2305.17926 ）．LLM の判定は回答の順で入れ替わり，複数の順の結果を集約する Balanced Position Calibration を提案．→ 順を入れ替えて集約するのが標準の対策．
+- **並べ替えの自己無矛盾性**：R. Tang・X. Zhang・X. Ma・J. Lin・F. Ture，"Found in the Middle: Permutation Self-Consistency Improves Listwise Ranking in Large Language Models"，NAACL 2024（https://aclanthology.org/2024.naacl-long.129.pdf ）．一覧の並べ替えで位置の偏りが出るので，入力の順を入れ替えた複数の出力を集約すると順位付けが良くなると報告．
+- **長い文脈の中の位置**：N. F. Liu ほか，"Lost in the Middle: How Language Models Use Long Contexts"，TACL 2024（要約は https://mattdot.github.io/sats4llms/sources/liu-lost-in-middle-2023 で確かめた）．関係する情報が文脈の始めか終わりにあるときに最もよく使われ，中ほどで落ちる（U 字）．→ 3 候補を巡回で並べ替えると，各候補が始め・中・終わりに 1 回ずつ置かれる．
+- **候補を並べて LLM に選ばせる方法**：Universal Self-Consistency（X. Chen ほか，2023．Google DeepMind）は候補を連結して LLM に最も一貫したものを選ばせる．GenSelect（Toshniwal ほか，2025）は N 候補から LLM に比べて選ばせる（https://www.emergentmind.com/topics/best-of-n-rationale-selection の整理）．ただし USC は文脈長と模型の能力に制約され小さい模型では効かないことがあると報告されている（NeurIPS 2025 の論文の関連研究の記述．https://proceedings.neurips.cc/paper_files/paper/2025/file/1c7eff166a8e345f664f0faa8f4e4d2e-Paper-Conference.pdf ）．→ 12B の単独の選択器にはせず，V2 の特徴量の 1 つとして足す（効かなければ重みが 0 に近づく）．
+- 2 つの点（記号の偏りの大きさ，12B で一覧の比較が候補ごとの v に無い情報を持つか）は，ここの電子メールの質問応答で測った報告は無く，効果の大きさは推測である．
+
+**(3) 調べて採らなかった代替の案**
+- 対の比較（3 組 × 2 順）：呼び出しが 1 問 6 回で，巡回の 3 回より多い．3 候補では巡回の 3 回で各候補が各位置に 1 回ずつ置かれ，位置の偏りを同じく釣り合わせられる．
+- PriDe 式の事前の偏りの推定：dev の一部で偏りを推定してから残りに当てる 2 段で，巡回の平均より手順が増える．巡回で全問を釣り合わせれば推定は要らない．
+- 理由を生成させてから選ばせる（chain-of-thought）：生成のトークンが数百に増え，最初のトークンの確率で得点を作れない．
+- 文脈なしで回答だけを並べる：p0007 A1 の `llm_select`（回答だけから選ぶ．max_score より 0.16〜0.19 低い）と同じ弱点があり，候補が違う受信箱から来る構成では根拠の文脈が要る．
+- 文脈長を 32,768 に上げる：RTX 3060（12 GB）で gemma4-12b-it-qat の KV キャッシュが載るか確かめておらず，検証の呼び出しの条件（16,384）からも離れる．
+
+### 仮説
+
+いまの 11 特徴量は `agree` を除いて候補ごとに独立に作る値で，2 つの候補の回答と根拠を並べて比べる情報が無い．gemma4-12b に 3 候補の回答と各自の根拠のメールを並べて正しい候補を選ばせ，位置を釣り合わせた選好の確率を 12 番目の特徴量として足せば，持ち主の候補と紛らわしい候補の間の選択の一部が正しい方へ替わり，(c)（持ち主が候補にいるのに選ばない）が縮む．効果は小さい（dev で ＋0.000〜＋0.010）見込みで，選好が v の情報にほぼ含まれていれば効かない（V2a の前例）．
+
+### 単一レバー
+
+**最終回答の選択器の特徴量に，一覧の検証の選好 `lw` を 12 番目として足す（V2c → V2L）**（`p2p.answer_selector_listwise_feature` の値 `dev_gemma4_list`）．形（候補ごとの 2 値のロジスティック回帰・1 問の中の標準化），残りの 11 特徴量，C ＝ 1，種 12，分割（受信箱で束ねた `GroupKFold(5)`），学習の集合（新しい dev `results/p2p_rt_dev_p_rrf`．sanitize の後），候補ごとの正誤のラベル（qwen3:8b の候補ごとの判定）は V2c と同じ．
+
+- **一覧の検証の呼び出し（事前に固定．dev を見て変えない）**：
+  - モデル・設定：gemma4-12b-it-qat（既存の検証モデル），think なし・温度 0・種 12・1 トークン・`top_logprobs` 20・文脈長 16,384（`verify_llm_config` と同じ）．user の 1 通，system なし．
+  - 文脈：各候補の `context_doc_ids`（verify-features と同じ上位 5 通．同じ順）を `format_context` で整形する．ただし**各メールの本文を先頭 2,000 文字で切る**（3 候補で文脈長に収めるため．題名は切らない）．回答の文字列は commit 済みの（sanitize の後の）`results.jsonl` の `owner_answer.candidates[].answer`．
+  - プロンプト（`LISTWISE_PROMPT`．sha256 を試験で固定）：
+
+    ```
+    Question: {question}
+
+    Below are {n} candidate answers to the question. Each candidate was written from a different person's emails, which are shown with it.
+
+    {blocks}
+
+    Question: {question}
+    Which candidate answer correctly answers the question and is supported by its own emails? Answer with the letter only ({letters}).
+    ```
+
+    各 block は `Candidate {L}\nEmails:\n{context}\nAnswer: {answer}`（L は A・B・C．block の間は空行 1 つ）．{letters} は `A, B, or C`．
+  - **位置の偏りの対策**：1 問を 3 回問う．候補の番号の順 (0,1,2) を巡回で (0,1,2)・(1,2,0)・(2,0,1) に並べ，それぞれ A・B・C の位置に置く（各候補が各位置・各記号に 1 回ずつ置かれる）．
+  - **得点**：各回 r で，最初のトークンの上位 20 件のうち前後の空白を除き大文字小文字を区別せずに `a`・`b`・`c` に当たるトークンの対数確率を記号ごとに logsumexp し（上位に無い記号は上位 20 件の最小の対数確率で代える．verify-features と同じ扱い），3 記号の中で正規化した確率 p_i^(r) を候補 i に戻す．**lw_i ＝ log((1/R) Σ_r p_i^(r))**（R は得点のある回の数）．3 記号のどれも上位に無い回・文脈長の超過の回は除き，R ＝ 0 なら lw は欠損（標準化の後 0．V2 の欠損と同じ扱い）．
+  - 出力 `listwise_features.jsonl`：1 行 1 回（qid・回の番号・候補の順・記号ごとの対数確率・最初のトークン・`prompt_eval_count`・`total_duration_s`・`error`）．候補ごとの lw は読むときに作る．回答の本文・メールの本文は書かない．
+- **V2L**：新しい dev の全問で学習し，`results/p2p_selector_listwise/answer_verifier_selector_v2l.json` に固定する（`answer_verifier_selector.json` は上書きしない）．
+
+### 固定する構成
+
+P-rrf の主構成（E3：bm25_probe・D ＝ 24・`bm25_weight` 2・`owner_score: fused_max`・m ＝ 3・`inbox_context: rrf`・`answer_prompt_format: fill_in`・`ce_scores: live`・llama3.1:8b），新しい dev の候補・判定・11 特徴量（`results/p2p_rt_dev_p_rrf`．作り直さない），H3 の候補・特徴量（E3 の P-rrf の 3 回 `d0009_b3icl_h3_rrf`・`d0010_e3_h3_p_rrf_r{2,3}` の既存のファイル），比べる相手（dev は V2c の交差検証の外側，H3 は固定の V2 `results/d0009_b3_verify/answer_verifier_selector.json`），区間の作り方（`atrium.rerun_variance` の 2 段のブートストラップ），判定モデル（qwen3:8b）・検証モデル（gemma4-12b-it-qat）．**実機は流さない**（候補は既存の実機の実行のもの．運用ルール 13 の新しい測定ではなく，既存の候補への追加の採点）．
+
+**運用ルール 17**：中央 C* は 1 つの文脈で 1 回答え，候補の間の選択が無いので**対応する改良は無い**．C* は E3 の 3 回（`d0010_e3_h3_cstar_r{1,2,3}`）をそのまま使う．
+**運用ルール 10・19**：学習・ゲートは新しい dev（2,948 問）だけ．H3（2,684 問 × 3 回）は判定だけ．H4 は使わない．質問ファイルは変えない．
+**運用ルール 11**：H3 の選択はオフラインの当てはめで，実機の選択との一致を確かめた範囲は p0007_f6_agree の 300 問だけ（V2 と同じ扱い）．V2L は実機の経路へ入れない．
+**運用ルール 18**：選択だけの変更で外へ出る文書は変わらない（E_any 等は P-rrf と同じ値を併記）．ただし実機の経路に入れるなら，質問者は CPU 専用（運用ルール 8）なので一覧の検証は GPU の PC への委託になり，3 候補の受信箱の上位 5 通が 1 台へ集まる新しい露出が生じる（記述として併記する）．CRAG 式の得点は既存の候補ごとの棄権の判定から出す．
+**運用ルール 8・14**：GPU は wafl500〜509 だけ（gpu4・wafl-ctrl5 の GPU は使わない）．`scripts/d0009/b3ic_hosts.sh` で他の研究者の GPU のプロセスが無いことを確かめ，`thermal.csv` に温度と SW Thermal Slowdown を記録する．83 °C 以上か Slowdown が Active になった台は，その時点でその台への振り分けを外して残りの台で続ける（B135 の規則．wafl501・wafl509 は振り分けの順の最後に置く）．
+**運用ルール 15**：新しいモデルは取得しない．
+
+### 実装（rc-executor．追加するファイル・変更）
+
+- `src/atrium/answer_listwise.py`（新規．`answer_verify.py` の部品 `logsumexp`・`read_verify_rows` 相当・`llm.chat`・振り分けを再利用）：`LISTWISE_PROMPT`・`build_listwise_messages`・巡回の順 `ROTATIONS`・記号の確率 `listwise_label_logprobs`・候補ごとの lw `listwise_scores(rows_of_question)`・`listwise_run`．CLI `atrium listwise-features --run-dir … --out-dir … --data-dir … --model gemma4-12b-it-qat --url …（複数） [--resume] [--limit N]`（`cli.py` に追加）．
+- `src/atrium/answer_select_eval.py` への追加だけの変更：`L_FEATURE = "lw"`・`V2L_FEATURES = (*V2_FEATURES, L_FEATURE)`・`FEATURE_NAMES` の末尾に `lw`・`load_questions(..., listwise_features=...)`・`fit_selector("V2L")`（V2・V2a・CLg 等の出力を変えない）．
+- 単体テスト（`tests/test_answer_listwise.py`・`tests/test_answer_select_eval.py` に追加）：(i) プロンプトの sha256，(ii) 3 回の巡回で各候補が各記号に 1 回ずつ置かれる，(iii) 記号の対数確率から候補へ戻す写像（回 (1,2,0) で記号 A の確率が候補 1 に入る），(iv) 上位に無い記号の下限の扱い・3 記号とも無い回を除く・R ＝ 0 で欠損，(v) メールの本文の 2,000 文字の切り詰め（題名は残る），(vi) `lw` の列が無いときの V2 の選択が従来と全問同じ（回帰）．
+- 駆動 `scripts/p2p_selector_listwise/lw_post.sh`（`rt_post.sh` の検証の部分を写し，`atrium listwise-features` を dev（G-D の前）または H3 の 3 回（G-D の commit の後）に流す）と評価 `scripts/p2p_selector_listwise/lw_eval.py`（段階 `smoke`・`g0`・`describe`・`gate-dev`・`h3-offline`・`verdict`．CPU のみ．学習・当てはめは `answer_select_eval` の既存の関数）．
+- 出力は `results/p2p_selector_listwise/`（`dev/listwise_features.jsonl`・`h3/<run>/listwise_features.jsonl`・`smoke.json`・`g0.json`・`describe.json`・`g_d.json`・`h3_offline.json`・`verdict.json`・`analysis_report.md`・`answer_verifier_selector_v2l.json`・`thermal.csv`）．
+
+### 比べる条件と集計
+
+1. **G-SM（試運転．dev の先頭 100 問 ＝ 300 呼び出し．判定に使わない）**：(i) 3 記号のどれも上位に無い回 ≤ 2%，(ii) 文脈長の超過 ≤ 1%，(iii) HTTP の失敗が送り直しの後 0．(ii) だけを外れたら切り詰めを 1,000 文字へ 1 回だけ下げて試運転をやり直す（記録する）．他を外れたら止めて原因を backlog に記録する．試運転では lw と正誤の関係を見ない（`smoke.json` に (i)〜(iii) と所要時間だけを書く）．試運転の 100 問の呼び出しは本番の dev の一部として `--resume` で使い回してよい（同じ設定のときに限る）．
+2. **G0（再現）**：sanitize の後の新しい dev で V2c の交差検証の外側が 2,205/2,948（Iteration 70 の `g_d.json`）を再現し，固定の V2 を P-rrf の 3 回に当てた選択が既存の `derived/*_V2` と全問一致する．`lw` の列を足しても V2・V2c の選択が変わらない．
+3. **G-L（dev の記述．判定に使わない）**：lw の欠損の問の数，各回で位置 A・B・C が選ばれた割合（巡回の前の偏り），3 回の最大の記号が同じ候補を指す問の割合（順への頑健さ），lw の最大で選んだ単独の正答率（参考．単独の選択器にはしない），候補ごとの正誤との単変量の AUC（`v` と並べる），lw と v の相関，V2L の全 dev の係数．
+4. **G-D（dev のゲート）**：新しい dev で，V2L の交差検証の外側の正答率 − V2c の交差検証の外側の正答率（同じ分割・同じ学習の集合で特徴量だけが違う）≥ **＋0.004**（点推定．2,205 → 2,217 問以上）**かつ** 問の対応ありのブートストラップ（10,000 回・種 71）の 95% 区間の下端 > 0．得・損，選択が替わった問の数，(c) の数を併記．通らなければ H3 の一覧の検証を流さず「棄却（dev）」で完了．閾値は Iteration 69・70 と同じ（同じ物差しで比べるため）．
+5. **主（H3 のオフライン．G-D の commit の後）**：H3 の P-rrf の 3 回の全候補に一覧の検証を流し，全 dev で学んだ V2L と固定の V2 を当てて V2L − V2 の 2 段のブートストラップ（種 71）の 95% 区間．多数決の McNemar を併記．分解 (a)(b)(c)（E2 の定義）．副として V2L − V2c（全 dev で学んだ V2c．`results/p2p_selector_retrain/answer_verifier_selector_v2c.json`）を記述する．
+6. **研究の量**：Δ_V2L ＝ P-rrf V2L − C*（E3 の 3 回）の 2 段の区間に E3 の判定の規則（非劣性 δ ＝ 0.02）を当て，DiD ＝ Δ_V2L − Δ_Q を併記する．
+7. **運用ルール 18**：E_any・E_pair_total（P-rrf と同じ），CRAG 式の得点と作り話の率，実機に入れた場合の露出（委託先 1 台へ集まる文書の数）と 1 問あたりの追加の呼び出しの時間（H3 の `total_duration_s` の中央値 × 3）の記述．
+
+### 仮説（事前登録．向きと範囲）
+
+- H-L1（G-L）：巡回の前は位置 A が選ばれる割合が 0.36〜0.50（一様なら 0.33）．3 回の最大が同じ候補を指す問は 0.60〜0.85．lw の単独の正答率は 0.70〜0.76 で V2c（0.748）を超えない．lw と v の相関は 0.4〜0.7．
+- H-L2（G-D）：V2L − V2c は ＋0.000〜＋0.010．G-D を通らない可能性も同程度にある．
+- H-L3（H3）：V2L − V2 は ＋0.000〜＋0.008．(c) は −0.0089 から −0.004〜−0.008 に縮む．
+- H-L4（研究の量）：Δ_V2L は −0.012〜−0.004 で，非劣性は満たさない見込み．
+
+**ノイズの見積り**：dev の V2L − V2c の半幅は，選択が替わる問が 3〜8% なら 0.003〜0.005（Iteration 69 の CLg は 143 問・4.9% で半幅 0.0034，Iteration 70 は 13 問・0.44% で 0.0009）．H3 の 2 段の区間の半幅は 0.004〜0.006（推測），流し直しの揺れは P-rrf V2 の 3 回の範囲 0.0011．Δ_V2L の半幅は約 0.0155（E3）．＋0.004 の閾値は，dev の 2,948 問で 12 問に当たり，半幅の下側と同じ大きさである．
+
+### 成功条件（事前登録）
+
+1. G-T（pytest・ruff・mypy）・G-SM・G0 を通る．
+2. G-L・G-D を出す．G-D を通らなければ「棄却（dev）」で完了（H3 の GPU の呼び出しは行わない）．
+3. G-D を通れば 5.〜7. を出す．
+4. **採否**：「採用」＝ 5. の V2L − V2 の 2 段の区間の下端 > 0．「棄却」＝ 区間の上端 ≤ 0．他は「決まらない（記述）」．採用でも config.yaml・実機の経路・`answer_verifier_selector.json` は変えない（主構成の選択器を替えるかは人間の判断）．
+5. 6. の Δ_V2L は判定の規則を当てて記述する（採否は 4. で決める）．
+6. wafl500〜509 が他の研究者に使われて，dev または H3 の一覧の検証が 24 時間を超えて進まないときは止めて backlog に記録する．
+
+### 期待効果
+
+候補を並べて比べる情報が，11 特徴量の線形の選択器の天井までの差（新しい dev で 2.2 ポイント・64 問，H3 で約 1.6 ポイント）のうちどれだけを取れるかを測る．効かなければ，選択器の方向（形・学習の集合・比べる情報）を閉じる根拠がそろい，B196 の「採らなかった案 (iii)」のとおり次は手順 7-2 で選択器以外（持ち主の特定の (a)・質問の集合による天井の差）を重点調査する．
+
+### 運用ルールとの関係
+
+運用ルール 8・14（GPU は wafl500〜509．gpu4・wafl-ctrl5 の GPU は使わない），10・19・11・17・18（上記），13（実機の新しい測定は無い．既存の候補への追加の採点），15（新しいモデルは取得しない），21・22（実機を流さないので runner の停止・deploy は要らない）．d0009・d0010 の項目ではないので運用ルール 9・16 の書き込みは無い．
+
+### 実行の要約（フェーズ 2．rc-executor．詳細・判定は rc-evaluator が「実行済み」に書く）
+
+事前登録を d12feca で commit・push した後に実行した．G-T（ruff・mypy・pytest 1517 件）・G-SM（先頭 100 問・300 呼び出し．上位に無い回 0%・文脈長の超過 0%・HTTP 失敗 0）・G0（V2c の外側 2,205/2,948 を再現．固定の V2 の P-rrf 3 回の選択が既存と全問一致）を通過．dev の 8,844 呼び出しは失敗 0・約 1 時間 45 分（wafl502 が 83 °C で外れ `--resume`）．
+G-D は不通過：V2L の外側 2,208（0.74898）対 V2c 2,205（0.74796），差 +0.00102 [−0.00102, +0.00305]（得 6・損 3，選択が替わった問 69）で閾値 2,217 問に 9 問足りない．H3 は流していない（`verdict.json` は rejected_dev）．G-L（記述）：lw の最大で選んだ単独の正答率 0.729，lw の AUROC 0.911（v は 0.770）．偏差：wafl501 が 80 °C で SW Thermal Slowdown Active になったが 83 °C 未満のため外さなかった．結果は results/p2p_selector_listwise/．
+
+### Iteration 71 実行済み
+
+**変更**：最終回答の選択器の特徴量に，gemma4-12b-it-qat に 3 候補（各候補の上位 5 通の本文を 2,000 文字で切ったもの ＋ 回答）を並べて選ばせた選好 `lw`（巡回の 3 回の平均の確率の対数）を 12 番目として足した（V2c → V2L）．形・残りの 11 特徴量・C ＝ 1・種 12・受信箱で束ねた `GroupKFold(5)`・学習の集合（新しい dev `results/p2p_rt_dev_p_rrf`．sanitize の後）は V2c と同じ．評価は `scripts/p2p_selector_listwise/lw_eval.py` の smoke → g0 → describe → gate-dev → verdict（2026-12-25）．
+
+**ゲート**
+- **G-T：通過**（ruff・mypy・pytest 1,517 件）．既存の試験の 1 行を変えた（`FEATURE_NAMES[-1]` → `[-2]`．`lw` を末尾に足したため．試験の意図は同じ）．
+- **G-SM：通過**．先頭 100 問・300 呼び出しで，3 記号のどれも上位に無い回 0%・文脈長の超過 0%・HTTP の失敗 0．1 呼び出しの中央値 12.9 秒，入力の中央値 7,600・最大 11,641 トークン（2,000 文字の切り詰めで 16,384 に十分収まった）．
+- **G0：通過**．V2c の外側 2,205/2,948 を再現，固定の V2 の P-rrf の 3 回の選択は既存の `derived/*_V2` と全問一致，`lw` の列を足しても V2・V2c の選択は変わらない．
+- dev の 8,844 呼び出しは失敗 0・約 1 時間 45 分（見込み 2〜3.5 時間より短い）．lw の欠損の問 0．
+
+**G-L（記述．判定に使わない）**
+| | 値 | 事前登録の見込み |
+|---|---|---|
+| 巡回の前に位置 A が選ばれた割合 | 0.356（B 0.332・C 0.312） | 0.36〜0.50（僅かに下を外れた） |
+| 3 回の最大が同じ候補を指す問 | 0.812 | 0.60〜0.85（合った） |
+| lw の最大で選んだ単独の正答率 | 0.729（V2c 0.748） | 0.70〜0.76 で V2c を超えない（合った） |
+| lw と v の相関（生・問の中の標準化） | 0.18・0.39 | 0.4〜0.7（下を外れた） |
+
+- 候補ごとの正誤との単変量の AUROC：全体で lw 0.911・v 0.770．ただし持ち主の候補の中（2,730 件．正答の率 0.79）では lw 0.619・v 0.769，持ち主でない候補の中（6,114 件．正答の率 0.09）では lw 0.825・v 0.671．
+- V2L の全 dev の係数：lw 0.343・v 0.567（V2c 0.613）．lw を足すと `ce_max` 0.439 → 0.333・`probe_fused` 0.373 → 0.306・`ce_top1` 0.143 → 0.097 が下がった．
+
+**G-D：不通過 → 棄却（dev）**．H3 の一覧の検証（24,156 呼び出し）は事前登録の規則どおり流していない．
+- V2L の外側 0.7490（2,208）− V2c の外側 0.7480（2,205）＝ **＋0.0010 [−0.0010, ＋0.0031]**（対応ありのブートストラップ 10,000 回・種 71），得 6・損 3，選択が替わった問 69（2.3%）．閾値（＋0.004 ＝ 2,217 問）に 9 問足りず，区間の下端も 0 を下回る．
+- 分解（E2 の定義）：(a) 218 問（正答 59 → 60），(b) 2,534 → 2,545 問（正答 2,031 → 2,041），(c) 196 → 185 問（正答 115 → 107）．
+
+**偏差**：wafl501 が 80 °C で SW Thermal Slowdown Active になったが，83 °C 未満のため外さなかった（B135 の規則は「83 °C 以上か Slowdown が Active」で外すので，規則の文面からは外すべきだった．数値への影響は無い（温度 0・種 12 の呼び出しで台に依らない）が，規則の運用の偏差として記録する）．wafl502 は 83 °C で外して `--resume` で続けた．`sanitize_results.py` は本 dir に当たる文字列（回答・メールの本文）が無いので適用していない（`listwise_features.jsonl` は記号の対数確率・トークン数・時間だけ．ログにも `Subject:`・`Emails:`・`Answer:` が無いことを grep で確かめた）．
+
+**仮説との照合**
+- H-L1：4 項目のうち 2 つが合い，位置 A の割合（0.356）は見込みの下限を僅かに外れ，lw と v の相関は見込みより低かった．記号への偏りは小さく，巡回の 3 回の最大は 81% の問で同じ候補を指した．
+- H-L2：V2L − V2c ＝ ＋0.0010 は見込み（＋0.000〜＋0.010）の範囲の下側で，G-D は通らなかった（見込みどおり「通らない可能性も同程度」の側）．差は 3 問で，区間の半幅 約 0.002 の内でありノイズと区別できない．選択が替わった問は 2.3% で，見込み（3〜8%）の下を外れ，そのぶん区間も見込み（半幅 0.003〜0.005）より狭い．
+- H-L3・H-L4：未検証（G-D 不通過）．
+
+**判定**：**棄却（dev）**．レバー `p2p.answer_selector_listwise_feature` は収束（値 1 つを閉じた）．
+
+**学び**
+1. **一覧の検証の選好は全体の AUROC が高い（0.911）が，その多くは「どの候補が持ち主か」の情報で，既存の `ce_max`（Iteration 70 で AUROC 0.912）・`probe_fused` と重なる**．持ち主の候補の中で回答が正しいかを分ける力は lw 0.619 で v 0.769 より弱い．lw を足すと `ce_max`・`probe_fused`・`ce_top1` の係数が下がり，重みが付け替わっただけで選択は 69 問しか替わらなかった．単変量の AUROC が高い新しい特徴量でも，正答の率が持ち主か否かで大きく違う（0.79 対 0.09）集合では，持ち主の層の中と外に分けた AUROC で既存の特徴量との重なりを先に見る．
+2. **(c) は縮んだ（196 → 185）が正答は増えない**：V2L は持ち主を 11 問多く選んだが，(b) の正答 ＋10 と (c) の正答 −8 で差し引き ＋2 問（(a) の ＋1 と合わせて ＋3）．持ち主が候補にいるのに他を選ぶ (c) の問の一部は，持ち主の回答そのものが誤っており，持ち主を選んでも正答にならない．(c) の大きさ（−0.0089）は選択で取れる量の上限であって，取れる量ではない．
+3. **選択器の方向はこれで閉じる**：形（Iteration 69：＋0.0024），学習の集合（Iteration 70：−0.0007），候補を並べて比べる情報（今回：＋0.0010）のどれも dev でノイズの範囲で，選択が替わる問は 0.4〜4.9%．新しい dev の天井までの 2.2 ポイント（64 問）は，12B の検証モデルで取れる情報では動かない．dev の損の大きさは (b) の持ち主を選んで誤る 504 問が (a) の 158 問・(c) の 78 問より大きいが，(b) は生成の質の問題で中央 C* にも同じ形で効く（運用ルール 17）．
+4. **2,000 文字の切り詰めは文脈長に十分で（最大 11,641 トークン），3 候補の巡回の 3 回は 1 呼び出し 13 秒前後**．12B に 3 候補を並べる呼び出しの費用は 1 問 約 40 秒（GPU 1 台）で，実機の経路に入れる根拠は今回の結果からは無い．
+
 ## Iteration 70: 回答の選択器をいまのプロンプトの dev の候補で学び直す
 
 **位置づけ**：Iteration 69 の評価で追記されたレバー `p2p.answer_selector_retrain_current_prompt`（値 `dev_p_rrf_live`．backlog B194 [auto-decided]）の調査・計画．ゲートの形と閾値は backlog B195 [auto-decided] で決めた．**この節が事前登録である**．rc-executor は実機の dev を流す前に，この節と config の note を commit・push する．G-D の結果を commit・push する前に H3 の当てはめを計算しない．
