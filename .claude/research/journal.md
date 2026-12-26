@@ -136,6 +136,17 @@ E3 の P-rrf（bm25_probe・D ＝ 24・`bm25_weight` 2・`owner_score: fused_max
 - **検出できる差（固定の式）**：d ＝ dev の r\* ＝ 0.15 での P_re と P-rrf の正誤が食い違う問の割合 ＝ (24 ＋ 1) / 2,948 ＝ 0.00848（τ\* を dev 全体に当てた値）．SE ＝ √(d / n) ＝ √(0.00848 / 2,479) ＝ 0.00185．**MDE ≈ 2.8 × SE ＝ 0.0052**（事前登録の見込みの 0.007 より小さい．dev の食い違いが事前登録の d ＝ 0.015 より小さかったため）．
 - **置き場所**：ctrl5 の data_dir には `holdout5_questions.jsonl`・`holdout5_gold.jsonl`・`queries/holdout5/` を rsync で追加した（追加だけ．md5 は手元と一致．既存のファイルの md5 も手元と ctrl5 で一致を確認）．
 
+### 実行ログ：H5（rc-executor．2026-12-26．判定は rc-evaluator が書く）
+
+- **実機**（`lc_h5_chain.sh`．`results/p2p_low_conf_h5/chain.log`）：h5_{psup,cstar}_r{1,2,3} の 6 本が全て失敗 0・inner=0 で完走（2,479 行ずつ）．runner の load は実行前に全 20 台で約 0．**G-L**（`results/p2p_low_conf_h5/g_l.json`）：6 候補が揃う問 2,479 / 2,479，失敗率 0，1〜3 位・1〜6 位の受信箱の集合は 3 回で 100% 一致（保存した fused の順位が無いので実行間の一致で代替．逸脱 5）．
+- **後処理の GPU の段**（`lc_h5_post.sh`．wafl500〜509．ce → verify → cre-plan → cregen → cre-build → verifyre → judge → abstain）：全て完走．cre-plan：τ_c ＝ −2.6607697609938636 で 346 問（0.1396）を発動（3 回とも同じ）．答え直しの生成失敗 0．採点は `results/rj74_h5_rejudge/`（1 つの段．qwen3:8b．Ollama 0.35.1・digest 500a1f067a9f．段の始め・終わりで同じ）．
+- **G-JC**：通過（ψ_max ＝ 0.03 固定）．ψ0 ＝ 0.00926（n ＝ 55,731・不一致 516）．同じ段・同じ環境の採点なので全組が通過．
+- **主判定（P_re − P-rrf）**：差 ＝ ＋0.005782，bootstrap（2 段）95% 区間 [＋0.001882, ＋0.009816]，解析的 [＋0.002820, ＋0.008744]，受信箱で束ねた [＋0.002126, ＋0.009832]．`decision_by_bootstrap_two_stage` ＝ adopt．正答率（3 回）P_re 0.7939・0.7943・0.7959，P-rrf 0.7882・0.7886・0.7898．H_V1（同じ設定 6 組の McNemar）p 最小 0.267．H_V3 幅の比 0.983．発動 389・388・388 問（0.157），替わった 49・49・50 問，誤り→正解 14・14・15，正解→誤り 0．
+- **副判定・併記**（`analysis.json`）：P_re − P_rand ＝ ＋0.004646 [＋0.000997, ＋0.008442]．P_re − C*_re ＝ −0.002824 [−0.018152, ＋0.012371]（非劣性 margin 0.02 は通過，優越は不成立）．C*_re − C* ＝ ＋0.000942 [−0.004574, ＋0.006726]．P_rrf − C* ＝ −0.008071 [−0.023406, ＋0.007129]．C* と C*_re の正答率（3 回）0.7959・0.7987・0.7951 と 0.7971・0.7999・0.7955．答え直しの採点で C* と食い違う問は 2 問．
+- **CRAG 式の得点（併記．abstain-judge 後．lambda ＝ 1）**：P_rrf 0.5985・P_re 0.6040・C* 0.6112・C*_re 0.6190．P_re − P_rrf ＝ ＋0.0055 [−0.0020, ＋0.0135]．
+- **露出・要求数・latency（反実仮想）**：露出（any）P_rrf 0.3407・P_re 0.3746・C* 0.1444・C*_re 0.1614．要求数 P_re の持ち主の回答 3.47 回／問（P_rrf 3）．2 往復目の追加 latency は発動した問あたり約 43.8 秒（4〜6 位の node の最大）＋検証 約 5.9 秒の見積もり．
+- **逸脱・リスク**：(1)〜(6) は段階 D の引き継ぎのとおり（G-JC の dev の 1 組の超過，温度の規則を段の開始時にしか適用していない，lc_chain.sh の実行中の編集，2 往復目は実機に載せずオフライン，G-L の代替，事前登録の commit が計画の後）．(7) H5 の GPU の段で wafl502 が SW Thermal Slowdown Active（最大 79 °C 台）になり，段の開始時の規則で cre の後ろの繰り返しから外れた段がある（run 途中は入れ替えない）．latency の解釈に注意．(8) `lc_h5_post.sh ce` の初回は scorer の container（古い image）が config.yaml の `question_split: holdout5` を読めず起動に失敗した（`post_ce.attempt1.log`）．各機の `~/workspace/ktakahashi/atrium/config.yaml` の question_split を一時的に holdout4 へ置き換えて再実行し（採点・生成・検証には使われない値），全段の終了後に `.h5bak` から元へ戻した．(9) `lc_h5.py` は実データで修正なしに動いた．
+
 ## Iteration 73: 人間の判断の記録と dev の採点の混在の訂正
 
 **位置づけ**：人間の指示 2026-12-25（`.claude/research/directive_20261225.md`．config.yml 規則 24）の「0. 判断の記録と訂正（実機なし）」だけを扱う．levers の 1〜3（`p2p.low_confidence_reexplore` ほか）には着手しない．構成の採否を決めるレバーではなく，(0-1) 人間の回答（backlog B202）の報告書への反映と，(0-2) dev の採点の出どころの確認・採点のやり直しである．`state.json` の `current_lever` は `directive0.dev_judge_provenance` とする．**この節が事前登録である**．再現の判定の規則・採点のやり直しの手順・(d)(e) の方法と閾値はここで固定し，(a) の数え上げの結果を見て変えない．設計の自動の決定は backlog B203 [auto-decided]．
